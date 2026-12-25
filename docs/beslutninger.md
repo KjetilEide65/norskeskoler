@@ -43,8 +43,8 @@ Presiseringer etter kontrollen av registeret:
 
 ## 4. Sammenligningsgrupper og «skoler av samme type»
 
-- Gruppe `b`: skolen har 5.–7. trinn. Gruppe `u`: skolen har 8.–10. trinn. Gruppe `vgs`: videregående. En 1–10-skole er med i både `b` og `u`. Hvilke trinn skolen har, tas fra elevtallet per trinn siste år, ikke fra NSR.
-- «Skoler av samme type og størrelse» er skoler i samme gruppe, i samme størrelsesbånd (grunnskole: under 100, 100–299, 300 eller flere elever; videregående: under 170, 170–677, over 677) og med samme kommunetype (grunnskole: KOSTRA-gruppene slått sammen til få klasser) eller programprofil (videregående: bare studieforberedende, bare yrkesfag eller begge, utledet av elevtall per program). Blir gruppen mindre enn 10 skoler, slippes først kommunetype eller programprofil, deretter utvides størrelsesbåndet. Siden sier hvilken regel som ble brukt.
+- Gruppe `b`: skolen har elever på barnetrinnet (1.–7. trinn). Gruppe `u`: skolen har elever på 8.–10. trinn. Gruppe `vgs`: videregående. En 1–10-skole er med i både `b` og `u`. Hvilke trinn skolen har, tas fra elevtallet per trinn siste år, ikke fra NSR.
+- «Skoler av samme type og størrelse» er skoler i samme gruppe, i samme størrelsesbånd (grunnskole: under 100, 100–299, 300 eller flere elever; videregående: under 170, 170–677, over 677) og med samme kommunetype (grunnskole: kommuner i samme KOSTRA-gruppe, som er Statistisk sentralbyrås gruppering av sammenlignbare kommuner) eller programprofil (videregående: bare studieforberedende, bare yrkesfag eller begge, utledet av elevtall per program). Blir gruppen mindre enn 10 skoler, slippes først kommunetype eller programprofil, deretter utvides størrelsesbåndet. Siden sier hvilken regel som ble brukt.
 - Eierform er ikke et kriterium. Den vises.
 - Overskriften er «Skoler av samme type og størrelse», aldri «lignende elevgrunnlag».
 
@@ -61,7 +61,7 @@ Samme regler på alle sider:
 - Der kilden aldri skriver 0 (antall lærere, elever på et trinn), og resten av raden viser at tallet er 0, vises 0.
 - **Ingen plassnummer** («nr. 8 av 29») og ingen samlet rangering. Lister kan sorteres på ett tall om gangen.
 - **Nivå mot landet** vises bare der usikkerheten er kjent: «Over», «Omtrent som» eller «Under» landet. Regelen:
-  - Elevundersøkelsen (skala 1–5): standardfeil = standardavvik / kvadratrot av antall svar. «Over» eller «under» når forskjellen fra landstallet for samme trinn og år er større enn 1,96 standardfeil **og** minst 0,1.
+  - Elevundersøkelsen (skala 1–5): standardfeil = standardavvik / kvadratrot av antall svar. «Over» eller «under» når forskjellen fra landstallet for samme trinn og år er større enn 1,96 standardfeil **og** minst 0,2. Grensen er 0,2 fordi kilden bare oppgir én desimal.
   - Nasjonale prøver: kildens egen usikkerhet. «Over» eller «under» når landstallet ligger utenfor skolens intervall.
   - Andeler (mobbing, sluttet, overgang): standardfeilen regnes av **landets** andel og skolens antall: kvadratroten av p × (1 − p) / n. Da får ikke en skole med null sluttet et nivåord bare fordi den har få elever. «Over» eller «under» når forskjellen er større enn 1,96 standardfeil **og** minst 2 prosentpoeng.
   - Minste antall: nivåord, plass på fordelingsstreken og plass i sorterte lister krever minst 20 elever eller svar bak tallet. Tallet vises likevel på skolesiden, med antallet ved siden av og teksten «få elever, tallet svinger mye fra år til år».
@@ -78,16 +78,17 @@ Samme regler på alle sider:
 **(eier, 25.12.2026)** Den samlede vurderingen bygger på Utdanningsdirektoratets skolebidrag alene, og grunnlaget for tallet skal stå rett under.
 
 - Vises per trinngruppe (1.–4., 5.–7., 8.–10.), aldri som ett tall på tvers av trinn.
-- Tre utfall, etter Udirs egen regel for siste periode: «Over forventet» når hele usikkerhetsintervallet ligger over null, «Under forventet» når hele intervallet ligger under null, ellers «Som forventet». Ingen egne vekter og ingen omregning.
+- Tre utfall, etter Udirs egen regel for siste periode: «Over forventet» når hele usikkerhetsintervallet ligger over null, «Under forventet» når hele intervallet ligger under null, ellers «Som forventet». Ingen egne vekter og ingen omregning. Under merket står Udirs egen formulering: «Skolens bidrag er over landsgjennomsnittet», «ikke forskjellig fra landsgjennomsnittet» eller «under landsgjennomsnittet».
+- Perioden forklares med Udirs definisjon: «2024+2025» er kullene som gikk i 4. trinn (for 1.–4. trinn), 7. trinn (for 5.–7. trinn) eller 10. trinn (for 8.–10. trinn) skoleårene 2023-24 og 2024-25.
 - Rett under merket står grunnlaget, med skolens egne tall: kilde (Utdanningsdirektoratets skolebidrag, beregnet av Statistisk sentralbyrå), periode, faktiske og forventede poeng, skolebidraget med usikkerhetsintervall, antall elever, og hva tallet er justert for. Eksempel (8.–10. trinn):
   «Grunnlag: Utdanningsdirektoratets skolebidrag for 2024+2025, beregnet av Statistisk sentralbyrå. Elevene fikk i snitt 44,7 karakterpoeng på skriftlig eksamen i 10. trinn. Elever i landet med samme resultater på nasjonale prøver i 8. trinn og samme familiebakgrunn fikk 43,3. Udir oppgir skolebidraget til 1,5 poeng, med usikkerhet fra 0,7 til 2,3. Tallet bygger på 467 elever i kullene som gikk ut våren 2024 og 2025.»
   For 1.–4. trinn er resultatet nasjonale prøver på 5. trinn, justert for familiebakgrunn. For 5.–7. trinn er resultatet nasjonale prøver på 8. trinn, justert for nasjonale prøver på 5. trinn og familiebakgrunn. Familiebakgrunn er foreldrenes utdanning, husholdningens inntekt og innvandringsbakgrunn.
 - Sammenligning: fordelingen av de tre utfallene blant skolene i kommunen, fylket, landet og blant skoler av samme type og størrelse, for samme trinngruppe. Eksempel: «Ungdomstrinn i Stavanger: 2 over forventet (denne skolen er en av dem), 12 som forventet, 1 under.» Ingen plassnummer.
 - Historikk vises som utfall per periode, uten piler.
 - Skoler uten skolebidrag får ingen samlet vurdering, og samme tekst uansett eier:
-  - Private grunnskoler: «Skolens bidrag: finnes ikke for denne skolen. Utdanningsdirektoratet publiserer ikke skolebidrag for private skoler (sist for 2018+2019). Vi kan derfor ikke si hva skolen selv tilfører. Tallene under viser resultater og elevenes opplevelse, og de henger også sammen med hvem som går på skolen.»
+  - Private grunnskoler: «Skolens bidrag: finnes ikke for denne skolen. Utdanningsdirektoratet publiserer ikke skolebidrag for den enkelte private skole (sist for 2018+2019). Vi kan derfor ikke si hva skolen selv tilfører. Tallene under viser resultater og elevenes opplevelse, og de henger også sammen med hvem som går på skolen.» Under teksten vises Udirs samlede tall for private skoler i landet og i fylket, merket som nettopp det.
   - Videregående: «Utdanningsdirektoratet har ikke publisert skolebidrag for videregående skoler siden 2019–20.»
-  - Offentlige grunnskoler uten tall: «Udir beregner ikke skolebidrag når færre enn 20 elever er med, når skolen bare har resultater for den ene av de to årgangene, eller når over halvparten av elevene mangler tidligere resultater. Det sier ingenting om skolen.»
+  - Offentlige grunnskoler uten tall: «Udir publiserer ikke skolebidrag når færre enn 20 elever er med, når skolen bare har resultater for den ene av de to årgangene, når over halvparten av elevene mangler tidligere resultater, eller når skolen er en internasjonal skole. Det sier ingenting om skolen.»
 - Faste forbehold på siden: usikkerheten gjelder mot landsgjennomsnittet, ikke skole mot skole eller over tid; skolebidraget henger også sammen med elevgrunnlag og landsdel; det dekker lesing, regning, engelsk og skriftlig eksamen, ikke alt en skole gjør.
 - Skolebidraget får ingen sortert liste i første utgave.
 

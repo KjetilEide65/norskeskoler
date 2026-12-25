@@ -1,0 +1,2466 @@
+{
+ "_om": "Hvilke tall nettstedet viser, hvor og hvordan. Leses av bygg/bygg_data.py sammen med katalogene i mellomlager/katalog/. «kort» og «forklaring» er nettstedets egne tekster; navn, måleenhet, desimaler, kilde og forbehold kommer fra katalogen. «vis» sier for hver sammenligningsgruppe (b barnetrinn, u ungdomstrinn, vgs videregående, gs hele grunnskolen) hvilke varianter som er hovedtall, hvilke som kan åpnes, og hvilke som viser nivået da elevene begynte («inntak»). «nivaa» er regelen for «over, omtrent som eller under landet» i docs/beslutninger.md punkt 5: snitt, intervall, andel eller null. «liste» sier om tallet kan velges i listene. Indikatorer som ikke står her, vises ikke.",
+ "deler": [
+  {
+   "id": "miljo",
+   "navn": "Trivsel og læringsmiljø",
+   "ingress": "Elevenes egne svar i Elevundersøkelsen. Skalaen går fra 1 til 5."
+  },
+  {
+   "id": "resultat",
+   "navn": "Faglige resultater",
+   "ingress": "Resultatene er ikke justert for hvem som går på skolen."
+  },
+  {
+   "id": "naervaer",
+   "navn": "Nærvær og gjennomføring",
+   "ingress": ""
+  },
+  {
+   "id": "om",
+   "navn": "Om skolen",
+   "ingress": ""
+  }
+ ],
+ "merker": {
+  "standpunkt": "Standpunktkarakterer settes av skolen selv.",
+  "ujustert": "Ikke justert for hvem som går på skolen.",
+  "inntak": "Prøven tas om høsten på 8. trinn og viser hva elevene kunne da de begynte på skolen."
+ },
+ "variantnavn": {
+  "alle": "Hele skolen",
+  "1": "1. trinn",
+  "2": "2. trinn",
+  "3": "3. trinn",
+  "4": "4. trinn",
+  "5": "5. trinn",
+  "6": "6. trinn",
+  "7": "7. trinn",
+  "8": "8. trinn",
+  "9": "9. trinn",
+  "10": "10. trinn",
+  "1-4": "1.–4. trinn",
+  "5-7": "5.–7. trinn",
+  "8-10": "8.–10. trinn",
+  "1-7": "1.–7. trinn",
+  "vg1": "Vg1",
+  "vg2": "Vg2",
+  "vg3": "Vg3",
+  "vg1.SFB": "Vg1 studieforberedende",
+  "vg1.YRK": "Vg1 yrkesfag",
+  "vg2.SFB": "Vg2 studieforberedende",
+  "vg2.YRK": "Vg2 yrkesfag",
+  "vg3.SFB": "Vg3 studieforberedende",
+  "vg3.YRK": "Vg3 yrkesfag"
+ },
+ "grupper": {
+  "b": {
+   "navn": "Barnetrinn",
+   "flertall": "skoler med barnetrinn",
+   "trinn": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ]
+  },
+  "u": {
+   "navn": "Ungdomstrinn",
+   "flertall": "skoler med ungdomstrinn",
+   "trinn": [
+    "8",
+    "9",
+    "10"
+   ]
+  },
+  "vgs": {
+   "navn": "Videregående",
+   "flertall": "videregående skoler",
+   "trinn": [
+    "vg1",
+    "vg2",
+    "vg3"
+   ]
+  },
+  "gs": {
+   "navn": "Grunnskole",
+   "flertall": "grunnskoler",
+   "trinn": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10"
+   ]
+  }
+ },
+ "ikke_vist": {
+  "_om": "Indikatorer som finnes i mellomlageret, men som ikke vises i første utgave.",
+  "indikatorer": [
+   "bidrag",
+   "bidrag.faktisk",
+   "bidrag.forventet",
+   "eu.veiledning_vgs",
+   "ito",
+   "ito.andel",
+   "laerere.i_alt",
+   "laerere.studiepoeng.engelsk",
+   "laerere.studiepoeng.engelsk.stp_0_29",
+   "laerere.studiepoeng.engelsk.stp_30_59",
+   "laerere.studiepoeng.matematikk",
+   "laerere.studiepoeng.matematikk.stp_0_29",
+   "laerere.studiepoeng.matematikk.stp_30_59",
+   "laerere.studiepoeng.norsk",
+   "laerere.studiepoeng.norsk.stp_0_29",
+   "laerere.studiepoeng.norsk.stp_30_59",
+   "laerere.uten_godkjent",
+   "vovergang.ikke_progresjon.antall",
+   "vovergang.omvalg.antall",
+   "vovergang.progresjon.antall",
+   "vovergang.repetisjon.antall",
+   "vovergang.til_alternativ.antall",
+   "vovergang.til_bedrift.antall",
+   "vovergang.til_paabygg.antall",
+   "vovergang.til_studieforberedende.antall",
+   "vovergang.til_yrkesfag.antall",
+   "vovergang.ukjent.antall",
+   "vovergang.ute.antall",
+   "vsluttet.antall"
+  ]
+ },
+ "indikatorer": [
+  {
+   "ind": "eu.trivsel",
+   "kort": "Trivsel",
+   "forklaring": "Hvor godt elevene sier at de trives på skolen.",
+   "del": "miljo",
+   "rang": "hoved",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.stotte_laerer",
+   "kort": "Støtte fra lærerne",
+   "forklaring": "Om elevene opplever at lærerne bryr seg om dem, har tro på dem og hjelper dem.",
+   "del": "miljo",
+   "rang": "hoved",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.mestring",
+   "kort": "Mestring",
+   "forklaring": "Om elevene opplever at de får til skolearbeidet.",
+   "del": "miljo",
+   "rang": "hoved",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.motivasjon",
+   "kort": "Motivasjon",
+   "forklaring": "Om elevene er interessert i å lære og liker skolearbeidet.",
+   "del": "miljo",
+   "rang": "hoved",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.mobbing",
+   "kort": "Mobbing",
+   "forklaring": "Andelen elever som oppgir at de blir mobbet på skolen.",
+   "del": "miljo",
+   "rang": "hoved",
+   "nivaa": "andel",
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.faglig_utfordring",
+   "kort": "Faglig utfordring",
+   "forklaring": "Om elevene får utfordringer som gjør at de får vist hva de kan.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.vurdering_for_laering",
+   "kort": "Vurdering for læring",
+   "forklaring": "Om elevene får tilbakemeldinger de kan bruke til å bli bedre.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.laeringskultur",
+   "kort": "Læringskultur",
+   "forklaring": "Om det er arbeidsro i timene og om klassen synes det er viktig å jobbe godt.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.elevdemokrati",
+   "kort": "Elevdemokrati og medvirkning",
+   "forklaring": "Om elevene får være med og bestemme, og om skolen hører på dem.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.felles_regler",
+   "kort": "Felles regler",
+   "forklaring": "Om elevene vet hvilke regler som gjelder, og om de voksne følger dem opp likt.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.stotte_hjemmefra",
+   "kort": "Støtte hjemmefra",
+   "forklaring": "Om elevene opplever at de hjemme viser interesse for skolearbeidet. Sier mer om hjemmene enn om skolen.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.veiledning_ungdomsskolen",
+   "kort": "Utdannings- og yrkesveiledning",
+   "forklaring": "Om elevene er fornøyd med veiledningen om videre utdanning og yrke.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": false,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "9"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.deltakelse",
+   "kort": "Svarprosent",
+   "forklaring": "Andelen av elevene på trinnet som svarte på Elevundersøkelsen.",
+   "del": "miljo",
+   "rang": "svarprosent",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "svarprosent"
+  },
+  {
+   "ind": "np.lesing",
+   "kort": "Nasjonale prøver: lesing",
+   "forklaring": "Resultatet på nasjonal prøve i lesing, i skalapoeng.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": "intervall",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "9"
+     ],
+     "flere": [],
+     "inntak": [
+      "8"
+     ]
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "np.lesing.fritatt",
+   "kort": "Fritatt",
+   "forklaring": "Andelen elever som var fritatt fra prøven.",
+   "del": "resultat",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "9",
+      "8"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "fritatt",
+   "til": "np.lesing"
+  },
+  {
+   "ind": "np.lesing.ikke_deltatt",
+   "kort": "Ikke deltatt",
+   "forklaring": "Andelen elever som ikke deltok på prøven.",
+   "del": "resultat",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "9",
+      "8"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "ikke_deltatt",
+   "til": "np.lesing"
+  },
+  {
+   "ind": "np.regning",
+   "kort": "Nasjonale prøver: regning",
+   "forklaring": "Resultatet på nasjonal prøve i regning, i skalapoeng.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": "intervall",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "9"
+     ],
+     "flere": [],
+     "inntak": [
+      "8"
+     ]
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "np.regning.fritatt",
+   "kort": "Fritatt",
+   "forklaring": "Andelen elever som var fritatt fra prøven.",
+   "del": "resultat",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "9",
+      "8"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "fritatt",
+   "til": "np.regning"
+  },
+  {
+   "ind": "np.regning.ikke_deltatt",
+   "kort": "Ikke deltatt",
+   "forklaring": "Andelen elever som ikke deltok på prøven.",
+   "del": "resultat",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "9",
+      "8"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "ikke_deltatt",
+   "til": "np.regning"
+  },
+  {
+   "ind": "np.engelsk",
+   "kort": "Nasjonale prøver: engelsk",
+   "forklaring": "Resultatet på nasjonal prøve i engelsk, i skalapoeng.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": "intervall",
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [],
+     "flere": [],
+     "inntak": [
+      "8"
+     ]
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "np.engelsk.fritatt",
+   "kort": "Fritatt",
+   "forklaring": "Andelen elever som var fritatt fra prøven.",
+   "del": "resultat",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "8"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "fritatt",
+   "til": "np.engelsk"
+  },
+  {
+   "ind": "np.engelsk.ikke_deltatt",
+   "kort": "Ikke deltatt",
+   "forklaring": "Andelen elever som ikke deltok på prøven.",
+   "del": "resultat",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "5"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "8"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "ikke_deltatt",
+   "til": "np.engelsk"
+  },
+  {
+   "ind": "gsp",
+   "kort": "Grunnskolepoeng",
+   "forklaring": "Summen av alle avsluttende karakterer på vitnemålet, delt på antall karakterer og ganget med ti.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "kar.norsk.eksamen",
+   "kort": "Skriftlig eksamen i norsk",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i norsk på 10. trinn.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "kar.matematikk.eksamen",
+   "kort": "Skriftlig eksamen i matematikk",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i matematikk på 10. trinn.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "kar.engelsk.eksamen",
+   "kort": "Skriftlig eksamen i engelsk",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i engelsk på 10. trinn.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "kar.norsk.standpunkt",
+   "kort": "Standpunkt i norsk",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i norsk på 10. trinn.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "standpunkt",
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "kar.matematikk.standpunkt",
+   "kort": "Standpunkt i matematikk",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i matematikk på 10. trinn.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "standpunkt",
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "kar.engelsk.standpunkt",
+   "kort": "Standpunkt i engelsk",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i engelsk på 10. trinn.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "standpunkt",
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.nor1267.eksamen_skriftlig",
+   "kort": "Norsk hovedmål, skriftlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.eng1007.eksamen_skriftlig",
+   "kort": "Engelsk, skriftlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.mat1019.eksamen_skriftlig",
+   "kort": "Matematikk 1P, skriftlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.mat1021.eksamen_skriftlig",
+   "kort": "Matematikk 1T, skriftlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.mat1023.eksamen_skriftlig",
+   "kort": "Matematikk 2P, skriftlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.eng1008.eksamen_muntlig",
+   "kort": "Engelsk, muntlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.his1010.eksamen_muntlig",
+   "kort": "Historie, muntlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.nat1007.eksamen_muntlig",
+   "kort": "Naturfag, muntlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.mat1020.eksamen_muntlig",
+   "kort": "Matematikk 1P, muntlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.mat1022.eksamen_muntlig",
+   "kort": "Matematikk 1T, muntlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.mat1024.eksamen_muntlig",
+   "kort": "Matematikk 2P, muntlig eksamen",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vkar.nor1267.standpunkt",
+   "kort": "Norsk hovedmål skriftlig, standpunkt",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert",
+    "standpunkt"
+   ]
+  },
+  {
+   "ind": "vkar.eng1007.standpunkt",
+   "kort": "Engelsk, standpunkt",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert",
+    "standpunkt"
+   ]
+  },
+  {
+   "ind": "vkar.his1010.standpunkt",
+   "kort": "Historie, standpunkt",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert",
+    "standpunkt"
+   ]
+  },
+  {
+   "ind": "vkar.nat1007.standpunkt",
+   "kort": "Naturfag, standpunkt",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert",
+    "standpunkt"
+   ]
+  },
+  {
+   "ind": "vkar.mat1019.standpunkt",
+   "kort": "Matematikk 1P, standpunkt",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert",
+    "standpunkt"
+   ]
+  },
+  {
+   "ind": "vkar.mat1021.standpunkt",
+   "kort": "Matematikk 1T, standpunkt",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert",
+    "standpunkt"
+   ]
+  },
+  {
+   "ind": "vkar.mat1023.standpunkt",
+   "kort": "Matematikk 2P, standpunkt",
+   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "del": "resultat",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert",
+    "standpunkt"
+   ]
+  },
+  {
+   "ind": "fravaer.dager",
+   "kort": "Fravær i dager",
+   "forklaring": "Antall hele dager den midterste eleven på 10. trinn var borte i løpet av skoleåret (medianen).",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "fravaer.timer",
+   "kort": "Fravær i enkelttimer",
+   "forklaring": "Antall enkelttimer den midterste eleven på 10. trinn var borte i løpet av skoleåret (medianen).",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "fravaer.dager.snitt",
+   "kort": "Fravær i dager, gjennomsnitt",
+   "forklaring": "Gjennomsnittlig antall hele dager borte på 10. trinn.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "fravaer.timer.snitt",
+   "kort": "Fravær i enkelttimer, gjennomsnitt",
+   "forklaring": "Gjennomsnittlig antall enkelttimer borte på 10. trinn.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vsluttet",
+   "kort": "Sluttet i løpet av skoleåret",
+   "forklaring": "Andelen av elevene som sluttet på skolen i løpet av skoleåret.",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": "andel",
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vovergang.progresjon",
+   "kort": "Gikk videre til neste trinn",
+   "forklaring": "Andelen av elevene som året etter var på neste trinn eller i lære.",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": "andel",
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "vg1",
+      "vg2"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.vitnemaal.dager_median",
+   "kort": "Fravær i dager",
+   "forklaring": "Antall hele dager den midterste eleven har ført på vitnemålet (medianen).",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.vitnemaal.timer_median",
+   "kort": "Fravær i enkelttimer",
+   "forklaring": "Antall enkelttimer den midterste eleven har ført på vitnemålet (medianen).",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.vitnemaal.dager_snitt",
+   "kort": "Fravær i dager, gjennomsnitt",
+   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.vitnemaal.timer_snitt",
+   "kort": "Fravær i enkelttimer, gjennomsnitt",
+   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.totalt.dager_median",
+   "kort": "Totalt fravær i dager",
+   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.totalt.timer_median",
+   "kort": "Totalt fravær i enkelttimer",
+   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.totalt.dager_snitt",
+   "kort": "Totalt fravær i dager, gjennomsnitt",
+   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vfravaer.totalt.timer_snitt",
+   "kort": "Totalt fravær i enkelttimer, gjennomsnitt",
+   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "vovergang.ikke_progresjon",
+   "kort": "Gikk ikke videre til neste trinn",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.repetisjon",
+   "kort": "Tok samme trinn om igjen",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.omvalg",
+   "kort": "Byttet utdanningsprogram",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.ute",
+   "kort": "Var ute av videregående opplæring året etter",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.til_studieforberedende",
+   "kort": "Gikk videre på studieforberedende",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.til_yrkesfag",
+   "kort": "Gikk videre på yrkesfag",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.til_paabygg",
+   "kort": "Gikk videre til påbygging",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.til_bedrift",
+   "kort": "Gikk videre til lære i bedrift",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.til_alternativ",
+   "kort": "Gikk videre til alternativ opplæring",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "vovergang.ukjent",
+   "kort": "Ukjent",
+   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "del": "naervaer",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [],
+     "flere": [
+      "vg1",
+      "vg2"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "elever",
+   "kort": "Elever",
+   "forklaring": "Antall elever ved skolen 1. oktober.",
+   "del": "om",
+   "rang": "elevtall",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "gs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+     ]
+    }
+   },
+   "rolle": "elevtall"
+  },
+  {
+   "ind": "velever",
+   "kort": "Elever",
+   "forklaring": "Antall elever ved skolen 1. oktober.",
+   "del": "om",
+   "rang": "elevtall",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "elevtall"
+  },
+  {
+   "ind": "velever.prog.ba",
+   "kort": "Elever på utdanningsprogrammet Bygg- og anleggsteknikk",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.dt",
+   "kort": "Elever på utdanningsprogrammet Håndverk, design og produktutvikling",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.el",
+   "kort": "Elever på utdanningsprogrammet Elektro og datateknologi",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.fd",
+   "kort": "Elever på utdanningsprogrammet Frisør, blomster, interiør og eksponeringsdesign",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.hs",
+   "kort": "Elever på utdanningsprogrammet Helse- og oppvekstfag",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.id",
+   "kort": "Elever på utdanningsprogrammet Idrettsfag",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.im",
+   "kort": "Elever på utdanningsprogrammet Informasjonsteknologi og medieproduksjon",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.kd",
+   "kort": "Elever på utdanningsprogrammet Kunst, design og arkitektur",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.md",
+   "kort": "Elever på utdanningsprogrammet Musikk, dans og drama",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.me",
+   "kort": "Elever på utdanningsprogrammet Medier og kommunikasjon",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.na",
+   "kort": "Elever på utdanningsprogrammet Naturbruk",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.pb",
+   "kort": "Elever på utdanningsprogrammet Påbygging til generell studiekompetanse",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.rm",
+   "kort": "Elever på utdanningsprogrammet Restaurant- og matfag",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.sfb",
+   "kort": "Elever på studieforberedende utdanningsprogram",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.sn",
+   "kort": "Elever på utdanningsprogrammet Studieforberedende Vg3 Naturbruk",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.sr",
+   "kort": "Elever på utdanningsprogrammet Salg, service og reiseliv",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.st",
+   "kort": "Elever på utdanningsprogrammet Studiespesialisering",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.tp",
+   "kort": "Elever på utdanningsprogrammet Teknologi- og industrifag",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "velever.prog.yrk",
+   "kort": "Elever på yrkesfaglige utdanningsprogram",
+   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "del": "om",
+   "rang": "program",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": [
+      "vg1",
+      "vg2",
+      "vg3"
+     ]
+    }
+   },
+   "rolle": "program"
+  },
+  {
+   "ind": "laerertetthet.g2",
+   "kort": "Elever per lærer i vanlig undervisning",
+   "forklaring": "Hvor mange elever det i snitt er per lærer i en vanlig undervisningstime (gruppestørrelse 2).",
+   "del": "om",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "1-4",
+      "5-7"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "8-10"
+     ],
+     "flere": []
+    },
+    "gs": {
+     "hoved": [],
+     "flere": [
+      "alle"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "laerertetthet.g1",
+   "kort": "Elever per lærer, alle timer",
+   "forklaring": "Hvor mange elever det i snitt er per lærer når også timer til spesialundervisning og særskilt språkopplæring regnes med (gruppestørrelse 1).",
+   "del": "om",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [
+      "1-4",
+      "5-7"
+     ],
+     "flere": []
+    },
+    "u": {
+     "hoved": [
+      "8-10"
+     ],
+     "flere": []
+    },
+    "gs": {
+     "hoved": [],
+     "flere": [
+      "alle"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "laerere.uten_godkjent.andel",
+   "kort": "Lærere uten godkjent utdanning",
+   "forklaring": "Andelen av lærerne som ikke oppfyller kompetansekravene for tilsetting.",
+   "del": "om",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "gs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   }
+  },
+  {
+   "ind": "laerere.studiepoeng.norsk.andel",
+   "kort": "Lærere med fordypning i norsk",
+   "forklaring": "Andelen av lærerne som underviser i norsk, som oppfyller kravet om studiepoeng i faget.",
+   "del": "om",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [],
+     "flere": [
+      "1-7"
+     ]
+    },
+    "u": {
+     "hoved": [],
+     "flere": [
+      "8-10"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "laerere.studiepoeng.matematikk.andel",
+   "kort": "Lærere med fordypning i matematikk",
+   "forklaring": "Andelen av lærerne som underviser i matematikk, som oppfyller kravet om studiepoeng i faget.",
+   "del": "om",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [],
+     "flere": [
+      "1-7"
+     ]
+    },
+    "u": {
+     "hoved": [],
+     "flere": [
+      "8-10"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "laerere.studiepoeng.engelsk.andel",
+   "kort": "Lærere med fordypning i engelsk",
+   "forklaring": "Andelen av lærerne som underviser i engelsk, som oppfyller kravet om studiepoeng i faget.",
+   "del": "om",
+   "rang": "flere",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "b": {
+     "hoved": [],
+     "flere": [
+      "1-7"
+     ]
+    },
+    "u": {
+     "hoved": [],
+     "flere": [
+      "8-10"
+     ]
+    }
+   }
+  }
+ ]
+}
