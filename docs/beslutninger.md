@@ -32,6 +32,15 @@ En skole får side når alt dette gjelder:
 Unntak styres av `oppsett/utelat.json` og `oppsett/ta_med.json`, hver med begrunnelse per organisasjonsnummer. Bygget skriver en liste over alle aktive enheter som ikke fikk side, med grunn.
 Tall hører til organisasjonsnummeret kilden bruker. De flyttes ikke mellom avdeling og hovedenhet.
 
+Presiseringer etter kontrollen av registeret:
+
+- Flaggene i registeret er en nedre grense. Det som avgjør, er om skolen har elever og tall i statistikken.
+- Nedlagte skoler, rene spesialskoler og norske skoler i utlandet får ikke side. Tallene deres vises ikke og er ikke med i fordelinger for skoler. De ligger fortsatt inne i kildens egne kommune-, fylkes- og landstall. Bygget teller og lister dem i byggrapporten.
+- Skolens størrelse og trinn tas fra elevtallet i statistikkbanken, aldri fra registerets felt for elevtall og trinn (de gjelder bare grunnskoleelever og stemmer ikke for videregående).
+- Skolen plasseres i kommunen og fylket registeret har i dag.
+- Kommunen står alltid ved siden av skolenavnet. Fylket står ved kommunenavnet der to kommuner heter det samme (Herøy, Våler).
+- Nettadressen merkes «ifølge Nasjonalt skoleregister».
+
 ## 4. Sammenligningsgrupper og «skoler av samme type»
 
 - Gruppe `b`: skolen har 5.–7. trinn. Gruppe `u`: skolen har 8.–10. trinn. Gruppe `vgs`: videregående. En 1–10-skole er med i både `b` og `u`. Hvilke trinn skolen har, tas fra elevtallet per trinn siste år, ikke fra NSR.
@@ -46,18 +55,22 @@ Samme regler på alle sider:
 - **Siste publiserte år er hovedtallet**, og året står ved tallet. Ulike tall har ulikt siste år. Tidsserien vises ved siden av. Vi regner ikke egne snitt over flere år.
 - Kommune-, fylkes- og landstall er kildens egne tall. De regnes aldri ut som snitt av skolene. Tallet for «skoler av samme type og størrelse» er medianen i gruppen og merkes som vår beregning.
 - En celle er alltid én av disse: tall, «Skjermet av Utdanningsdirektoratet av hensyn til personvern», «Ikke publisert», «Skolen har ikke trinnet» eller «Publiseres ikke for denne skoletypen». Skjermede tall regnes aldri tilbake, og antallet bak dem vises aldri.
-- Antall elever eller svar bak tallet vises sammen med tallet.
+- Antall elever eller svar bak tallet vises sammen med tallet. Når tallet er skjermet, vises og brukes antallet aldri, heller ikke når kilden viser det åpent for et annet tall.
+- Vi forklarer ikke hvor grensene for skjerming går, og skriver aldri noe som lar leseren regne seg fram til et skjermet tall.
+- Mobbetall for skoler og kommuner vises fra 2023-24. Eldre tall vises ikke, heller ikke som «skjermet», fordi kilden skjermet dem på en annen måte. Landstallet vises for alle år.
+- Der kilden aldri skriver 0 (antall lærere, elever på et trinn), og resten av raden viser at tallet er 0, vises 0.
 - **Ingen plassnummer** («nr. 8 av 29») og ingen samlet rangering. Lister kan sorteres på ett tall om gangen.
 - **Nivå mot landet** vises bare der usikkerheten er kjent: «Over», «Omtrent som» eller «Under» landet. Regelen:
   - Elevundersøkelsen (skala 1–5): standardfeil = standardavvik / kvadratrot av antall svar. «Over» eller «under» når forskjellen fra landstallet for samme trinn og år er større enn 1,96 standardfeil **og** minst 0,1.
   - Nasjonale prøver: kildens egen usikkerhet. «Over» eller «under» når landstallet ligger utenfor skolens intervall.
-  - Andeler (mobbing, sluttet): binomisk standardfeil av andel og antall. «Over» eller «under» når forskjellen er større enn 1,96 standardfeil **og** minst 2 prosentpoeng.
+  - Andeler (mobbing, sluttet, overgang): standardfeilen regnes av **landets** andel og skolens antall: kvadratroten av p × (1 − p) / n. Da får ikke en skole med null sluttet et nivåord bare fordi den har få elever. «Over» eller «under» når forskjellen er større enn 1,96 standardfeil **og** minst 2 prosentpoeng.
+  - Minste antall: nivåord, plass på fordelingsstreken og plass i sorterte lister krever minst 20 elever eller svar bak tallet. Tallet vises likevel på skolesiden, med antallet ved siden av og teksten «få elever, tallet svinger mye fra år til år».
   - Tall uten kjent usikkerhet (grunnskolepoeng, karakterer, fravær, lærertetthet): ikke noe nivåord, bare tallene og fordelingen.
   - For tall der lavt er bra (mobbing, sluttet, fravær) sier teksten «lavere enn landet», ikke «under».
 - **Fordelingen** vises som en strek fra 10. til 90. prosentil blant skolene i gruppen, med medianen og skolens merke.
 - Udirs forbehold gjengis der de gjelder. Elevundersøkelsens indikatorer slås aldri sammen til et snitt. Standpunktkarakterer vises, men merkes «settes av skolen selv».
 - Kjente brudd merkes ved tallet: mobbetall før 2023-24 (annen skjerming), nasjonale prøver 2022-23 (høyt frafall), fravær 2021-22, grunnskolepoeng 2021-22, norsk skriftlig eksamen i videregående 2022-23, totalt fravær i videregående før 2024-25.
-- Åpenbart gale verdier i kilden vises ikke (lærertetthet utenfor 1–40).
+- Åpenbart gale verdier i kilden vises ikke. For lærertetthet har vi satt grensen selv: verdier under 1 og over 40 elever per lærer vises som «tallet i kilden er åpenbart feil».
 - Avrunding skjer i bygget, med desimalregning og «halv opp». Nettleseren runder aldri.
 
 ## 6. Samlet vurdering: skolens bidrag

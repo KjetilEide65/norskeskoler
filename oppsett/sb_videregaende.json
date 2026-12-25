@@ -10,7 +10,7 @@
   "tegnsett": "UTF-16LE uten BOM",
   "skilletegn": "tabulator",
   "forste_linje": "sep=<TAB>",
-  "linjeskift": "CRLF",
+  "linjeskift": "LF",
   "desimaltegn": "komma",
   "tusenskille": "mellomrom",
   "skjermet": "*",

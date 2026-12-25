@@ -1,0 +1,2325 @@
+[
+ {
+  "enhet": "I",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 42.4,
+  "n": 62633,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 47.1,
+  "n": 229,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 47.6,
+  "n": 134,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "898154432",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 43.7,
+  "n": 60,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "874065102",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 41.6,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974627914",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 42.0,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611597",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 43.3,
+  "n": 207,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": null,
+  "st": "skjermet",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "981449177",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": null,
+  "st": "skjermet",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "981449177",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": null,
+  "st": "tom",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 51,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "np.lesing",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "np.regning",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 51,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "976677269",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 48,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "976677269",
+  "ind": "np.lesing",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "976677269",
+  "ind": "np.regning",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 50,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974737957",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974737957",
+  "ind": "np.lesing",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 52,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974737957",
+  "ind": "np.regning",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 58,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 54,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "np.lesing",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 58,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "np.regning",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 54,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974117096",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 45,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974117096",
+  "ind": "np.lesing",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 52,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974117096",
+  "ind": "np.regning",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 48,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "n": 41,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 50,
+  "n": 57160,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "K1804",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "n": 48,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "K1804",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "n": 513,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.engelsk",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 56,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.lesing",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 57,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 59,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.lesing",
+  "variant": "9",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 59,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.regning",
+  "variant": "9",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 61,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.engelsk",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "n": 214,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 58,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2023-24",
+  "utvalg": "alle",
+  "v": 57,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": 55,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 57,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.engelsk",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 50,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.lesing",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.lesing",
+  "variant": "9",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.regning",
+  "variant": "9",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "np.engelsk",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 56,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "np.lesing",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 57,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 57,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "898154432",
+  "ind": "np.engelsk",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "898154432",
+  "ind": "np.lesing",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 51,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "898154432",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.regning.ikke_deltatt",
+  "variant": "8",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 10.2,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "kar.engelsk.eksamen",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 4.6,
+  "n": 77,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "kar.engelsk.standpunkt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 4.7,
+  "n": 226,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "kar.matematikk.eksamen",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 4.5,
+  "n": 71,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "kar.matematikk.standpunkt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 4.6,
+  "n": 220,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.matematikk.eksamen",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 3.5,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.matematikk.standpunkt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 3.7,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.engelsk.eksamen",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 4.1,
+  "n": 21004,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "bidrag",
+  "variant": "1-4",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 1.9,
+  "lav": 0.3,
+  "hoy": 3.4,
+  "n": 89,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "bidrag.faktisk",
+  "variant": "1-4",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 52.8,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "bidrag.forventet",
+  "variant": "1-4",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 50.9,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 1.0,
+  "lav": 0.0,
+  "hoy": 2.0,
+  "n": 100,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "bidrag",
+  "variant": "1-4",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "n": 111121,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "n": 118186,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975294676",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2014+2015",
+  "utvalg": "alle",
+  "v": -0.2,
+  "n": 61,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975294676",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2016+2017",
+  "utvalg": "alle",
+  "v": 1.0,
+  "n": 71,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975294676",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2018+2019",
+  "utvalg": "alle",
+  "v": -1.0,
+  "n": 66,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974627787",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2014+2015",
+  "utvalg": "alle",
+  "v": 1.3,
+  "n": 66,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974627787",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2016+2017",
+  "utvalg": "alle",
+  "v": 1.2,
+  "n": 77,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974627787",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2018+2019",
+  "utvalg": "alle",
+  "v": 1.2,
+  "n": 83,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611449",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2014+2015",
+  "utvalg": "alle",
+  "v": 1.1,
+  "n": 144,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611449",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2016+2017",
+  "utvalg": "alle",
+  "v": 1.1,
+  "n": 138,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611449",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2018+2019",
+  "utvalg": "alle",
+  "v": -0.4,
+  "n": 142,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2014+2015",
+  "utvalg": "alle",
+  "v": 2.0,
+  "n": 55,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2016+2017",
+  "utvalg": "alle",
+  "v": 1.2,
+  "n": 61,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2018+2019",
+  "utvalg": "alle",
+  "v": 1.0,
+  "n": 49,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974117096",
+  "ind": "bidrag",
+  "variant": "1-4",
+  "aar": "2017+2018",
+  "utvalg": "alle",
+  "v": -7.1,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974117096",
+  "ind": "bidrag",
+  "variant": "1-4",
+  "aar": "2018+2019",
+  "utvalg": "alle",
+  "v": -8.7,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2018+2019",
+  "utvalg": "priv",
+  "n": 4106,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 1.5,
+  "lav": 0.7,
+  "hoy": 2.3,
+  "n": 467,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "bidrag.faktisk",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 44.7,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "bidrag.forventet",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 43.3,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "v": 0.0,
+  "n": 111348,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "874065102",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": -4.0,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611597",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": 1.5,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974627914",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "alle",
+  "v": null,
+  "st": "tom",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2014+2015",
+  "utvalg": "alle",
+  "v": -0.2,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2018+2019",
+  "utvalg": "alle",
+  "v": -1.0,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 12.24,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 15.2,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4.5,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4.94,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 17.63,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 20.55,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 9.17,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 10.43,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974588390",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 14.08,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974588390",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 15.8,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974588382",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 15.51,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974588382",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 19.45,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974601974",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 6.38,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974601974",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 7.02,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974065703",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 5.01,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974065703",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 5.24,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.i_alt",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 67608,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.uten_godkjent",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 2919,
+  "n": 67608,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "laerere.i_alt",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 9,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "laerere.uten_godkjent",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 2,
+  "n": 9,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "laerere.i_alt",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 38,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "laerere.uten_godkjent",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 16,
+  "n": 38,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "laerere.i_alt",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 59,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "laerere.uten_godkjent",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 2,
+  "n": 59,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.norsk",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 26985,
+  "n": 29831,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "laerere.studiepoeng.norsk",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 18,
+  "n": 18,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "laerere.studiepoeng.matematikk",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 14,
+  "n": 14,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "laerere.studiepoeng.norsk",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 18,
+  "n": 18,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "laerere.studiepoeng.matematikk",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 16,
+  "n": 16,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611597",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 45,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611597",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 42,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611597",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2023-24",
+  "utvalg": "alle",
+  "v": 14,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611597",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": 19,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974611597",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 27,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 49246,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 49814,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2023-24",
+  "utvalg": "alle",
+  "v": 51285,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": 50547,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 47423,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "n": 621961,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "n": 28,
+  "v": null,
+  "st": "skjermet",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "n": 40,
+  "v": null,
+  "st": "skjermet",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 16,
+  "n": 408,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 19,
+  "n": 220,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975294676",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 27,
+  "n": 326,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974588390",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 32,
+  "n": 415,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "911572907",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 20,
+  "n": 336,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "fravaer.dager",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 8.0,
+  "n": 230,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "fravaer.timer",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 7.5,
+  "n": 230,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "fravaer.dager.snitt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 12.4,
+  "n": 230,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "fravaer.timer.snitt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 15.8,
+  "n": 230,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "fravaer.dager",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 9.0,
+  "n": 66482,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "fravaer.timer",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 8.0,
+  "n": 66482,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "fravaer.dager.snitt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 13.5,
+  "n": 66482,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "fravaer.timer.snitt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 14.6,
+  "n": 66482,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "fravaer.dager",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": null,
+  "st": "skjermet",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 634674,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 636934,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2023-24",
+  "utvalg": "alle",
+  "v": 637051,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": 631369,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 621961,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 610827,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 644,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 639,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 322,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 408,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 407,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974627787",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 415,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 28,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 24,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974627914",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 328,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 40,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 38,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975280888",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 464,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975280888",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 461,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974601974",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 51,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974601974",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "994665995",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 22,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "994665995",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 25,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974795655",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 194,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "974795655",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 186,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "1",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 2,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "2",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 2,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "3",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "4",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "6",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 6,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 6,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "9",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "975279154",
+  "ind": "elever",
+  "variant": "10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 2,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13: kontrolltall fra kartleggingen, sett i råfilen av kontrolløren"
+ },
+ {
+  "enhet": "I",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 43.4,
+  "n": 60253,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 42.4,
+  "n": 60054,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2023-24",
+  "utvalg": "alle",
+  "v": 42.2,
+  "n": 61783,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "gsp",
+  "variant": "10",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": 42.2,
+  "n": 62683,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.lesing",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "n": 56527,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.regning",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "n": 57067,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.engelsk",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 50,
+  "n": 59319,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.lesing",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "n": 59029,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.regning",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 49,
+  "n": 59307,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.lesing",
+  "variant": "9",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "n": 59747,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "np.regning",
+  "variant": "9",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 53,
+  "n": 59799,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.engelsk.standpunkt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 4.2,
+  "n": 60968,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.matematikk.standpunkt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 3.7,
+  "n": 60168,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.matematikk.eksamen",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 3.5,
+  "n": 19641,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.norsk.standpunkt",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 3.9,
+  "n": 60017,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "kar.norsk.eksamen",
+  "variant": "10",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 3.5,
+  "n": 18717,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "bidrag",
+  "variant": "1-4",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "v": 0.0,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "v": 0.0,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "bidrag",
+  "variant": "8-10",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "lav": -0.3,
+  "hoy": 0.3,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 12.63,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 15.54,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 12.6,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2022-23",
+  "utvalg": "alle",
+  "v": 15.63,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2023-24",
+  "utvalg": "alle",
+  "v": 12.5,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2023-24",
+  "utvalg": "alle",
+  "v": 15.63,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": 12.46,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2024-25",
+  "utvalg": "alle",
+  "v": 15.63,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g1",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 12.48,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerertetthet.g2",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 15.52,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.matematikk",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 23498,
+  "n": 27532,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.engelsk",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 12350,
+  "n": 18538,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.norsk",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 6733,
+  "n": 8442,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.matematikk",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 6375,
+  "n": 7909,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.engelsk",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 5499,
+  "n": 6575,
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»"
+ },
+ {
+  "enhet": "K0301",
+  "ind": "bidrag",
+  "variant": "1-4",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "v": 1.6,
+  "n": 12469,
+  "kilde_for_fasit": "Kontrollresultatet for sb-grunnskole (henting_kontroll_sb-grunnskole.json, feltet fasit)"
+ },
+ {
+  "enhet": "K0301",
+  "ind": "bidrag",
+  "variant": "5-7",
+  "aar": "2024+2025",
+  "utvalg": "off",
+  "v": 1.3,
+  "n": 12742,
+  "kilde_for_fasit": "Kontrollresultatet for sb-grunnskole (henting_kontroll_sb-grunnskole.json, feltet fasit)"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.i_alt",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 70068,
+  "kilde_for_fasit": "Kontrollresultatet for sb-grunnskole (henting_kontroll_sb-grunnskole.json, feltet fasit)"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.uten_godkjent",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 3685,
+  "n": 70068,
+  "kilde_for_fasit": "Kontrollresultatet for sb-grunnskole (henting_kontroll_sb-grunnskole.json, feltet fasit)"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "np.engelsk",
+  "variant": "5",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "lav": 48.4,
+  "hoy": 53.6,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "np.engelsk",
+  "variant": "8",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "lav": 54.9,
+  "hoy": 57.1,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "ito.andel",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": null,
+  "st": "skjermet",
+  "n": 28,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.uten_godkjent.andel",
+  "variant": "alle",
+  "aar": "2021-22",
+  "utvalg": "alle",
+  "v": 5.3,
+  "n": 70068,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "974590824",
+  "ind": "laerere.studiepoeng.norsk.andel",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 100.0,
+  "n": 18,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "974589702",
+  "ind": "laerere.studiepoeng.matematikk.andel",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 100.0,
+  "n": 16,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "ito.andel",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 3.9,
+  "n": 408,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "ito.andel",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 8.6,
+  "n": 220,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "975294676",
+  "ind": "ito.andel",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 8.3,
+  "n": 326,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "974588390",
+  "ind": "ito.andel",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 7.7,
+  "n": 415,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "911572907",
+  "ind": "ito.andel",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 6.0,
+  "n": 336,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "ito.andel",
+  "variant": "alle",
+  "aar": "2025-26",
+  "utvalg": "alle",
+  "v": 7.6,
+  "n": 621961,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "975274926",
+  "ind": "laerere.uten_godkjent.andel",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 22.2,
+  "n": 9,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "973488910",
+  "ind": "laerere.uten_godkjent.andel",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 42.1,
+  "n": 38,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "975013286",
+  "ind": "laerere.uten_godkjent.andel",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 3.4,
+  "n": 59,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.uten_godkjent.andel",
+  "variant": "alle",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 4.3,
+  "n": 67608,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.norsk.andel",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 90.5,
+  "n": 29831,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.matematikk.andel",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 85.3,
+  "n": 27532,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.engelsk.andel",
+  "variant": "1-7",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 66.6,
+  "n": 18538,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.norsk.andel",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 79.8,
+  "n": 8442,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.matematikk.andel",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 80.6,
+  "n": 7909,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "enhet": "I",
+  "ind": "laerere.studiepoeng.engelsk.andel",
+  "variant": "8-10",
+  "aar": "2026-27",
+  "utvalg": "alle",
+  "v": 83.6,
+  "n": 6575,
+  "kilde_for_fasit": "Regnet for hånd fra kontrollørens tall i målerapporten, avsnitt 13 (teller og nevner, eller snitt og usikkerhet). Ikke regnet av leseren"
+ },
+ {
+  "type": "sum_skoler_lik_land",
+  "ind": "elever",
+  "variant": "alle",
+  "aar": "*",
+  "felt": "v",
+  "kilde_for_fasit": "Kontrollørens målerapport for sb-grunnskole, avsnitt 13, tabellen «Antall og summer»: summen av unike ni-sifrede enheter og «(SENTRALT)» er lik landstallet alle seks år"
+ },
+ {
+  "type": "sum_skoler_lik_land",
+  "ind": "elever",
+  "variant": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10"
+  ],
+  "aar": "*",
+  "felt": "v",
+  "kilde_for_fasit": "Samme regel som for alle trinn, prøvd per trinn. Sett i råfilen under arbeidet med leseren, ikke av kontrolløren"
+ },
+ {
+  "type": "sum_skoler_lik_land",
+  "ind": "laerere.i_alt",
+  "variant": "alle",
+  "aar": "*",
+  "felt": "v",
+  "kilde_for_fasit": "Kontrollresultatet for sb-grunnskole (henting_kontroll_sb-grunnskole.json, feltet fasit): skolene og «(SENTRALT)» gir landstallet (vist for 2021-22 og 2026-27)"
+ },
+ {
+  "type": "sum_skoler_lik_land",
+  "ind": "laerere.uten_godkjent",
+  "variant": "alle",
+  "aar": "*",
+  "felt": "v",
+  "kilde_for_fasit": "Kontrollresultatet for sb-grunnskole (henting_kontroll_sb-grunnskole.json, feltet fasit): skolene og «(SENTRALT)» gir landstallet når tom regnes som 0 (vist for 2021-22 og 2026-27)"
+ },
+ {
+  "type": "sum_skoler_lik_land",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "*",
+  "felt": "n",
+  "kilde_for_fasit": "Kontrollresultatet for sb-grunnskole (henting_kontroll_sb-grunnskole.json, feltet fasit): «elever ved skolen» i ITO-filen er lik elevtallfilen, og elevtallet summerer til landet"
+ },
+ {
+  "type": "sum_skoler_lik_land",
+  "ind": "ito",
+  "variant": "alle",
+  "aar": "*",
+  "felt": "v",
+  "skjermet": "nedre_grense",
+  "kilde_for_fasit": "Regel: skolene som ikke er skjermet, kan ikke ha flere elever med ITO til sammen enn landet"
+ }
+]
