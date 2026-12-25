@@ -1,0 +1,882 @@
+{
+ "beskrivelse": "Uttrekk av grunnskolerapportene i Udirs statistikkbank, hele landet på skolenivå. Én post per lagret fil. Leses av hent/hent_sb_grunnskole.py og av byggeløpet.",
+ "kilde": "statistikkbank/grunnskole",
+ "raadata": "raadata/statistikkbank/grunnskole/<navn>.gz (urørt svar, gzip). Manifest: manifest.jsonl i samme mappe.",
+ "base": "https://statistikkportalen.udir.no/api/rapportering/",
+ "adresse": "<base><endepunkt>?radSti=<radSti>&rapportNavn=<rapportnavn>&filter=<filter>  (GET; samme adresse som «Last ned CSV» på udir.no)",
+ "budsjett_kall": 60,
+ "hentet": {
+  "dato": "2026-12-25",
+  "kall": 16,
+  "dataversjon": "dataChanged 2026-12-18_115300, apiVersion 20.3",
+  "merknad": "Kontrollfilene fra kartleggingen hadde samme dataversjon, så tallene kunne sammenlignes nøyaktig."
+ },
+ "forbehold": "Tjenesten er udokumentert, og Udir skriver at den ikke er ment for ekstern bruk og kan endres uten varsel. robots.txt på verten sier nei til alt. Uttrekket er gjort én gang til en prøveversjon etter ja fra eieren.",
+ "format": {
+  "tegnsett": "UTF-16LE uten BOM",
+  "skille": "tabulator, ingen anførselstegn, linjeskift LF",
+  "forste_linje": "sep=<tab>",
+  "desimaltegn": "komma",
+  "tusenskille": "mellomrom",
+  "negative_tall": "minus, to mellomrom og tallet, f.eks. «-  0,5»",
+  "skjermet": "*",
+  "ingen_data": "tom streng",
+  "brudd": "Kolonner som slutter på «.Brudd» er tekst om brudd i tidsserien for kolonnen med samme navn uten endelsen."
+ },
+ "rader": {
+  "nivaakolonne": "EnhetNivaa",
+  "nivaaer": {
+   "0": "fag (bare karakterer)",
+   "1": "landet",
+   "2": "fylke",
+   "3": "kommune",
+   "4": "skole"
+  },
+  "nokkel": "Organisasjonsnummer. Kolonnen bærer radens egen kode på alle nivåer: «I» for landet, fylkesnummer, kommunenummer, orgnr.",
+  "samme_skole_flere_rader": "I flerårsuttrekk står en skole én gang per fylke/kommune den har ligget under (f.eks. Viken 2020–2023 og Akershus). Radene utfyller hverandre og slås sammen per kolonne på Organisasjonsnummer. To ulike ikke-tomme verdier i samme kolonne skal stoppe bygget.",
+  "ikke_skoler": "Koder som ikke er ni siffer (f.eks. «964083266S», «… kommune (SENTRALT)») er ikke skoler.",
+  "geografi": "Fylke og kommune tas fra registeret, ikke fra raden."
+ },
+ "kolonner_forklaring": "Hvert «monster» er et regulært uttrykk som treffer hele kolonnenavnet. Gruppen «aar» er skoleår eller toårsperiode; andre navngitte grupper (prove, trinn, type, fag, maal) er varianter. «tall» sier hvilket tall kolonnen bærer. «per_aar» er antall kolonner mønsteret skal treffe for hvert år. Kolonner finnes på navn, aldri på posisjon.",
+ "metadata": [
+  {
+   "navn": "meta_deploymentSummary",
+   "endepunkt": "rest/v1/Admin/deploymentSummary?clientVersion=22.2.0",
+   "innhold": "Tjenestens versjon og tidspunkt for siste datapublisering (dataChanged)."
+  }
+ ],
+ "filer": [
+  {
+   "navn": "gspoeng_202206-202606",
+   "omraade": 3,
+   "innhold": "Grunnskolepoeng (10. trinn) med antall elever",
+   "rapport": "GSK_GSPoeng",
+   "rapportnavn": "Grunnskolepoeng",
+   "endepunkt": "rest/v1/Statistikk/GSK/ResultatG/1/1/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_TidID(202206_202306_202406_202506_202606)_VisAntallPersoner(1)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202206": "2021-22",
+    "202306": "2022-23",
+    "202406": "2023-24",
+    "202506": "2024-25",
+    "202606": "2025-26"
+   },
+   "skolerader": [
+    1109,
+    2700
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle kjønn\\.Grunnskolepoeng$",
+     "tall": "grunnskolepoeng",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle kjønn\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 1
+    }
+   ],
+   "merknad": "Sett i svaret: 2021-22 bygger bare på standpunkt fordi eksamen var avlyst (står i bruddkolonnen for 2022-23). Skjermede skoler har «*» både for poeng og antall elever.",
+   "rekkefolge": 1,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 1988772,
+    "rader": 2064,
+    "skolerader": 1573,
+    "unike_organisasjonsnummer": 1185
+   }
+  },
+  {
+   "navn": "np5_20222023-20262027",
+   "omraade": 1,
+   "innhold": "Nasjonale prøver 5. trinn: engelsk, lesing og regning",
+   "rapport": "GSK_NP_Geo_Trinn5",
+   "rapportnavn": "Nasjonale prøver 5. trinn",
+   "endepunkt": "rest/v1/Statistikk/GSK/NasjonaleProever/4/1/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_SkoleAarID(20222023_20232024_20242025_20252026_20262027)_VisAntallRaderDeltatt(1)_VisDeltakelsestatusfordeling(1)_VisMaaltall(0)_VisMestringsnivaafordeling(0)",
+   "aarfilter": "SkoleAarID",
+   "aar": {
+    "20222023": "2022-23",
+    "20232024": "2023-24",
+    "20242025": "2024-25",
+    "20252026": "2025-26",
+    "20262027": "2026-27"
+   },
+   "skolerader": [
+    2064,
+    6200
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>5)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Skalapoeng$",
+     "tall": "skalapoeng",
+     "per_aar": 3,
+     "merknad": "Gjennomsnittlige skalapoeng. Hele tall i kilden."
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>5)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Usikkerhet$",
+     "tall": "usikkerhet",
+     "per_aar": 3,
+     "merknad": "Pluss/minus rundt snittet slik Udir oppgir den (95 %)."
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>5)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Antall elever deltatt$",
+     "tall": "antall_deltatt",
+     "per_aar": 3
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>5)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Fritatt$",
+     "tall": "andel_fritatt_prosent",
+     "per_aar": 3
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>5)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Ikke deltatt$",
+     "tall": "andel_ikke_deltatt_prosent",
+     "per_aar": 3
+    }
+   ],
+   "merknad": "Sett i svaret: skalapoeng er hele tall. 2022-23 har høy andel som ikke deltok (landet 4,6–6,7 % mot 1,1–1,5 % senere år) og lokale hull. Fritatt og ikke deltatt er prosent. Fritatt er skjermet for rundt halvparten av skolene og ikke deltatt for rundt 60 %.",
+   "rekkefolge": 2,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 1908102,
+    "rader": 3425,
+    "skolerader": 2933,
+    "unike_organisasjonsnummer": 2206
+   }
+  },
+  {
+   "navn": "np89_20222023-20262027",
+   "omraade": 2,
+   "innhold": "Nasjonale prøver 8. trinn (engelsk, lesing, regning) og 9. trinn (lesing, regning)",
+   "rapport": "GSK_NP_Geografisk",
+   "rapportnavn": "Nasjonale prøver ungdomstrinn",
+   "endepunkt": "rest/v1/Statistikk/GSK/NasjonaleProever/1/1/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_SkoleAarID(20222023_20232024_20242025_20252026_20262027)_TrinnID(7_8)_VisAntallRaderDeltatt(1)_VisDeltakelsestatusfordeling(1)_VisMaaltall(0)_VisMestringsnivaafordeling(0)",
+   "aarfilter": "SkoleAarID",
+   "aar": {
+    "20222023": "2022-23",
+    "20232024": "2023-24",
+    "20242025": "2024-25",
+    "20252026": "2025-26",
+    "20262027": "2026-27"
+   },
+   "skolerader": [
+    1161,
+    6200
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>8|9)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Skalapoeng$",
+     "tall": "skalapoeng",
+     "per_aar": 5,
+     "merknad": "Gjennomsnittlige skalapoeng. Hele tall i kilden."
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>8|9)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Usikkerhet$",
+     "tall": "usikkerhet",
+     "per_aar": 5,
+     "merknad": "Pluss/minus rundt snittet slik Udir oppgir den (95 %)."
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>8|9)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Antall elever deltatt$",
+     "tall": "antall_deltatt",
+     "per_aar": 5
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>8|9)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Fritatt$",
+     "tall": "andel_fritatt_prosent",
+     "per_aar": 5
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<prove>Engelsk|Lesing|Regning)\\.(?P<trinn>8|9)\\. årstrinn\\.Alle eierformer\\.Alle kjønn\\.Ikke deltatt$",
+     "tall": "andel_ikke_deltatt_prosent",
+     "per_aar": 5
+    }
+   ],
+   "merknad": "TrinnID 7 = 8. trinn og 8 = 9. trinn. Trinn står i kolonnenavnet. Sett i svaret: 2022-23 har høy andel som ikke deltok (landet 9,8–12,1 % mot 1,5–3,3 % senere år). Fritatt og ikke deltatt er prosent. Fritatt er skjermet for rundt halvparten av skolene og ikke deltatt for rundt 60 %.",
+   "rekkefolge": 3,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 1813124,
+    "rader": 2160,
+    "skolerader": 1669,
+    "unike_organisasjonsnummer": 1243
+   }
+  },
+  {
+   "navn": "skolebidrag_b_offentlig_201506-201906",
+   "omraade": 5,
+   "innhold": "Skolebidrag barnetrinn (1.–4. og 5.–7.), offentlige skoler, periodene 2014+2015 til 2018+2019",
+   "rapport": "GSK_Skolebidrag_B",
+   "rapportnavn": "Skolebidrag - barnetrinn",
+   "endepunkt": "rest/v1/Statistikk/GSK/SkolebidragG/1/3/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(8)_EnhetID(-12)_IndikatorID(-175_-176_-177_603_604_605)_TidID(201506_201606_201706_201806_201906)_TrinnGruppeID(15_16)",
+   "aarfilter": "TidID",
+   "aar": {
+    "201506": "2014+2015",
+    "201606": "2015+2016",
+    "201706": "2016+2017",
+    "201806": "2017+2018",
+    "201906": "2018+2019"
+   },
+   "skolerader": [
+    1300,
+    4700
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Skolebidrag$",
+     "tall": "skolebidrag",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Nedre grense$",
+     "tall": "nedre_grense",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Øvre grense$",
+     "tall": "ovre_grense",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Faktiske skalapoeng\\s*\\.Faktiske skalapoeng\\s*$",
+     "tall": "faktiske_skalapoeng",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Forventede skalapoeng\\s*\\.Forventede skalapoeng\\s*$",
+     "tall": "forventede_skalapoeng",
+     "per_aar": 2
+    }
+   ],
+   "merknad": "Sett i svaret: skolebidrag = faktiske minus forventede poeng (avrundet til én desimal), og intervallet er nedre og øvre grense. Landsraden er 0,0. Ingen tall er skjermet; skoler uten tall har tomme felt.",
+   "rekkefolge": 4,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 1911404,
+    "rader": 2436,
+    "skolerader": 1948,
+    "unike_organisasjonsnummer": 1755
+   }
+  },
+  {
+   "navn": "skolebidrag_b_offentlig_202006-202506",
+   "omraade": 5,
+   "innhold": "Skolebidrag barnetrinn (1.–4. og 5.–7.), offentlige skoler, periodene 2019+2020 til 2024+2025",
+   "rapport": "GSK_Skolebidrag_B",
+   "rapportnavn": "Skolebidrag - barnetrinn",
+   "endepunkt": "rest/v1/Statistikk/GSK/SkolebidragG/1/3/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(8)_EnhetID(-12)_IndikatorID(-175_-176_-177_603_604_605)_TidID(202006_202106_202206_202306_202406_202506)_TrinnGruppeID(15_16)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202006": "2019+2020",
+    "202106": "2020+2021",
+    "202206": "2021+2022",
+    "202306": "2022+2023",
+    "202406": "2023+2024",
+    "202506": "2024+2025"
+   },
+   "skolerader": [
+    1537,
+    4700
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Skolebidrag$",
+     "tall": "skolebidrag",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Nedre grense$",
+     "tall": "nedre_grense",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Øvre grense$",
+     "tall": "ovre_grense",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Faktiske skalapoeng\\s*\\.Faktiske skalapoeng\\s*$",
+     "tall": "faktiske_skalapoeng",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Forventede skalapoeng\\s*\\.Forventede skalapoeng\\s*$",
+     "tall": "forventede_skalapoeng",
+     "per_aar": 2
+    }
+   ],
+   "merknad": "Sett i svaret: skolebidrag = faktiske minus forventede poeng (avrundet til én desimal), og intervallet er nedre og øvre grense. Landsraden er 0,0. Ingen tall er skjermet; skoler uten tall har tomme felt.",
+   "rekkefolge": 5,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 2217156,
+    "rader": 2721,
+    "skolerader": 2248,
+    "unike_organisasjonsnummer": 1686
+   }
+  },
+  {
+   "navn": "skolebidrag_b_privat_201506-202506",
+   "omraade": 5,
+   "innhold": "Skolebidrag barnetrinn, private skoler, alle perioder (skoletall bare til og med 2018+2019)",
+   "rapport": "GSK_Skolebidrag_B",
+   "rapportnavn": "Skolebidrag - barnetrinn",
+   "endepunkt": "rest/v1/Statistikk/GSK/SkolebidragG/1/3/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(2)_EnhetID(-12)_IndikatorID(-175_-176_-177_603_604_605)_TidID(201506_201606_201706_201806_201906_202006_202106_202206_202306_202406_202506)_TrinnGruppeID(15_16)",
+   "aarfilter": "TidID",
+   "aar": {
+    "201506": "2014+2015",
+    "201606": "2015+2016",
+    "201706": "2016+2017",
+    "201806": "2017+2018",
+    "201906": "2018+2019",
+    "202006": "2019+2020",
+    "202106": "2020+2021",
+    "202206": "2021+2022",
+    "202306": "2022+2023",
+    "202406": "2023+2024",
+    "202506": "2024+2025"
+   },
+   "skolerader": [
+    40,
+    400
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Skolebidrag$",
+     "tall": "skolebidrag",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Nedre grense$",
+     "tall": "nedre_grense",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Øvre grense$",
+     "tall": "ovre_grense",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Skolebidrag\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Faktiske skalapoeng\\s*\\.Faktiske skalapoeng\\s*$",
+     "tall": "faktiske_skalapoeng",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.(?P<trinn>1\\.-4\\.|5\\.-7\\.) årstrinn\\.Forventede skalapoeng\\s*\\.Forventede skalapoeng\\s*$",
+     "tall": "forventede_skalapoeng",
+     "per_aar": 2
+    }
+   ],
+   "merknad": "Sett i svaret: skoletall finnes bare til og med 2018+2019 (46–60 skoler per periode og trinngruppe). Senere perioder har bare lands- og fylkestall. Filen har ingen kommunerader.",
+   "rekkefolge": 6,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 175684,
+    "rader": 134,
+    "skolerader": 100,
+    "unike_organisasjonsnummer": 91
+   }
+  },
+  {
+   "navn": "skolebidrag_u_offentlig_201506-202506",
+   "omraade": 6,
+   "innhold": "Skolebidrag ungdomstrinn (8.–10.), offentlige skoler, alle sju publiserte perioder",
+   "rapport": "GSK_Skolebidrag_U",
+   "rapportnavn": "Skolebidrag - ungdomstrinn",
+   "endepunkt": "rest/v1/Statistikk/GSK/SkolebidragG/2/3/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(8)_EnhetID(-12)_IndikatorID(-177_-178_-179_603_604_605)_TidID(201506_201606_201706_201806_201906_202406_202506)",
+   "aarfilter": "TidID",
+   "aar": {
+    "201506": "2014+2015",
+    "201606": "2015+2016",
+    "201706": "2016+2017",
+    "201806": "2017+2018",
+    "201906": "2018+2019",
+    "202406": "2023+2024",
+    "202506": "2024+2025"
+   },
+   "skolerader": [
+    759,
+    4700
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.Skolebidrag\\.Skolebidrag$",
+     "tall": "skolebidrag",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.Skolebidrag\\.Nedre grense$",
+     "tall": "nedre_grense",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.Skolebidrag\\.Øvre grense$",
+     "tall": "ovre_grense",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.Skolebidrag\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.Faktiske karakterpoeng\\s*\\.Faktiske karakterpoeng\\s*$",
+     "tall": "faktiske_karakterpoeng",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Offentlig skole\\.Forventede karakterpoeng\\s*\\.Forventede karakterpoeng\\s*$",
+     "tall": "forventede_karakterpoeng",
+     "per_aar": 1
+    }
+   ],
+   "merknad": "Sett i svaret: skolebidrag = faktiske minus forventede poeng (avrundet til én desimal), og intervallet er nedre og øvre grense. Landsraden er 0,0. Ingen tall er skjermet; skoler uten tall har tomme felt.",
+   "rekkefolge": 7,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 1460790,
+    "rader": 2518,
+    "skolerader": 1677,
+    "unike_organisasjonsnummer": 912
+   }
+  },
+  {
+   "navn": "skolebidrag_u_privat_201506-202506",
+   "omraade": 6,
+   "innhold": "Skolebidrag ungdomstrinn, private skoler, alle sju perioder (skoletall bare til og med 2018+2019)",
+   "rapport": "GSK_Skolebidrag_U",
+   "rapportnavn": "Skolebidrag - ungdomstrinn",
+   "endepunkt": "rest/v1/Statistikk/GSK/SkolebidragG/2/3/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(2)_EnhetID(-12)_IndikatorID(-177_-178_-179_603_604_605)_TidID(201506_201606_201706_201806_201906_202406_202506)",
+   "aarfilter": "TidID",
+   "aar": {
+    "201506": "2014+2015",
+    "201606": "2015+2016",
+    "201706": "2016+2017",
+    "201806": "2017+2018",
+    "201906": "2018+2019",
+    "202406": "2023+2024",
+    "202506": "2024+2025"
+   },
+   "skolerader": [
+    45,
+    400
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.Skolebidrag\\.Skolebidrag$",
+     "tall": "skolebidrag",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.Skolebidrag\\.Nedre grense$",
+     "tall": "nedre_grense",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.Skolebidrag\\.Øvre grense$",
+     "tall": "ovre_grense",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.Skolebidrag\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.Faktiske karakterpoeng\\s*\\.Faktiske karakterpoeng\\s*$",
+     "tall": "faktiske_karakterpoeng",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}\\+\\d{4})\\.Privat eiet\\.Forventede karakterpoeng\\s*\\.Forventede karakterpoeng\\s*$",
+     "tall": "forventede_karakterpoeng",
+     "per_aar": 1
+    }
+   ],
+   "merknad": "Sett i svaret: skoletall finnes bare til og med 2018+2019 (38–45 skoler per periode). Senere perioder har bare lands- og fylkestall. Filen har ingen kommunerader.",
+   "rekkefolge": 8,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 64190,
+    "rader": 93,
+    "skolerader": 59,
+    "unike_organisasjonsnummer": 53
+   }
+  },
+  {
+   "navn": "elevtall_trinn_202110-202610",
+   "omraade": 11,
+   "innhold": "Elevtall per skole, i alt og per trinn 1–10 (GSI, 1. oktober)",
+   "rapport": "GSK_GSI_Elev_Skol",
+   "rapportnavn": "Elever og skoler",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/11/1/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KjoennID(-10)_KommunalitetID(-10)_SpoersmaalID(3834)_TidID(202110_202210_202310_202410_202510_202610)_TrinnID(-10_0_1_2_3_4_5_6_7_8_9)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202110": "2021-22",
+    "202210": "2022-23",
+    "202310": "2023-24",
+    "202410": "2024-25",
+    "202510": "2025-26",
+    "202610": "2026-27"
+   },
+   "skolerader": [
+    2693,
+    4400
+   ],
+   "kolonner": [
+    {
+     "monster": "^Elever ved skolen\\.(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle trinn\\.Alle trinn\\.Alle kjønn\\.Antall$",
+     "tall": "elever_i_alt",
+     "per_aar": 1
+    },
+    {
+     "monster": "^Elever ved skolen\\.(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.(?:1\\.-4\\.|5\\.-7\\.|8\\.-10\\.) årstrinn\\.(?P<trinn>\\d{1,2})\\. årstrinn\\.Alle kjønn\\.Antall$",
+     "tall": "elever_trinn",
+     "per_aar": 10
+    }
+   ],
+   "merknad": "TrinnID 0–9 = 1.–10. trinn, -10 = alle trinn. Sett i svaret: summen av unike enheter er lik landstallet alle seks år, og summen av trinnene er lik «i alt» for hver enhet. Enheten 932903717 står med samme tall under to kommuner i 2025-26: slå sammen på organisasjonsnummer, ikke summer rader. Uttrekket må ha EnhetID(-12): med en kommune som EnhetID gir radSti=** hele landet, men fylket til kommunen blir snevret inn til den ene kommunen.",
+   "rekkefolge": 9,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 2250130,
+    "rader": 4324,
+    "skolerader": 3832,
+    "unike_organisasjonsnummer": 2836
+   }
+  },
+  {
+   "navn": "laerertetthet_202110-202610",
+   "omraade": 7,
+   "innhold": "Lærertetthet: gruppestørrelse 1 og 2, alle trinn samlet og for 1.–4., 5.–7. og 8.–10. trinn",
+   "rapport": "GSK_GSI_Laerertetthet",
+   "rapportnavn": "Lærertetthet",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/26/2/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KommunalitetID(-10)_SpoersmaalID(4372_4374)_TidID(202110_202210_202310_202410_202510_202610)_TrinnGruppeID(-10_14_15_16)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202110": "2021-22",
+    "202210": "2022-23",
+    "202310": "2023-24",
+    "202410": "2024-25",
+    "202510": "2025-26",
+    "202610": "2026-27"
+   },
+   "skolerader": [
+    2680,
+    4400
+   ],
+   "kolonner": [
+    {
+     "monster": "^Lærertetthet \\(gruppestørrelse 1\\)\\.(?P<aar>\\d{4}-\\d{2})\\.(?P<trinn>Alle trinn|1\\.-4\\. årstrinn|5\\.-7\\. årstrinn|8\\.-10\\. årstrinn)\\.Alle eierformer\\.Verdi$",
+     "tall": "gruppestorrelse_1",
+     "per_aar": 4
+    },
+    {
+     "monster": "^Lærertetthet i ordinær undervisning \\(gruppestørrelse 2\\)\\.(?P<aar>\\d{4}-\\d{2})\\.(?P<trinn>Alle trinn|1\\.-4\\. årstrinn|5\\.-7\\. årstrinn|8\\.-10\\. årstrinn)\\.Alle eierformer\\.Verdi$",
+     "tall": "gruppestorrelse_2",
+     "per_aar": 4
+    }
+   ],
+   "merknad": "0,00 eller negativ verdi betyr mangler. «(SENTRALT)»-rader er ikke skoler. Sett i svaret: gruppestørrelse 2 har 0,00 der tallet ikke finnes for 2021-22 til 2025-26 (f.eks. 2 618 skolerader med 0,00 for 8.–10. trinn i 2021-22), mens slike felt er tomme i 2026-27. Tre celler i 2026-27 er negative.",
+   "rekkefolge": 10,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 2975540,
+    "rader": 4802,
+    "skolerader": 4310,
+    "unike_organisasjonsnummer": 2860
+   }
+  },
+  {
+   "navn": "fravaer_202206-202606",
+   "omraade": 10,
+   "innhold": "Fravær på 10. trinn: median og snitt for dager og timer, antall elever",
+   "rapport": "GSK_fravaer",
+   "rapportnavn": "Fravær i grunnskole",
+   "endepunkt": "rest/v1/Statistikk/GSK/FravaerG/1/1/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_TidID(202206_202306_202406_202506_202606)_VisAntallPersoner(1)_VisMaaltall(1)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202206": "2021-22",
+    "202306": "2022-23",
+    "202406": "2023-24",
+    "202506": "2024-25",
+    "202606": "2025-26"
+   },
+   "skolerader": [
+    1098,
+    2600
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle kjønn\\.Median dager$",
+     "tall": "median_dager",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle kjønn\\.Median timer$",
+     "tall": "median_timer",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle kjønn\\.Snitt dager$",
+     "tall": "snitt_dager",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle kjønn\\.Snitt timer$",
+     "tall": "snitt_timer",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Alle eierformer\\.Alle kjønn\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 1
+    }
+   ],
+   "merknad": "Sett i svaret: 2021-22 kan ikke sammenlignes med senere år fordi reglene for fraværsføring var endret under pandemien (står i bruddkolonnen for 2022-23; landet median 2,0 dager mot 8,0–9,0 senere).",
+   "rekkefolge": 11,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 5893690,
+    "rader": 2065,
+    "skolerader": 1574,
+    "unike_organisasjonsnummer": 1184
+   }
+  },
+  {
+   "navn": "karakterer_eng_mat_nor_202206-202606",
+   "omraade": 4,
+   "innhold": "Standpunkt og skriftlig eksamen i engelsk (ENG0030), matematikk (MAT0015) og norsk hovedmål (NOR0218), 10. trinn",
+   "rapport": "GSK_GSKarakterer",
+   "rapportnavn": "Grunnskolekarakterer",
+   "endepunkt": "rest/v1/Statistikk/GSK/ResultatFagG/1/5/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(31650_31663_31670)_KaraktertypeID(1_3)_KjoennID(-10)_TidID(202206_202306_202406_202506_202606)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202206": "2021-22",
+    "202306": "2022-23",
+    "202406": "2023-24",
+    "202506": "2024-25",
+    "202606": "2025-26"
+   },
+   "skolerader": [
+    3000,
+    8000
+   ],
+   "fag": {
+    "31650": "ENG0030",
+    "31663": "MAT0015",
+    "31670": "NOR0218"
+   },
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<type>Standpunkt|Skriftlig eksamen)\\.Alle eierformer\\.Alle kjønn\\.Snittkarakter$",
+     "tall": "snittkarakter",
+     "per_aar": 2
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<type>Standpunkt|Skriftlig eksamen)\\.Alle eierformer\\.Alle kjønn\\.Antall elever$",
+     "tall": "antall_elever",
+     "per_aar": 2
+    }
+   ],
+   "tillatt_mangler": [
+    {
+     "tall": "snittkarakter",
+     "aar": "2021-22",
+     "per_aar": 1,
+     "grunn": "Skriftlig eksamen ble avlyst våren 2022. Svaret har bare standpunkt for 2021-22."
+    },
+    {
+     "tall": "antall_elever",
+     "aar": "2021-22",
+     "per_aar": 1,
+     "grunn": "Skriftlig eksamen ble avlyst våren 2022. Svaret har bare standpunkt for 2021-22."
+    }
+   ],
+   "merknad": "Fag er øverste radnivå (EnhetNivaa 0) og står i kolonnene Vurderingsfagkode og Vurderingsfagnavn. KaraktertypeID 1 = standpunkt, 3 = skriftlig eksamen.",
+   "rekkefolge": 12,
+   "sett_i_svaret": {
+    "byte": 2160046,
+    "rader": 5962,
+    "skolerader": 4486,
+    "unike_organisasjonsnummer": 1131
+   }
+  },
+  {
+   "navn": "laerere_uten_godkjent_202110-202610",
+   "omraade": 8,
+   "innhold": "Antall lærere i alt og lærere uten godkjent utdanning",
+   "rapport": "GSK_GSI_L_UtenGkjUtd",
+   "rapportnavn": "Lærere uten godkjent utdanning",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/23/1/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KommunalitetID(-10)_SpoersmaalID(3830_3860)_TidID(202110_202210_202310_202410_202510_202610)_TrinnGruppeID(-10)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202110": "2021-22",
+    "202210": "2022-23",
+    "202310": "2023-24",
+    "202410": "2024-25",
+    "202510": "2025-26",
+    "202610": "2026-27"
+   },
+   "skolerader": [
+    2600,
+    4400
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Lærere totalt\\.Alle eierformer\\.Alle trinn\\.Antall lærere$",
+     "tall": "laerere_i_alt",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Lærere uten godkjent utdanning\\.Alle eierformer\\.Alle trinn\\.Antall lærere$",
+     "tall": "laerere_uten_godkjent",
+     "per_aar": 1
+    }
+   ],
+   "merknad": "Tomt felt for «uten godkjent» der skolen har lærere betyr trolig null, men det er ikke bekreftet av kilden.",
+   "rekkefolge": 13,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 999940,
+    "rader": 4393,
+    "skolerader": 3901,
+    "unike_organisasjonsnummer": 2859
+   }
+  },
+  {
+   "navn": "laerere_studiepoeng_nme_202110-202610",
+   "omraade": 8,
+   "innhold": "Lærere som underviser i norsk, matematikk og engelsk, fordelt på om de oppfyller kravet til studiepoeng",
+   "rapport": "GSK_GSI_L_GkjUtd_NME",
+   "rapportnavn": "Lærere med godkjent utdanning i norsk, matematikk og engelsk",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/24/1/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KommunalitetID(-10)_SpoersmaalID(3993_3994_3995_4011_4012_4013_4014_4015_4016_4017_4018_4019_4020_4021_4022_4023_4024_4317_4318_4319_4320)_TidID(202110_202210_202310_202410_202510_202610)_TrinnGruppeID(13_14)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202110": "2021-22",
+    "202210": "2022-23",
+    "202310": "2023-24",
+    "202410": "2024-25",
+    "202510": "2025-26",
+    "202610": "2026-27"
+   },
+   "skolerader": [
+    2600,
+    4400
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<trinn>1\\.-7\\.|8\\.-10\\.) årstrinn\\.(?P<fag>Norsk|Matematikk|Engelsk) (?:1\\.-7\\.|8\\.-10\\.) tr\\. - (?P<maal>Oppfyller krav \\(minst (?:30|60) stp\\.\\))\\.Alle eierformer\\.Antall lærere$",
+     "tall": "oppfyller_krav",
+     "per_aar": 6
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<trinn>1\\.-7\\.|8\\.-10\\.) årstrinn\\.(?P<fag>Norsk|Matematikk|Engelsk) (?:1\\.-7\\.|8\\.-10\\.) tr\\. - (?P<maal>Oppfyller ikke krav \\((?:0-29|30-59) stp\\.\\))\\.Alle eierformer\\.Antall lærere$",
+     "tall": "oppfyller_ikke_krav",
+     "per_aar": 9
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.(?P<trinn>1\\.-7\\.|8\\.-10\\.) årstrinn\\.(?P<fag>Norsk|Matematikk|Engelsk) (?:1\\.-7\\.|8\\.-10\\.) tr\\. - (?P<maal>Lærere som underviser i faget \\(totalt\\))\\.Alle eierformer\\.Antall lærere$",
+     "tall": "underviser_i_faget",
+     "per_aar": 6
+    }
+   ],
+   "merknad": "Kravet er 30 studiepoeng på 1.–7. trinn og 60 på 8.–10. trinn. TrinnGruppeID 13 = 1.–7., 14 = 8.–10. Sett i svaret: delene summerer til «totalt» i alle 76 262 sett av enhet, år, trinn og fag.",
+   "rekkefolge": 14,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 2895456,
+    "rader": 4349,
+    "skolerader": 3857,
+    "unike_organisasjonsnummer": 2852
+   }
+  },
+  {
+   "navn": "ito_202110-202510",
+   "omraade": 9,
+   "innhold": "Elever med individuelt tilrettelagt opplæring (ITO, spesialundervisning før 2024-25) og elever ved skolen",
+   "rapport": "GSK_GSI_ITO_EL",
+   "rapportnavn": "Elever med ITO",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/30/3/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KjoennID(-10)_KommunalitetID(-10)_SpoersmaalID(3810_3834)_TidID(202110_202210_202310_202410_202510)_TrinnID(-10)",
+   "aarfilter": "TidID",
+   "aar": {
+    "202110": "2021-22",
+    "202210": "2022-23",
+    "202310": "2023-24",
+    "202410": "2024-25",
+    "202510": "2025-26"
+   },
+   "skolerader": [
+    2600,
+    4400
+   ],
+   "kolonner": [
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Elever med ITO\\.Alle eierformer\\.Alle trinn\\.Alle trinn\\.Alle kjønn\\.Antall elever$",
+     "tall": "elever_med_ito",
+     "per_aar": 1
+    },
+    {
+     "monster": "^(?P<aar>\\d{4}-\\d{2})\\.Elever ved skolen\\.Alle eierformer\\.Alle trinn\\.Alle trinn\\.Alle kjønn\\.Antall elever$",
+     "tall": "elever_ved_skolen",
+     "per_aar": 1
+    }
+   ],
+   "merknad": "2026-27 var ikke publisert 25.12.2026. Ber man om et upublisert år, svarer tjenesten med forrige år uten varsel. Sett i svaret: «elever ved skolen» er likt elevtallet i elevtallfilen i alle 15 800 celler. Antall elever med ITO er skjermet («*») for 727–774 skoler per år.",
+   "rekkefolge": 15,
+   "tillatt_mangler": [],
+   "sett_i_svaret": {
+    "byte": 1081736,
+    "rader": 4749,
+    "skolerader": 4257,
+    "unike_organisasjonsnummer": 2816
+   }
+  }
+ ]
+}

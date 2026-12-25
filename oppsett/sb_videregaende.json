@@ -1,0 +1,7038 @@
+{
+ "beskrivelse": "Uttrekk fra Udirs statistikkbank (statistikkportalen.udir.no), videregående opplæring, hele landet på skolenivå. Én post per lagret fil. Henteskriptet hent/hent_sb_videregaende.py leser denne filen, og byggeløpet leser den for å vite hva hver fil og kolonne inneholder.",
+ "kilde": "statistikkbank/videregaende",
+ "raadata": "raadata/statistikkbank/videregaende/<navn>.gz (urørt svar, gzip), manifest.jsonl (ett kall per linje), kall.jsonl (alle forsøk, også mislykkede), kontroll.json (resultat av kontrollene)",
+ "base": "https://statistikkportalen.udir.no/api/rapportering/",
+ "kall": "GET <base><endepunkt>?radSti=<radSti>&rapportNavn=<rapportNavn>&filter=<filter>. Én verdi per filter som ikke blir kolonner eller rader.",
+ "budsjett_kall": 60,
+ "tjenesten": "Udokumentert grensesnitt bak nettsiden. Udirs OpenAPI-tekst sier «ikke ment for ekstern bruk», og robots.txt sier nei til alt. Hentet én gang 25.12.2026 etter eierens ja til ett uttrekk til en prøveversjon.",
+ "filformat": {
+  "tegnsett": "UTF-16LE uten BOM",
+  "skilletegn": "tabulator",
+  "forste_linje": "sep=<TAB>",
+  "linjeskift": "CRLF",
+  "desimaltegn": "komma",
+  "tusenskille": "mellomrom",
+  "skjermet": "*",
+  "ingen_data": "tom streng",
+  "negative_tall": "skrives «-  0,5» (minus, to mellomrom)",
+  "radnivaa": {
+   "kolonne": "EnhetNivaa",
+   "land": "1",
+   "fylke": "2",
+   "skole": "3"
+  },
+  "nokkel": "Organisasjonsnummer (koble aldri på navn; navn varierer mellom rapporter)",
+  "datakolonner": "Alle kolonner med punktum i navnet. Navnet er delene i «kolonner.deler» satt sammen med punktum. Kolonner som slutter på «.Brudd» er tekst om brudd i tidsserien.",
+  "flere_rader_per_skole": "I flerårsfiler står samme organisasjonsnummer på flere rader, én per fylkesinndeling (før 2020, 2020–2023, fra 2024). Radene utfyller hverandre og må slås sammen på organisasjonsnummer.",
+  "ikke_skoler": "Radene kan inneholde enheter som ikke er vanlige skoler (eksamenskontor, nettskole, voksenopplæring) og koder som ikke er ni siffer. De må siles mot skoleregisteret."
+ },
+ "ikke_hentet": [
+  "Skolebidrag for videregående: avsluttet av Udir (siste 2018-19 og 2019-20). Skal ikke hentes.",
+  "Gjennomføring, lærlinger, søkere og poenggrenser: finnes ikke per skole.",
+  "Eldre læreplankoder for fagene (se «eldre_aar_krever» på hver karakterfil).",
+  "Norsk sidemål (NOR1268) og norsk muntlig (NOR1269): ikke bestilt.",
+  "Skoleåret 2026-27: ikke publisert i noen av rapportene per 25.12.2026 (siste TidID i filterverdiene er 202510 for elevtall og 202606 for karakterer, sluttet og fravær). Seksårsvinduet er derfor 2020-21 til 2025-26. Ber man om et år som ikke er publisert, svarer tjenesten med året før uten å si fra.",
+  "Utgåtte utdanningsprogram (SM, SF, DH, MK, SS; postene merket «valgfri»): ikke hentet. Summen av de hentede programmene er lik typen for alle skoler og trinn, bortsett fra 1 elev på Vg2 yrkesfag ved enheten «Privatisteksamen» i Vestland (929854632).",
+  "Sluttet, fravær og overganger fordelt på utdanningsprogram: ikke hentet (bare alle program samlet). De rapportene bruker andre program-id-er enn elevtallsrapporten.",
+  "Fravær for Vg1, Vg2 og Vg3 hver for seg, og karakterfordeling (andel per karakter): ikke hentet."
+ ],
+ "sett_i_uttrekket": [
+  "Kilden utelater kolonner i stedet for å levere dem tomme når ingen i landet har verdien: totalt fravær finnes ikke for 2020-21 og 2021-22 (kolonnene for 2022-23 finnes, men er tomme); overgangsutfall uten elever mangler helt (påbygg og alternativ til læreplass fra Vg1, «Ukjent» alle år unntatt 2022); trinnkolonner mangler for program uten elever på trinnet (påbygging har bare Vg3).",
+  "OvergangID tåler kategori (−13, −14, −12) og enkeltutfall i samme kall. Kontrollert: delene summerer til kategorien i alle 5 492 (Vg1) og 5 167 (Vg2) rad-år uten skjerming, og Progresjon + Ikke progresjon (+ Ukjent) er 100 prosent i landsraden hvert år.",
+  "I overgangsfilene er «Antall elever» (nevneren) lik i alle kolonner for samme år og rad.",
+  "Skolenivået inneholder enheter som ikke er vanlige skoler, blant dem Eksamenskontoret i Buskerud (933171663), Eksamenskontoret i Akershus (933171574), Privatisteksamen i Vestland (929854632), Nettskolen i Nordland (913256840), Nettskolen Rogaland (933682439), Nettskolen Troms (930724785), Trøndelag nettskole (927015919) og Oslo voksenopplæring Helsfyr, Rosenhof og Sinsen. Listen er funnet på navn og er ikke uttømmende.",
+  "Alle organisasjonsnumre i de 35 CSV-filene er ni siffer, og ingen rader ligger under «Utlandet».",
+  "Statistikkbankens versjonsmerke var det samme før og etter uttrekket (dataChanged 2026-12-18_115300, apiVersion 20.3)."
+ ],
+ "filer": [
+  {
+   "navn": "meta/deploymentSummary_start",
+   "prioritet": 0,
+   "type": "json",
+   "hva": "Statistikkbankens versjonsmerke (dataChanged) før uttrekket. Brukes som «kildeversjon».",
+   "endepunkt": "rest/v1/Admin/deploymentSummary",
+   "kontroll": {
+    "json_felt": {
+     "dataChanged": "2026-12-18_115300"
+    }
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/meta/deploymentSummary_start.gz",
+    "hentet": "2026-12-25T19:03:26Z",
+    "kall_nr": 1,
+    "byte": 287,
+    "sha256": "c36b332d056aa6f30cb02eff256cb9faf64a0c07293f4bba4e7db42cef78517d",
+    "kontroll": "ok",
+    "innhold": {
+     "zone": "Pub",
+     "type": "Open",
+     "env": "Prod",
+     "apiVersion": "20.3",
+     "dataChanged": "2026-12-18_115300",
+     "dbStatus": "Nye data publisert",
+     "vilkarForBrukHash": "d8e9a6790517ff3fbe58f38e868c99487c4a815e923abcce5c89f0e931c151cb",
+     "vilkarForBrukEndepunkt": "rest/v1/tekst/visTekst/137218?kunInnhold=true"
+    }
+   }
+  },
+  {
+   "navn": "elevtall_samlet",
+   "prioritet": 1,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober, alle utdanningsprogram samlet, i alt og per trinn. Seks skoleår.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-10)_TidID(202010_202110_202210_202310_202410_202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202010,
+    202110,
+    202210,
+    202310,
+    202410,
+    202510
+   ],
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (ProgramomraadeID -10)"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn",
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever": "193 809",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever": "79 746",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": "66 153",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": "47 910",
+     "2024-25.Alle trinn.Alle eierformer.Alle kjønn.Antall elever": "189 349",
+     "2024-25.Vg1.Alle eierformer.Alle kjønn.Antall elever": "77 491",
+     "2024-25.Vg2.Alle eierformer.Alle kjønn.Antall elever": "63 795",
+     "2024-25.Vg3.Alle eierformer.Alle kjønn.Antall elever": "48 063"
+    },
+    "skoler": {
+     "kolonne": "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "ikke_tom": 418,
+     "tall": 418
+    },
+    "sum_skoler_lik_land": [
+     "2024-25.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2024-25.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2024-25.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2024-25.Vg3.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skolerader": [
+     418,
+     940
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_samlet.gz",
+    "hentet": "2026-12-25T19:03:37Z",
+    "kall_nr": 2,
+    "byte": 195620,
+    "sha256": "be05759d88d30b3ba78fc935d6009fa385a638479a22994e8ee758d0946aa74a",
+    "kontroll": "ok",
+    "skolerader": 581,
+    "skoler_unike_orgnr": 449,
+    "fylkesrader": 18,
+    "datakolonner": 24,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2020-21": [
+       415,
+       0
+      ],
+      "2021-22": [
+       420,
+       0
+      ],
+      "2022-23": [
+       419,
+       0
+      ],
+      "2023-24": [
+       419,
+       0
+      ],
+      "2024-25": [
+       418,
+       0
+      ],
+      "2025-26": [
+       418,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2020-21": [
+       404,
+       0
+      ],
+      "2021-22": [
+       410,
+       0
+      ],
+      "2022-23": [
+       409,
+       0
+      ],
+      "2023-24": [
+       411,
+       0
+      ],
+      "2024-25": [
+       407,
+       0
+      ],
+      "2025-26": [
+       407,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2020-21": [
+       394,
+       0
+      ],
+      "2021-22": [
+       397,
+       0
+      ],
+      "2022-23": [
+       399,
+       0
+      ],
+      "2023-24": [
+       396,
+       0
+      ],
+      "2024-25": [
+       397,
+       0
+      ],
+      "2025-26": [
+       400,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2020-21": [
+       391,
+       0
+      ],
+      "2021-22": [
+       393,
+       0
+      ],
+      "2022-23": [
+       391,
+       0
+      ],
+      "2023-24": [
+       392,
+       0
+      ],
+      "2024-25": [
+       393,
+       0
+      ],
+      "2025-26": [
+       389,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "data_csv_vgo_elever_hele_landet_2025.csv",
+      "skoler": 428,
+      "celler": 3424,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": false
+     },
+     {
+      "fil": "elever_fylkskol_alle.json",
+      "skoler": 418,
+      "celler": 418,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": false
+     }
+    ]
+   }
+  },
+  {
+   "navn": "sluttet",
+   "prioritet": 2,
+   "type": "csv",
+   "hva": "Andel og antall elever som sluttet i løpet av skoleåret, med antall elever. Hele serien (15 skoleår) i ett uttrekk, fordi Udir reviderer serien.",
+   "rapport": "VGO_slutta",
+   "rapporttittel": "Sluttet i løpet av året",
+   "endepunkt": "rest/v1/Statistikk/VGO/SluttaV/1/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Sluttet",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-10)_TidID(201206_201306_201406_201506_201606_201706_201806_201906_202006_202106_202206_202306_202406_202506_202606)_TrinnID(-10)_VisAntallPersoner(1)_VisAntallPersonerSlutta(1)",
+   "aar": [
+    "2011-12",
+    "2012-13",
+    "2013-14",
+    "2014-15",
+    "2015-16",
+    "2016-17",
+    "2017-18",
+    "2018-19",
+    "2019-20",
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    201206,
+    201306,
+    201406,
+    201506,
+    201606,
+    201706,
+    201806,
+    201906,
+    202006,
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (ProgramomraadeID -10)"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "eierform",
+     "trinn",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "trinn": [
+       "Alle trinn"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel sluttet",
+       "Antall elever",
+       "Antall sluttet"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Andel sluttet": {
+      "felt": "sluttet_andel",
+      "enhet": "prosent"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     },
+     "Antall sluttet": {
+      "felt": "sluttet_antall",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Alle eierformer.Alle trinn.Alle kjønn.Andel sluttet": "3,2",
+     "2025-26.Alle eierformer.Alle trinn.Alle kjønn.Antall elever": "195 567",
+     "2025-26.Alle eierformer.Alle trinn.Alle kjønn.Antall sluttet": "6 207",
+     "2024-25.Alle eierformer.Alle trinn.Alle kjønn.Andel sluttet": "3,1",
+     "2024-25.Alle eierformer.Alle trinn.Alle kjønn.Antall elever": "191 655",
+     "2024-25.Alle eierformer.Alle trinn.Alle kjønn.Antall sluttet": "6 000",
+     "2023-24.Alle eierformer.Alle trinn.Alle kjønn.Andel sluttet": "3,1",
+     "2023-24.Alle eierformer.Alle trinn.Alle kjønn.Antall elever": "187 914",
+     "2023-24.Alle eierformer.Alle trinn.Alle kjønn.Antall sluttet": "5 881"
+    },
+    "skoler": {
+     "kolonne": "2025-26.Alle eierformer.Alle trinn.Alle kjønn.Andel sluttet",
+     "ikke_tom": 425,
+     "tall": 321
+    },
+    "skolerader": [
+     425,
+     960
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/sluttet.gz",
+    "hentet": "2026-12-25T19:04:27Z",
+    "kall_nr": 3,
+    "byte": 900214,
+    "sha256": "4c8ffe006ab0ab3e09eecf529266217e69c6df2b5bf69f92bb062a9c22de9749",
+    "kontroll": "ok",
+    "skolerader": 944,
+    "skoler_unike_orgnr": 521,
+    "fylkesrader": 33,
+    "datakolonner": 45,
+    "bruddkolonner": 12,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle eierformer.Alle trinn.Alle kjønn.Andel sluttet": {
+      "2011-12": [
+       349,
+       86
+      ],
+      "2012-13": [
+       353,
+       81
+      ],
+      "2013-14": [
+       338,
+       97
+      ],
+      "2014-15": [
+       329,
+       98
+      ],
+      "2015-16": [
+       322,
+       100
+      ],
+      "2016-17": [
+       331,
+       89
+      ],
+      "2017-18": [
+       323,
+       95
+      ],
+      "2018-19": [
+       311,
+       108
+      ],
+      "2019-20": [
+       312,
+       106
+      ],
+      "2020-21": [
+       311,
+       109
+      ],
+      "2021-22": [
+       322,
+       106
+      ],
+      "2022-23": [
+       317,
+       111
+      ],
+      "2023-24": [
+       311,
+       113
+      ],
+      "2024-25": [
+       314,
+       118
+      ],
+      "2025-26": [
+       321,
+       104
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "sluttet_alle_2025-26.json",
+      "skoler": 425,
+      "celler": 1275,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": false
+     },
+     {
+      "fil": "sluttet_egne.json",
+      "skoler": 6,
+      "celler": 54,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "fravaer",
+   "prioritet": 3,
+   "type": "csv",
+   "hva": "Fravær: median og gjennomsnitt for dager og timer, vitnemålsfravær og totalt fravær, med antall elever. Seks skoleår (totalt fravær finnes først fra 2023-24).",
+   "rapport": "VGO_fravaer",
+   "rapporttittel": "Fravær i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatV/1/3/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Fravaer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FravaertypeID(1_2)_KjoennID(-10)_ProgramomraadeID(-10)_TidID(202106_202206_202306_202406_202506_202606)_TrinnID(-10)_VisAntallPersoner(1)_VisMaaltall(1)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "ikke_i_kolonnenavn": {
+    "trinn": "Alle trinn (TrinnID -10)"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "eierform",
+     "kjonn",
+     "utdanningstype",
+     "utdanningsprogram",
+     "fravaertype",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "fravaertype": [
+       "Vitnemålsfravær"
+      ],
+      "maaltall": [
+       "Median dager",
+       "Median timer",
+       "Snitt dager",
+       "Snitt timer",
+       "Antall elever"
+      ]
+     },
+     {
+      "bare_aar": [
+       "2022-23",
+       "2023-24",
+       "2024-25",
+       "2025-26"
+      ],
+      "merknad": "Kilden leverer ikke kolonner for totalt fravær for 2020-21 og 2021-22. Kolonnene for 2022-23 finnes, men er tomme; tall fra 2023-24 (sett i svaret 25.12.2026).",
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "fravaertype": [
+       "Totalt fravær"
+      ],
+      "maaltall": [
+       "Median dager",
+       "Median timer",
+       "Snitt dager",
+       "Snitt timer",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Median dager": {
+      "felt": "dager_median",
+      "enhet": "dager"
+     },
+     "Median timer": {
+      "felt": "timer_median",
+      "enhet": "timer"
+     },
+     "Snitt dager": {
+      "felt": "dager_snitt",
+      "enhet": "dager"
+     },
+     "Snitt timer": {
+      "felt": "timer_snitt",
+      "enhet": "timer"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Median dager": "3,0",
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Median timer": "22,0",
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Snitt dager": "5,9",
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Snitt timer": "30,2",
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Antall elever": "170 117",
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Totalt fravær.Median dager": "4,0",
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Totalt fravær.Median timer": "24,0",
+     "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Totalt fravær.Antall elever": "170 117",
+     "2024-25.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Median dager": "5,0",
+     "2024-25.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Antall elever": "166 618"
+    },
+    "skoler": {
+     "kolonne": "2025-26.Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Median dager",
+     "ikke_tom": 405,
+     "tall": 362
+    },
+    "skolerader": [
+     405,
+     900
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/fravaer.gz",
+    "hentet": "2026-12-25T19:04:35Z",
+    "kall_nr": 4,
+    "byte": 315730,
+    "sha256": "25b66260a756f9e34707e01298afd9fdf31ca5617d53d60cc7b8516a7e6e5f33",
+    "kontroll": "ok",
+    "skolerader": 560,
+    "skoler_unike_orgnr": 429,
+    "fylkesrader": 18,
+    "datakolonner": 50,
+    "bruddkolonner": 10,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Vitnemålsfravær.Median dager": {
+      "2020-21": [
+       379,
+       25
+      ],
+      "2021-22": [
+       378,
+       26
+      ],
+      "2022-23": [
+       378,
+       26
+      ],
+      "2023-24": [
+       373,
+       29
+      ],
+      "2024-25": [
+       366,
+       33
+      ],
+      "2025-26": [
+       362,
+       43
+      ]
+     },
+     "Alle eierformer.Alle kjønn.Alle utdanningsprogram.Alle utdanningsprogram.Totalt fravær.Median dager": {
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       373,
+       29
+      ],
+      "2024-25": [
+       366,
+       33
+      ],
+      "2025-26": [
+       362,
+       43
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "fravaer_alle_2025-26.json",
+      "skoler": 405,
+      "celler": 1215,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": false
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_NOR1267",
+   "prioritet": 4,
+   "type": "csv",
+   "hva": "Karakterer i norsk hovedmål, Vg3 studieforberedende, skriftlig (NOR1267): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Målt i uttrekket 25.12.2026: koden har tall fra 2022-23; 2020-21 og 2021-22 er tomme. Skriftlig eksamen 2022-23 har bare 8 989 elever i landet mot om lag 32 000 årene etter (årsaken er ikke undersøkt). Muntlig norsk er eget fag (NOR1269) og er ikke hentet.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "32127.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(32127)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "NOR1267",
+    "fag_id": 32127,
+    "navn": "norsk hovedmål, Vg3 studieforberedende, skriftlig"
+   },
+   "eldre_aar_krever": {
+    "tekst": "2020-21 og 2021-22 ligger på NOR1211 (fag_id 39020), enda eldre år på NOR1008 (fag_id 634). Fag-id-ene for eldre læreplaner er funnet ved navn i filterverdiene 25.12.2026. De er ikke hentet, og hvilke år hver av dem dekker, er ikke testet. Ett kall per kode.",
+    "fag_id": [
+     39020,
+     634
+    ]
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "NOR1267; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "4,1",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "32 119",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "3,6",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "31 940",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "NOR1267",
+    "skolerader": [
+     20,
+     940
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_NOR1267.gz",
+    "hentet": "2026-12-25T19:06:15Z",
+    "kall_nr": 5,
+    "byte": 226562,
+    "sha256": "79a8720e4b620a1c2629b9627960c9f9dd1859239500977316206225e8d08b7f",
+    "kontroll": "ok",
+    "skolerader": 462,
+    "skoler_unike_orgnr": 351,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       254,
+       72
+      ],
+      "2023-24": [
+       315,
+       21
+      ],
+      "2024-25": [
+       320,
+       12
+      ],
+      "2025-26": [
+       312,
+       22
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       321,
+       15
+      ],
+      "2023-24": [
+       314,
+       23
+      ],
+      "2024-25": [
+       320,
+       12
+      ],
+      "2025-26": [
+       316,
+       17
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 246,
+      "celler": 1476,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     },
+     {
+      "fil": "kar_nor1267_5aar.json",
+      "skoler": 5,
+      "celler": 50,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_ENG1007",
+   "prioritet": 4,
+   "type": "csv",
+   "hva": "Karakterer i engelsk, Vg1 studieforberedende (ENG1007): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Målt i uttrekket 25.12.2026: standpunkt alle seks år; skriftlig eksamen har tall fra 2022-23 (2020-21 skjermet i landet, 2021-22 tom). Muntlig eksamen ligger på egen kode, ENG1008.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "6457.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(6457)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "ENG1007",
+    "fag_id": 6457,
+    "navn": "engelsk, Vg1 studieforberedende"
+   },
+   "eldre_aar_krever": {
+    "tekst": "2013-14 til 2020-21 ligger på ENG1002 (fag_id 38598) og 2007-08 til 2012-13 på fag_id 315 (målt av kontrolløren).",
+    "fag_id": [
+     38598,
+     315
+    ]
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "ENG1007; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "4,5",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "35 258",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "4,4",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "2 809",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "ENG1007",
+    "skolerader": [
+     20,
+     940
+    ],
+    "skoler": {
+     "ikke_tom": 332,
+     "tall": 308,
+     "kolonne": "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter"
+    }
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_ENG1007.gz",
+    "hentet": "2026-12-25T19:06:53Z",
+    "kall_nr": 6,
+    "byte": 221742,
+    "sha256": "58b68c192de53a00ebe769d48cc59e9ce198c3e20bf25e6d8162fd8fbb56d4e8",
+    "kontroll": "ok",
+    "skolerader": 488,
+    "skoler_unike_orgnr": 370,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       1
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       192,
+       43
+      ],
+      "2023-24": [
+       168,
+       54
+      ],
+      "2024-25": [
+       171,
+       52
+      ],
+      "2025-26": [
+       163,
+       50
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       317,
+       22
+      ],
+      "2021-22": [
+       319,
+       21
+      ],
+      "2022-23": [
+       325,
+       16
+      ],
+      "2023-24": [
+       316,
+       24
+      ],
+      "2024-25": [
+       328,
+       11
+      ],
+      "2025-26": [
+       308,
+       24
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "kar_eng_alle.csv",
+      "skoler": 332,
+      "celler": 1992,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": false
+     },
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 247,
+      "celler": 1482,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_MAT1019",
+   "prioritet": 4,
+   "type": "csv",
+   "hva": "Karakterer i matematikk 1P (MAT1019): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Målt i uttrekket 25.12.2026: standpunkt alle seks år; skriftlig eksamen har tall fra 2022-23 (2020-21 og 2021-22 skjermet i landet). Muntlig-praktisk eksamen ligger på egen kode, MAT1020.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30118.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30118)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "MAT1019",
+    "fag_id": 30118,
+    "navn": "matematikk 1P"
+   },
+   "eldre_aar_krever": {
+    "tekst": "År før 2020-21 ligger trolig på MAT1011 (fag_id 38865) og før det MAT1002 (fag_id 819). Fag-id-ene for eldre læreplaner er funnet ved navn i filterverdiene 25.12.2026. De er ikke hentet, og hvilke år hver av dem dekker, er ikke testet. Ett kall per kode.",
+    "fag_id": [
+     38865,
+     819
+    ]
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "MAT1019; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "3,5",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "20 590",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "2,6",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "1 134",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "MAT1019",
+    "skolerader": [
+     20,
+     940
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_MAT1019.gz",
+    "hentet": "2026-12-25T19:07:02Z",
+    "kall_nr": 7,
+    "byte": 179160,
+    "sha256": "f8a113fd597345879133961d0205b46956a65b694d0b538ad486d7882d0bd5f3",
+    "kontroll": "ok",
+    "skolerader": 484,
+    "skoler_unike_orgnr": 369,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       1
+      ],
+      "2021-22": [
+       0,
+       8
+      ],
+      "2022-23": [
+       75,
+       55
+      ],
+      "2023-24": [
+       71,
+       59
+      ],
+      "2024-25": [
+       77,
+       61
+      ],
+      "2025-26": [
+       81,
+       57
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       312,
+       23
+      ],
+      "2021-22": [
+       314,
+       24
+      ],
+      "2022-23": [
+       312,
+       23
+      ],
+      "2023-24": [
+       309,
+       29
+      ],
+      "2024-25": [
+       310,
+       28
+      ],
+      "2025-26": [
+       304,
+       27
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 246,
+      "celler": 1476,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_MAT1021",
+   "prioritet": 4,
+   "type": "csv",
+   "hva": "Karakterer i matematikk 1T (MAT1021): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Målt i uttrekket 25.12.2026: standpunkt alle seks år; skriftlig eksamen har tall fra 2022-23. Muntlig-praktisk eksamen ligger på egen kode, MAT1022.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30119.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30119)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "MAT1021",
+    "fag_id": 30119,
+    "navn": "matematikk 1T"
+   },
+   "eldre_aar_krever": {
+    "tekst": "År før 2020-21 ligger trolig på MAT1013 (fag_id 38605) og før det MAT1007 (fag_id 2073). Fag-id-ene for eldre læreplaner er funnet ved navn i filterverdiene 25.12.2026. De er ikke hentet, og hvilke år hver av dem dekker, er ikke testet. Ett kall per kode.",
+    "fag_id": [
+     38605,
+     2073
+    ]
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "MAT1021; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "3,9",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "14 810",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "3,5",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "1 323",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "MAT1021",
+    "skolerader": [
+     20,
+     940
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_MAT1021.gz",
+    "hentet": "2026-12-25T19:07:11Z",
+    "kall_nr": 8,
+    "byte": 175050,
+    "sha256": "209a129bf4798b0193e1a3dcf179d4820b6c8c7352cbdaef9b093ba6142a360b",
+    "kontroll": "ok",
+    "skolerader": 472,
+    "skoler_unike_orgnr": 361,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       92,
+       48
+      ],
+      "2023-24": [
+       83,
+       61
+      ],
+      "2024-25": [
+       73,
+       65
+      ],
+      "2025-26": [
+       95,
+       48
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       294,
+       39
+      ],
+      "2021-22": [
+       297,
+       40
+      ],
+      "2022-23": [
+       298,
+       41
+      ],
+      "2023-24": [
+       299,
+       40
+      ],
+      "2024-25": [
+       299,
+       38
+      ],
+      "2025-26": [
+       299,
+       29
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 244,
+      "celler": 1464,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_MAT1023",
+   "prioritet": 4,
+   "type": "csv",
+   "hva": "Karakterer i matematikk 2P (MAT1023): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Målt i uttrekket 25.12.2026: standpunkt fra 2021-22 (2020-21 tom), skriftlig eksamen fra 2022-23. Muntlig-praktisk eksamen ligger på egen kode, MAT1024.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30980.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30980)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "MAT1023",
+    "fag_id": 30980,
+    "navn": "matematikk 2P"
+   },
+   "eldre_aar_krever": {
+    "tekst": "2020-21 og eldre år ligger trolig på MAT1015 (fag_id 39121) og før det MAT1003 (fag_id 121). Fag-id-ene for eldre læreplaner er funnet ved navn i filterverdiene 25.12.2026. De er ikke hentet, og hvilke år hver av dem dekker, er ikke testet. Ett kall per kode.",
+    "fag_id": [
+     39121,
+     121
+    ]
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "MAT1023; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "3,6",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "21 815",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "3,0",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "5 600",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "MAT1023",
+    "skolerader": [
+     20,
+     940
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_MAT1023.gz",
+    "hentet": "2026-12-25T19:07:21Z",
+    "kall_nr": 9,
+    "byte": 177150,
+    "sha256": "5c3569f82edcb174f3ff3edad05e4d1d851326495a25bbd2a11cfbae8e67d85a",
+    "kontroll": "ok",
+    "skolerader": 471,
+    "skoler_unike_orgnr": 361,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       236,
+       58
+      ],
+      "2023-24": [
+       236,
+       44
+      ],
+      "2024-25": [
+       208,
+       63
+      ],
+      "2025-26": [
+       232,
+       55
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       308,
+       24
+      ],
+      "2022-23": [
+       304,
+       34
+      ],
+      "2023-24": [
+       309,
+       27
+      ],
+      "2024-25": [
+       312,
+       21
+      ],
+      "2025-26": [
+       301,
+       28
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 244,
+      "celler": 1464,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_NAT1007",
+   "prioritet": 4,
+   "type": "csv",
+   "hva": "Karakterer i naturfag, Vg1 studieforberedende (NAT1007): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Faget har muntlig eksamen på samme kode og ingen skriftlig eksamen. Målt i uttrekket 25.12.2026: standpunkt alle seks år; muntlig eksamen har tall fra 2022-23 (2021-22: 6 elever i landet).",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30151.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30151)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "NAT1007",
+    "fag_id": 30151,
+    "navn": "naturfag, Vg1 studieforberedende"
+   },
+   "eldre_aar_krever": {
+    "tekst": "År før 2020-21 ligger trolig på NAT1002 (fag_id 39057). Fag-id-ene for eldre læreplaner er funnet ved navn i filterverdiene 25.12.2026. De er ikke hentet, og hvilke år hver av dem dekker, er ikke testet. Ett kall per kode.",
+    "fag_id": [
+     39057
+    ]
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "NAT1007; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "4,3",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "35 585",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "4,3",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "681",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "NAT1007",
+    "skolerader": [
+     20,
+     940
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_NAT1007.gz",
+    "hentet": "2026-12-25T19:07:30Z",
+    "kall_nr": 10,
+    "byte": 215064,
+    "sha256": "1701116ae0676fe4a516c50e5e5d439068cdf086e25e899fbfa1873aeb9a9b88",
+    "kontroll": "ok",
+    "skolerader": 483,
+    "skoler_unike_orgnr": 369,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       6
+      ],
+      "2022-23": [
+       44,
+       53
+      ],
+      "2023-24": [
+       48,
+       51
+      ],
+      "2024-25": [
+       38,
+       56
+      ],
+      "2025-26": [
+       41,
+       60
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       318,
+       22
+      ],
+      "2021-22": [
+       322,
+       25
+      ],
+      "2022-23": [
+       324,
+       19
+      ],
+      "2023-24": [
+       318,
+       25
+      ],
+      "2024-25": [
+       329,
+       12
+      ],
+      "2025-26": [
+       320,
+       14
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 250,
+      "celler": 1500,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_HIS1010",
+   "prioritet": 4,
+   "type": "csv",
+   "hva": "Karakterer i historie, Vg3 studieforberedende (HIS1010): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Faget har muntlig eksamen på samme kode og ingen skriftlig eksamen. Målt i uttrekket 25.12.2026: tall fra 2022-23; 2020-21 er tom og 2021-22 skjermet i landet.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "35599.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(35599)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "HIS1010",
+    "fag_id": 35599,
+    "navn": "historie, Vg3 studieforberedende"
+   },
+   "eldre_aar_krever": {
+    "tekst": "2020-21 og 2021-22 ligger trolig på HIS1002 (fag_id 38991). Fag-id-ene for eldre læreplaner er funnet ved navn i filterverdiene 25.12.2026. De er ikke hentet, og hvilke år hver av dem dekker, er ikke testet. Ett kall per kode.",
+    "fag_id": [
+     38991
+    ]
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "HIS1010; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "4,6",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "31 716",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "4,6",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "5 800",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "HIS1010",
+    "skolerader": [
+     20,
+     940
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_HIS1010.gz",
+    "hentet": "2026-12-25T19:07:40Z",
+    "kall_nr": 11,
+    "byte": 201358,
+    "sha256": "3f11ec7b0989fea83a49606ffb32fa0558eba9824efeb20d6f4fde90d181424d",
+    "kontroll": "ok",
+    "skolerader": 449,
+    "skoler_unike_orgnr": 341,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       270,
+       30
+      ],
+      "2023-24": [
+       260,
+       39
+      ],
+      "2024-25": [
+       264,
+       35
+      ],
+      "2025-26": [
+       256,
+       38
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       1
+      ],
+      "2022-23": [
+       310,
+       16
+      ],
+      "2023-24": [
+       308,
+       22
+      ],
+      "2024-25": [
+       310,
+       16
+      ],
+      "2025-26": [
+       310,
+       12
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 238,
+      "celler": 1428,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "overganger_vg1",
+   "prioritet": 5,
+   "type": "csv",
+   "hva": "Hvor elevene på Vg1 er året etter: progresjon, ikke progresjon og ukjent, og hvert enkelt utfall under dem. Andel, antall elever og antall overganger. Kalenderårene 2020 til 2025.",
+   "rapport": "VGO_OvergangerV_FylkSkol",
+   "rapporttittel": "Overganger VGO – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/OvergangerV/1/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Overganger",
+   "filter": "EnhetID(-12)_KalenderAarID(2020_2021_2022_2023_2024_2025)_KjoennID(-10)_OvergangID(-12_-13_1_5_2_4_3_-14_9_8_11)_ProgramomraadeID(-10)_TrinnID(10)_VisAntallOverganger(1)_VisAntallPersoner(1)",
+   "aar": [
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ],
+   "tid_id": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "ikke_i_kolonnenavn": {
+    "trinn": "Vg1 (TrinnID 10). Trinnet står ikke i kolonnenavnene; flere trinn i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "utdanningstype",
+     "utdanningsprogram",
+     "programomraade",
+     "kjonn",
+     "overgangkategori",
+     "overgang",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Progresjon",
+       "Ikke progresjon"
+      ],
+      "overgang": [
+       "Alle overganger"
+      ]
+     },
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Progresjon"
+      ],
+      "overgang": [
+       "Overgang til studieforberedende utdanningsprogram",
+       "Overgang til påbygg",
+       "Overgang til opplæring i bedrift",
+       "Overgang til alternativ til læreplass",
+       "Overgang til yrkesfaglig utdanningsprogram"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater hele kolonnegruppen (andel, antall elever, antall overganger) for et år når ingen i landet har utfallet det året. Manglende kolonne betyr altså 0 overganger. Tom celle i en kolonne som finnes betyr også 0; «*» betyr skjermet."
+     },
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Ikke progresjon"
+      ],
+      "overgang": [
+       "Repetisjon",
+       "Omvalg",
+       "Ute av videregående opplæring"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater hele kolonnegruppen (andel, antall elever, antall overganger) for et år når ingen i landet har utfallet det året. Manglende kolonne betyr altså 0 overganger. Tom celle i en kolonne som finnes betyr også 0; «*» betyr skjermet."
+     },
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Ukjent"
+      ],
+      "overgang": [
+       "Alle overganger"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater hele kolonnegruppen (andel, antall elever, antall overganger) for et år når ingen i landet har utfallet det året. Manglende kolonne betyr altså 0 overganger. Tom celle i en kolonne som finnes betyr også 0; «*» betyr skjermet."
+     }
+    ],
+    "maaltall": {
+     "Andel overganger": {
+      "felt": "andel",
+      "enhet": "prosent"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall (nevner)"
+     },
+     "Antall overganger": {
+      "felt": "antall",
+      "enhet": "antall (teller)"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Andel overganger": "87,6",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Antall elever": "77 472",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Antall overganger": "67 866",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Andel overganger": "12,4",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Antall elever": "77 472",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Antall overganger": "9 606"
+    },
+    "andeler_100": [
+     [
+      "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Andel overganger",
+      "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Andel overganger",
+      "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger"
+     ]
+    ],
+    "delsum": [
+     {
+      "lik": "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Antall overganger",
+      "sum_av": [
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til studieforberedende utdanningsprogram.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til opplæring i bedrift.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til yrkesfaglig utdanningsprogram.Antall overganger"
+      ]
+     },
+     {
+      "lik": "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Antall overganger",
+      "sum_av": [
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Repetisjon.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Omvalg.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Ute av videregående opplæring.Antall overganger"
+      ]
+     }
+    ],
+    "skolerader": [
+     300,
+     930
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/overganger_vg1.gz",
+    "hentet": "2026-12-25T19:08:09Z",
+    "kall_nr": 12,
+    "byte": 676256,
+    "sha256": "5898b25f4910def7e5df12ef37aa279e9002fecd697fe1e883698f2a71a07c25",
+    "kontroll": "ok",
+    "skolerader": 564,
+    "skoler_unike_orgnr": 432,
+    "fylkesrader": 18,
+    "datakolonner": 147,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Andel overganger",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall elever",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Andel overganger",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall elever",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Andel overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall elever",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Andel overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall elever",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2022.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Andel overganger",
+     "2022.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall elever",
+     "2022.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+     "2022.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Andel overganger",
+     "2022.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall elever",
+     "2022.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Andel overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall elever",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Andel overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall elever",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Andel overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall elever",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Andel overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall elever",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Andel overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall elever",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Andel overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall elever",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Andel overganger": {
+      "2020": [
+       403,
+       0
+      ],
+      "2021": [
+       402,
+       0
+      ],
+      "2022": [
+       409,
+       0
+      ],
+      "2023": [
+       409,
+       0
+      ],
+      "2024": [
+       410,
+       0
+      ],
+      "2025": [
+       407,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Andel overganger": {
+      "2020": [
+       403,
+       0
+      ],
+      "2021": [
+       402,
+       0
+      ],
+      "2022": [
+       409,
+       0
+      ],
+      "2023": [
+       409,
+       0
+      ],
+      "2024": [
+       410,
+       0
+      ],
+      "2025": [
+       407,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til studieforberedende utdanningsprogram.Andel overganger": {
+      "2020": [
+       403,
+       0
+      ],
+      "2021": [
+       402,
+       0
+      ],
+      "2022": [
+       408,
+       0
+      ],
+      "2023": [
+       408,
+       0
+      ],
+      "2024": [
+       407,
+       0
+      ],
+      "2025": [
+       405,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til opplæring i bedrift.Andel overganger": {
+      "2020": [
+       403,
+       0
+      ],
+      "2021": [
+       402,
+       0
+      ],
+      "2022": [
+       408,
+       0
+      ],
+      "2023": [
+       408,
+       0
+      ],
+      "2024": [
+       407,
+       0
+      ],
+      "2025": [
+       405,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til yrkesfaglig utdanningsprogram.Andel overganger": {
+      "2020": [
+       403,
+       0
+      ],
+      "2021": [
+       402,
+       0
+      ],
+      "2022": [
+       408,
+       0
+      ],
+      "2023": [
+       408,
+       0
+      ],
+      "2024": [
+       407,
+       0
+      ],
+      "2025": [
+       405,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Repetisjon.Andel overganger": {
+      "2020": [
+       299,
+       81
+      ],
+      "2021": [
+       306,
+       79
+      ],
+      "2022": [
+       305,
+       86
+      ],
+      "2023": [
+       294,
+       95
+      ],
+      "2024": [
+       307,
+       77
+      ],
+      "2025": [
+       305,
+       80
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Omvalg.Andel overganger": {
+      "2020": [
+       299,
+       81
+      ],
+      "2021": [
+       306,
+       79
+      ],
+      "2022": [
+       305,
+       86
+      ],
+      "2023": [
+       294,
+       95
+      ],
+      "2024": [
+       307,
+       77
+      ],
+      "2025": [
+       305,
+       80
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Ute av videregående opplæring.Andel overganger": {
+      "2020": [
+       299,
+       81
+      ],
+      "2021": [
+       306,
+       79
+      ],
+      "2022": [
+       305,
+       86
+      ],
+      "2023": [
+       294,
+       95
+      ],
+      "2024": [
+       307,
+       77
+      ],
+      "2025": [
+       305,
+       80
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger": {
+      "2022": [
+       409,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "overganger_kartl3_trinn10.json",
+      "skoler": 3,
+      "celler": 18,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     },
+     {
+      "fil": "overganger_egne_vg1.json",
+      "skoler": 6,
+      "celler": 36,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "overganger_vg2",
+   "prioritet": 5,
+   "type": "csv",
+   "hva": "Hvor elevene på Vg2 er året etter: progresjon, ikke progresjon og ukjent, og hvert enkelt utfall under dem. Andel, antall elever og antall overganger. Kalenderårene 2020 til 2025.",
+   "rapport": "VGO_OvergangerV_FylkSkol",
+   "rapporttittel": "Overganger VGO – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/OvergangerV/1/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Overganger",
+   "filter": "EnhetID(-12)_KalenderAarID(2020_2021_2022_2023_2024_2025)_KjoennID(-10)_OvergangID(-12_-13_1_5_2_4_3_-14_9_8_11)_ProgramomraadeID(-10)_TrinnID(11)_VisAntallOverganger(1)_VisAntallPersoner(1)",
+   "aar": [
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ],
+   "tid_id": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "ikke_i_kolonnenavn": {
+    "trinn": "Vg2 (TrinnID 11). Trinnet står ikke i kolonnenavnene; flere trinn i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "utdanningstype",
+     "utdanningsprogram",
+     "programomraade",
+     "kjonn",
+     "overgangkategori",
+     "overgang",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Progresjon",
+       "Ikke progresjon"
+      ],
+      "overgang": [
+       "Alle overganger"
+      ]
+     },
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Progresjon"
+      ],
+      "overgang": [
+       "Overgang til studieforberedende utdanningsprogram",
+       "Overgang til påbygg",
+       "Overgang til opplæring i bedrift",
+       "Overgang til alternativ til læreplass",
+       "Overgang til yrkesfaglig utdanningsprogram"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater hele kolonnegruppen (andel, antall elever, antall overganger) for et år når ingen i landet har utfallet det året. Manglende kolonne betyr altså 0 overganger. Tom celle i en kolonne som finnes betyr også 0; «*» betyr skjermet."
+     },
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Ikke progresjon"
+      ],
+      "overgang": [
+       "Repetisjon",
+       "Omvalg",
+       "Ute av videregående opplæring"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater hele kolonnegruppen (andel, antall elever, antall overganger) for et år når ingen i landet har utfallet det året. Manglende kolonne betyr altså 0 overganger. Tom celle i en kolonne som finnes betyr også 0; «*» betyr skjermet."
+     },
+     {
+      "utdanningstype": [
+       "Alle utdanningsprogram"
+      ],
+      "utdanningsprogram": [
+       "Alle utdanningsprogram"
+      ],
+      "programomraade": [
+       "Alle programområder"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Andel overganger",
+       "Antall elever",
+       "Antall overganger"
+      ],
+      "overgangkategori": [
+       "Ukjent"
+      ],
+      "overgang": [
+       "Alle overganger"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater hele kolonnegruppen (andel, antall elever, antall overganger) for et år når ingen i landet har utfallet det året. Manglende kolonne betyr altså 0 overganger. Tom celle i en kolonne som finnes betyr også 0; «*» betyr skjermet."
+     }
+    ],
+    "maaltall": {
+     "Andel overganger": {
+      "felt": "andel",
+      "enhet": "prosent"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall (nevner)"
+     },
+     "Antall overganger": {
+      "felt": "antall",
+      "enhet": "antall (teller)"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Andel overganger": "88,6",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Antall elever": "63 763",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Antall overganger": "56 482",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Andel overganger": "11,4",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Antall elever": "63 763",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Antall overganger": "7 281"
+    },
+    "andeler_100": [
+     [
+      "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Andel overganger",
+      "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Andel overganger",
+      "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger"
+     ]
+    ],
+    "delsum": [
+     {
+      "lik": "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Antall overganger",
+      "sum_av": [
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til studieforberedende utdanningsprogram.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til opplæring i bedrift.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til yrkesfaglig utdanningsprogram.Antall overganger"
+      ]
+     },
+     {
+      "lik": "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Antall overganger",
+      "sum_av": [
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Repetisjon.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Omvalg.Antall overganger",
+       "{aar}.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Ute av videregående opplæring.Antall overganger"
+      ]
+     }
+    ],
+    "skolerader": [
+     300,
+     930
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/overganger_vg2.gz",
+    "hentet": "2026-12-25T19:09:53Z",
+    "kall_nr": 13,
+    "byte": 790126,
+    "sha256": "6187a8254fe9b90c79c288ec4e633c9cffc72f4124e07960a77d60c0f6e8d4ea",
+    "kontroll": "ok",
+    "skolerader": 550,
+    "skoler_unike_orgnr": 421,
+    "fylkesrader": 18,
+    "datakolonner": 183,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2020.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2021.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2023.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2024.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall elever",
+     "2025.Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Antall overganger"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Alle overganger.Andel overganger": {
+      "2020": [
+       397,
+       0
+      ],
+      "2021": [
+       394,
+       0
+      ],
+      "2022": [
+       396,
+       0
+      ],
+      "2023": [
+       399,
+       0
+      ],
+      "2024": [
+       396,
+       0
+      ],
+      "2025": [
+       397,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Alle overganger.Andel overganger": {
+      "2020": [
+       397,
+       0
+      ],
+      "2021": [
+       394,
+       0
+      ],
+      "2022": [
+       396,
+       0
+      ],
+      "2023": [
+       399,
+       0
+      ],
+      "2024": [
+       396,
+       0
+      ],
+      "2025": [
+       397,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til studieforberedende utdanningsprogram.Andel overganger": {
+      "2020": [
+       397,
+       0
+      ],
+      "2021": [
+       391,
+       0
+      ],
+      "2022": [
+       395,
+       0
+      ],
+      "2023": [
+       397,
+       0
+      ],
+      "2024": [
+       395,
+       0
+      ],
+      "2025": [
+       395,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til påbygg.Andel overganger": {
+      "2020": [
+       397,
+       0
+      ],
+      "2021": [
+       391,
+       0
+      ],
+      "2022": [
+       395,
+       0
+      ],
+      "2023": [
+       397,
+       0
+      ],
+      "2024": [
+       395,
+       0
+      ],
+      "2025": [
+       395,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til opplæring i bedrift.Andel overganger": {
+      "2020": [
+       397,
+       0
+      ],
+      "2021": [
+       391,
+       0
+      ],
+      "2022": [
+       395,
+       0
+      ],
+      "2023": [
+       397,
+       0
+      ],
+      "2024": [
+       395,
+       0
+      ],
+      "2025": [
+       395,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til alternativ til læreplass.Andel overganger": {
+      "2020": [
+       397,
+       0
+      ],
+      "2021": [
+       391,
+       0
+      ],
+      "2022": [
+       395,
+       0
+      ],
+      "2023": [
+       397,
+       0
+      ],
+      "2024": [
+       395,
+       0
+      ],
+      "2025": [
+       395,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Progresjon.Overgang til yrkesfaglig utdanningsprogram.Andel overganger": {
+      "2020": [
+       397,
+       0
+      ],
+      "2021": [
+       391,
+       0
+      ],
+      "2022": [
+       395,
+       0
+      ],
+      "2023": [
+       397,
+       0
+      ],
+      "2024": [
+       395,
+       0
+      ],
+      "2025": [
+       395,
+       0
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Repetisjon.Andel overganger": {
+      "2020": [
+       281,
+       92
+      ],
+      "2021": [
+       265,
+       110
+      ],
+      "2022": [
+       266,
+       111
+      ],
+      "2023": [
+       262,
+       115
+      ],
+      "2024": [
+       257,
+       120
+      ],
+      "2025": [
+       263,
+       113
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Omvalg.Andel overganger": {
+      "2020": [
+       281,
+       92
+      ],
+      "2021": [
+       265,
+       110
+      ],
+      "2022": [
+       266,
+       111
+      ],
+      "2023": [
+       262,
+       115
+      ],
+      "2024": [
+       257,
+       120
+      ],
+      "2025": [
+       263,
+       113
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ikke progresjon.Ute av videregående opplæring.Andel overganger": {
+      "2020": [
+       281,
+       92
+      ],
+      "2021": [
+       265,
+       110
+      ],
+      "2022": [
+       266,
+       111
+      ],
+      "2023": [
+       262,
+       115
+      ],
+      "2024": [
+       257,
+       120
+      ],
+      "2025": [
+       263,
+       113
+      ]
+     },
+     "Alle utdanningsprogram.Alle utdanningsprogram.Alle programområder.Alle kjønn.Ukjent.Alle overganger.Andel overganger": {
+      "2022": [
+       396,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "overganger_kartl3_trinn11.json",
+      "skoler": 3,
+      "celler": 18,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "elevtall_program_SFB",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Studieforberedende (utdanningstype), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-12)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -12,
+    "kode": "SFB",
+    "navn": "Studieforberedende",
+    "type": "SFB",
+    "nivaa": "utdanningstype"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Studieforberedende (ProgramomraadeID -12). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "landsrad": {
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever": "117 823"
+    }
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_SFB.gz",
+    "hentet": "2026-12-25T19:10:25Z",
+    "kall_nr": 14,
+    "byte": 69130,
+    "sha256": "d959482a18020cdb60069b1408b95d0368510db32f5040ec85c64efd60cba066",
+    "kontroll": "ok",
+    "skolerader": 395,
+    "skoler_unike_orgnr": 395,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       395,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       342,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       331,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       380,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "data_VGO_ElevV_3_2_fylke33_prog-12_trinn.json",
+      "skoler": 19,
+      "celler": 76,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "elevtall_program_YRK",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Yrkesfaglig (utdanningstype), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-13)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -13,
+    "kode": "YRK",
+    "navn": "Yrkesfaglig",
+    "type": "YRK",
+    "nivaa": "utdanningstype"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Yrkesfaglig (ProgramomraadeID -13). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "landsrad": {
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever": "75 986"
+    }
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_YRK.gz",
+    "hentet": "2026-12-25T19:10:30Z",
+    "kall_nr": 15,
+    "byte": 54196,
+    "sha256": "1d6fb3f91e4d476c1523c38129aa32da5f6c08a357ccb31ad88d7c1f27d36c56",
+    "kontroll": "ok",
+    "skolerader": 309,
+    "skoler_unike_orgnr": 309,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       309,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       301,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       299,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       119,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "data_VGO_ElevV_3_2_fylke33_prog-13_trinn.json",
+      "skoler": 14,
+      "celler": 56,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "elevtall_program_ST",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Studiespesialisering (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-17)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -17,
+    "kode": "ST",
+    "navn": "Studiespesialisering",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Studiespesialisering (ProgramomraadeID -17). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_ST.gz",
+    "hentet": "2026-12-25T19:10:35Z",
+    "kall_nr": 16,
+    "byte": 57932,
+    "sha256": "0521c41abddddcecc2601d002bbb0b580be29c0be96cffd9bf715a3f10c3fe51",
+    "kontroll": "ok",
+    "skolerader": 328,
+    "skoler_unike_orgnr": 328,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       328,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       319,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       300,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       304,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "data_VGO_ElevV_3_2_fylke33_prog-17_trinn.json",
+      "skoler": 15,
+      "celler": 60,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "elevtall_program_ID",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Idrettsfag (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-15)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -15,
+    "kode": "ID",
+    "navn": "Idrettsfag",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Idrettsfag (ProgramomraadeID -15). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "landsrad": {
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever": "13 122"
+    },
+    "skoler": {
+     "kolonne": "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "ikke_tom": 116,
+     "tall": 116
+    }
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_ID.gz",
+    "hentet": "2026-12-25T19:10:40Z",
+    "kall_nr": 17,
+    "byte": 21872,
+    "sha256": "e5a0218240dd1d6cf35086b106e440d96d4e7dff1c32e270faa8bad5b98b6962",
+    "kontroll": "ok",
+    "skolerader": 116,
+    "skoler_unike_orgnr": 116,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       116,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       113,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       116,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       113,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "elever_fylkskol_idrett.json",
+      "skoler": 116,
+      "celler": 116,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": false
+     }
+    ]
+   }
+  },
+  {
+   "navn": "elevtall_program_MD",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Musikk, dans og drama (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-16)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -16,
+    "kode": "MD",
+    "navn": "Musikk, dans og drama",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Musikk, dans og drama (ProgramomraadeID -16). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_MD.gz",
+    "hentet": "2026-12-25T19:10:45Z",
+    "kall_nr": 18,
+    "byte": 12148,
+    "sha256": "551048d0b6675e0f05343c7f780c2c9207b65e47f6ff49d6647add122c8880d4",
+    "kontroll": "ok",
+    "skolerader": 58,
+    "skoler_unike_orgnr": 58,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       58,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       56,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       55,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       57,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_KD",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Kunst, design og arkitektur (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-64)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -64,
+    "kode": "KD",
+    "navn": "Kunst, design og arkitektur",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Kunst, design og arkitektur (ProgramomraadeID -64). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_KD.gz",
+    "hentet": "2026-12-25T19:10:50Z",
+    "kall_nr": 19,
+    "byte": 9488,
+    "sha256": "92d75bdfd61e26a6ac3c5564ff0b2c0b276d1c6b62b8b8cd9ac4c394b9ea87aa",
+    "kontroll": "ok",
+    "skolerader": 44,
+    "skoler_unike_orgnr": 44,
+    "fylkesrader": 14,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       44,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       41,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       41,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       43,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_ME",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Medier og kommunikasjon (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-65)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -65,
+    "kode": "ME",
+    "navn": "Medier og kommunikasjon",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Medier og kommunikasjon (ProgramomraadeID -65). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_ME.gz",
+    "hentet": "2026-12-25T19:10:55Z",
+    "kall_nr": 20,
+    "byte": 11886,
+    "sha256": "48bf2bccd3180aa691a3bf43cae1879c113c7eb899ad273ef4182b06ac472ca7",
+    "kontroll": "ok",
+    "skolerader": 59,
+    "skoler_unike_orgnr": 59,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       59,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       48,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       51,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       56,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_PB",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Påbygging til generell studiekompetanse (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-21)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -21,
+    "kode": "PB",
+    "navn": "Påbygging til generell studiekompetanse",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Påbygging til generell studiekompetanse (ProgramomraadeID -21). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_PB.gz",
+    "hentet": "2026-12-25T19:11:00Z",
+    "kall_nr": 21,
+    "byte": 40498,
+    "sha256": "a279fa1000da4cf6d24228310ec9a622b15d5fd5d5001f9ceb16172cce7c78f7",
+    "kontroll": "ok",
+    "skolerader": 249,
+    "skoler_unike_orgnr": 249,
+    "fylkesrader": 15,
+    "datakolonner": 2,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       249,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       249,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_SN",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Studieforberedende Vg3 Naturbruk (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-19)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -19,
+    "kode": "SN",
+    "navn": "Studieforberedende Vg3 Naturbruk",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Studieforberedende Vg3 Naturbruk (ProgramomraadeID -19). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_SN.gz",
+    "hentet": "2026-12-25T19:11:45Z",
+    "kall_nr": 22,
+    "byte": 5578,
+    "sha256": "2de30f93719b34dedb12a7b919b5f027425b2146aef3a47aeb5d1f5b0dbaf609",
+    "kontroll": "ok",
+    "skolerader": 26,
+    "skoler_unike_orgnr": 26,
+    "fylkesrader": 11,
+    "datakolonner": 2,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       26,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       26,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_SM",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Studieforberedende Vg3 Medier og kommunikasjon (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet. Utgått program: hentes bare hvis summen av de andre programmene ikke går opp mot typen.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-18)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -18,
+    "kode": "SM",
+    "navn": "Studieforberedende Vg3 Medier og kommunikasjon",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Studieforberedende Vg3 Medier og kommunikasjon (ProgramomraadeID -18). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "valgfri": true,
+   "lagret": null
+  },
+  {
+   "navn": "elevtall_program_SF",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Studiespesialisering med formgivning (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet. Utgått program: hentes bare hvis summen av de andre programmene ikke går opp mot typen.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-20)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -20,
+    "kode": "SF",
+    "navn": "Studiespesialisering med formgivning",
+    "type": "SFB",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Studiespesialisering med formgivning (ProgramomraadeID -20). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "valgfri": true,
+   "lagret": null
+  },
+  {
+   "navn": "elevtall_program_HS",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Helse- og oppvekstfag (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-25)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -25,
+    "kode": "HS",
+    "navn": "Helse- og oppvekstfag",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Helse- og oppvekstfag (ProgramomraadeID -25). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_HS.gz",
+    "hentet": "2026-12-25T19:11:58Z",
+    "kall_nr": 23,
+    "byte": 37552,
+    "sha256": "b39ebbbc7045629db7aea77a7ec1c61a743b40ede4b5aaeafab8c2d358de4709",
+    "kontroll": "ok",
+    "skolerader": 212,
+    "skoler_unike_orgnr": 212,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       212,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       208,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       200,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       43,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "data_VGO_ElevV_3_2_fylke33_prog-25_trinn.json",
+      "skoler": 10,
+      "celler": 40,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "elevtall_program_TP",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Teknologi- og industrifag (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-30)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -30,
+    "kode": "TP",
+    "navn": "Teknologi- og industrifag",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Teknologi- og industrifag (ProgramomraadeID -30). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_TP.gz",
+    "hentet": "2026-12-25T19:12:03Z",
+    "kall_nr": 24,
+    "byte": 31814,
+    "sha256": "94729901df740e393596d7d02b360ba75eb2bbc9d6862015c7207f1df8079fd6",
+    "kontroll": "ok",
+    "skolerader": 177,
+    "skoler_unike_orgnr": 177,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       177,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       173,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       168,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       6,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_EL",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Elektro og datateknologi (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-24)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -24,
+    "kode": "EL",
+    "navn": "Elektro og datateknologi",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Elektro og datateknologi (ProgramomraadeID -24). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_EL.gz",
+    "hentet": "2026-12-25T19:12:08Z",
+    "kall_nr": 25,
+    "byte": 26932,
+    "sha256": "07ace1d104257e2df31e64b480bd3f71aebbe97f2bb967fbe8e69ff0c57470bf",
+    "kontroll": "ok",
+    "skolerader": 148,
+    "skoler_unike_orgnr": 148,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       148,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       146,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       140,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       56,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_BA",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Bygg- og anleggsteknikk (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-22)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -22,
+    "kode": "BA",
+    "navn": "Bygg- og anleggsteknikk",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Bygg- og anleggsteknikk (ProgramomraadeID -22). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_BA.gz",
+    "hentet": "2026-12-25T19:12:13Z",
+    "kall_nr": 26,
+    "byte": 26556,
+    "sha256": "1e6750ba3b4ec37ff8215530b4e436ba9bb6c92007d6d4c27aae503e050be649",
+    "kontroll": "ok",
+    "skolerader": 151,
+    "skoler_unike_orgnr": 151,
+    "fylkesrader": 15,
+    "datakolonner": 3,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       151,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       141,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       141,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_SR",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Salg, service og reiseliv (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-71)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -71,
+    "kode": "SR",
+    "navn": "Salg, service og reiseliv",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Salg, service og reiseliv (ProgramomraadeID -71). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_SR.gz",
+    "hentet": "2026-12-25T19:12:18Z",
+    "kall_nr": 27,
+    "byte": 22114,
+    "sha256": "01171bc9c1c00b10dd1c9708b847c484a647286c590514f9b403abaee56bf8fd",
+    "kontroll": "ok",
+    "skolerader": 125,
+    "skoler_unike_orgnr": 125,
+    "fylkesrader": 15,
+    "datakolonner": 3,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       125,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       120,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       108,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_RM",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Restaurant- og matfag (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-28)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -28,
+    "kode": "RM",
+    "navn": "Restaurant- og matfag",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Restaurant- og matfag (ProgramomraadeID -28). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_RM.gz",
+    "hentet": "2026-12-25T19:12:23Z",
+    "kall_nr": 28,
+    "byte": 17498,
+    "sha256": "d89171859aebfbdd2cd22893ee6f0e2683414186f1fadfe4977b7d7d93960322",
+    "kontroll": "ok",
+    "skolerader": 93,
+    "skoler_unike_orgnr": 93,
+    "fylkesrader": 15,
+    "datakolonner": 3,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       93,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       91,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       77,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_NA",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Naturbruk (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-27)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -27,
+    "kode": "NA",
+    "navn": "Naturbruk",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Naturbruk (ProgramomraadeID -27). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_NA.gz",
+    "hentet": "2026-12-25T19:12:28Z",
+    "kall_nr": 29,
+    "byte": 14410,
+    "sha256": "5b50f68e398e62134eaa73de404fd5f12b9da8315c1474fc0530496891b03dd9",
+    "kontroll": "ok",
+    "skolerader": 71,
+    "skoler_unike_orgnr": 71,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       71,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       67,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       59,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       23,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_IM",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Informasjonsteknologi og medieproduksjon (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-70)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -70,
+    "kode": "IM",
+    "navn": "Informasjonsteknologi og medieproduksjon",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Informasjonsteknologi og medieproduksjon (ProgramomraadeID -70). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_IM.gz",
+    "hentet": "2026-12-25T19:12:33Z",
+    "kall_nr": 30,
+    "byte": 13388,
+    "sha256": "68e22b3574d7a8718cce25f4e3b5839baa40edd8d7039e9e2f2cbc3e56a36f1b",
+    "kontroll": "ok",
+    "skolerader": 69,
+    "skoler_unike_orgnr": 69,
+    "fylkesrader": 15,
+    "datakolonner": 3,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       69,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       68,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       62,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_FD",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Frisør, blomster, interiør og eksponeringsdesign (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-69)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -69,
+    "kode": "FD",
+    "navn": "Frisør, blomster, interiør og eksponeringsdesign",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Frisør, blomster, interiør og eksponeringsdesign (ProgramomraadeID -69). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_FD.gz",
+    "hentet": "2026-12-25T19:12:37Z",
+    "kall_nr": 31,
+    "byte": 10874,
+    "sha256": "bd5d9d4a0ff109495e64a0a8f75720e3cdf3a315da13e186a52c35d01f707700",
+    "kontroll": "ok",
+    "skolerader": 51,
+    "skoler_unike_orgnr": 51,
+    "fylkesrader": 15,
+    "datakolonner": 4,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       51,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       49,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       42,
+       0
+      ]
+     },
+     "Vg3.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       20,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_DT",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Håndverk, design og produktutvikling (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-68)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -68,
+    "kode": "DT",
+    "navn": "Håndverk, design og produktutvikling",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Håndverk, design og produktutvikling (ProgramomraadeID -68). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/elevtall_program_DT.gz",
+    "hentet": "2026-12-25T19:12:42Z",
+    "kall_nr": 32,
+    "byte": 5740,
+    "sha256": "4e3eea1a728278ded3e5303c648c2260522ca0b9a1715d9223500a23e2541502",
+    "kontroll": "ok",
+    "skolerader": 24,
+    "skoler_unike_orgnr": 24,
+    "fylkesrader": 12,
+    "datakolonner": 3,
+    "bruddkolonner": 0,
+    "kolonner_kilden_utelot": [
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Alle trinn.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       24,
+       0
+      ]
+     },
+     "Vg1.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       22,
+       0
+      ]
+     },
+     "Vg2.Alle eierformer.Alle kjønn.Antall elever": {
+      "2025-26": [
+       19,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": []
+   }
+  },
+  {
+   "navn": "elevtall_program_DH",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Design og håndverk (gammel ordning) (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet. Utgått program: hentes bare hvis summen av de andre programmene ikke går opp mot typen.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-23)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -23,
+    "kode": "DH",
+    "navn": "Design og håndverk (gammel ordning)",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Design og håndverk (gammel ordning) (ProgramomraadeID -23). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "valgfri": true,
+   "lagret": null
+  },
+  {
+   "navn": "elevtall_program_MK",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Medier og kommunikasjon (gammel ordning) (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet. Utgått program: hentes bare hvis summen av de andre programmene ikke går opp mot typen.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-26)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -26,
+    "kode": "MK",
+    "navn": "Medier og kommunikasjon (gammel ordning)",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Medier og kommunikasjon (gammel ordning) (ProgramomraadeID -26). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "valgfri": true,
+   "lagret": null
+  },
+  {
+   "navn": "elevtall_program_SS",
+   "prioritet": 6,
+   "type": "csv",
+   "hva": "Elever per skole 1. oktober 2025 på Service og samferdsel (gammel ordning) (utdanningsprogram), i alt og per trinn. Viser hvilke skoler som tilbyr programmet. Utgått program: hentes bare hvis summen av de andre programmene ikke går opp mot typen.",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapporttittel": "Elever – fylker og skoler",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "rapportNavn": "Elever",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-29)_TidID(202510)_TrinnID(-10_10_11_12)_VisAntallSkoler(0)",
+   "aar": [
+    "2025-26"
+   ],
+   "tid_id": [
+    202510
+   ],
+   "program": {
+    "id": -29,
+    "kode": "SS",
+    "navn": "Service og samferdsel (gammel ordning)",
+    "type": "YRK",
+    "nivaa": "utdanningsprogram"
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Service og samferdsel (gammel ordning) (ProgramomraadeID -29). Programmet står ikke i kolonnenavnene; flere program i ett kall gir blandede tall."
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "trinn",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "trinn": [
+       "Alle trinn"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ]
+     },
+     {
+      "trinn": [
+       "Vg1",
+       "Vg2",
+       "Vg3"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Antall elever"
+      ],
+      "kan_mangle": true,
+      "merknad": "Kilden utelater kolonnen for et trinn når programmet ikke har elever på trinnet i landet (påbygging har bare Vg3). Manglende kolonne betyr 0 elever."
+     }
+    ],
+    "maaltall": {
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "skolerader": [
+     0,
+     420
+    ],
+    "sum_skoler_lik_land": [
+     "2025-26.Alle trinn.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever",
+     "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever"
+    ]
+   },
+   "valgfri": true,
+   "lagret": null
+  },
+  {
+   "navn": "kar_ENG1008",
+   "prioritet": 7,
+   "type": "csv",
+   "hva": "Karakterer i engelsk, Vg1 studieforberedende, muntlig eksamen (ENG1008): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Egen kode som bare bærer muntlig eksamen for ENG1007. Få elever trekkes ut, så de fleste skoler er tomme eller skjermet.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30812.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30812)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "ENG1008",
+    "fag_id": 30812,
+    "navn": "engelsk, Vg1 studieforberedende, muntlig eksamen"
+   },
+   "eldre_aar_krever": {
+    "tekst": "Målt i uttrekket 25.12.2026: koden har tall fra 2022-23 (enkelte elever i 2021-22). Eldre koder er ikke undersøkt.",
+    "fag_id": []
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "ENG1008; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "4,9",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "492",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "ENG1008",
+    "skolerader": [
+     5,
+     400
+    ]
+   },
+   "hoerer_til": "kar_ENG1007",
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_ENG1008.gz",
+    "hentet": "2026-12-25T19:13:18Z",
+    "kall_nr": 33,
+    "byte": 84410,
+    "sha256": "ced9fa0a861594f7236cec353f136accb4f786671938aea4dfde7b84c3d263bc",
+    "kontroll": "ok",
+    "skolerader": 188,
+    "skoler_unike_orgnr": 157,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       1
+      ],
+      "2022-23": [
+       41,
+       29
+      ],
+      "2023-24": [
+       37,
+       25
+      ],
+      "2024-25": [
+       34,
+       26
+      ],
+      "2025-26": [
+       41,
+       24
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 43,
+      "celler": 258,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_MAT1020",
+   "prioritet": 7,
+   "type": "csv",
+   "hva": "Karakterer i matematikk 1P, muntlig-praktisk eksamen (MAT1020): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Egen kode som bare bærer muntlig eksamen for MAT1019. Få elever trekkes ut, så de fleste skoler er tomme eller skjermet.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30825.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30825)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "MAT1020",
+    "fag_id": 30825,
+    "navn": "matematikk 1P, muntlig-praktisk eksamen"
+   },
+   "eldre_aar_krever": {
+    "tekst": "Målt i uttrekket 25.12.2026: koden har tall fra 2022-23 (enkelte elever i 2021-22). Eldre koder er ikke undersøkt.",
+    "fag_id": []
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "MAT1020; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "3,7",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "228",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "MAT1020",
+    "skolerader": [
+     5,
+     400
+    ]
+   },
+   "hoerer_til": "kar_MAT1019",
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_MAT1020.gz",
+    "hentet": "2026-12-25T19:14:05Z",
+    "kall_nr": 34,
+    "byte": 39124,
+    "sha256": "a6a3b7ec462e653a6da6923b2ef478397f70d383029e4018314e75853ac2c9f2",
+    "kontroll": "ok",
+    "skolerader": 88,
+    "skoler_unike_orgnr": 84,
+    "fylkesrader": 16,
+    "datakolonner": 36,
+    "bruddkolonner": 4,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       8
+      ],
+      "2022-23": [
+       8,
+       9
+      ],
+      "2023-24": [
+       10,
+       18
+      ],
+      "2024-25": [
+       11,
+       14
+      ],
+      "2025-26": [
+       18,
+       25
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 26,
+      "celler": 156,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_MAT1022",
+   "prioritet": 7,
+   "type": "csv",
+   "hva": "Karakterer i matematikk 1T, muntlig-praktisk eksamen (MAT1022): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Egen kode som bare bærer muntlig eksamen for MAT1021. Få elever trekkes ut, så de fleste skoler er tomme eller skjermet.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30861.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30861)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "MAT1022",
+    "fag_id": 30861,
+    "navn": "matematikk 1T, muntlig-praktisk eksamen"
+   },
+   "eldre_aar_krever": {
+    "tekst": "Målt i uttrekket 25.12.2026: koden har tall fra 2022-23 (enkelte elever i 2021-22). Eldre koder er ikke undersøkt.",
+    "fag_id": []
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "MAT1022; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "4,5",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "185",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "MAT1022",
+    "skolerader": [
+     5,
+     400
+    ]
+   },
+   "hoerer_til": "kar_MAT1021",
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_MAT1022.gz",
+    "hentet": "2026-12-25T19:14:14Z",
+    "kall_nr": 35,
+    "byte": 39682,
+    "sha256": "dc51c254872e4c3c3e0e7d4ea7088d7f75ebedae78e82d7005fe711e7505be52",
+    "kontroll": "ok",
+    "skolerader": 86,
+    "skoler_unike_orgnr": 82,
+    "fylkesrader": 17,
+    "datakolonner": 36,
+    "bruddkolonner": 6,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       2
+      ],
+      "2022-23": [
+       12,
+       7
+      ],
+      "2023-24": [
+       9,
+       14
+      ],
+      "2024-25": [
+       7,
+       23
+      ],
+      "2025-26": [
+       11,
+       23
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 20,
+      "celler": 120,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "kar_MAT1024",
+   "prioritet": 7,
+   "type": "csv",
+   "hva": "Karakterer i matematikk 2P, muntlig-praktisk eksamen (MAT1024): snittkarakter og antall elever for standpunkt, skriftlig eksamen og muntlig eksamen. Egen kode som bare bærer muntlig eksamen for MAT1023. Få elever trekkes ut, så de fleste skoler er tomme eller skjermet.",
+   "rapport": "VGO_VGOkarakterer",
+   "rapporttittel": "Karakterer i videregående skole",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatFagV/2/5/data.csv",
+   "radSti": "30981.*.*.*",
+   "rapportNavn": "Karakterer",
+   "filter": "EierformID(-10)_EnhetID(-12)_FagID(30981)_KaraktertypeID(1_2_3)_KjoennID(-10)_TidID(202106_202206_202306_202406_202506_202606)_UtdanningsprogramvariantID(-10)_VisAntallPersoner(1)_VisKarakterfordeling(0)",
+   "aar": [
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "tid_id": [
+    202106,
+    202206,
+    202306,
+    202406,
+    202506,
+    202606
+   ],
+   "fag": {
+    "kode": "MAT1024",
+    "fag_id": 30981,
+    "navn": "matematikk 2P, muntlig-praktisk eksamen"
+   },
+   "eldre_aar_krever": {
+    "tekst": "Målt i uttrekket 25.12.2026: koden har tall fra 2022-23 (enkelte elever i 2021-22). Eldre koder er ikke undersøkt.",
+    "fag_id": []
+   },
+   "ikke_i_kolonnenavn": {
+    "utdanningsprogram": "Alle utdanningsprogram (UtdanningsprogramvariantID -10)",
+    "fag": "MAT1024; står i kolonnen Vurderingsfagkode"
+   },
+   "kolonner": {
+    "deler": [
+     "aar",
+     "karaktertype",
+     "eierform",
+     "kjonn",
+     "maaltall"
+    ],
+    "varianter": [
+     {
+      "karaktertype": [
+       "Muntlig eksamen",
+       "Skriftlig eksamen",
+       "Standpunkt"
+      ],
+      "eierform": [
+       "Alle eierformer"
+      ],
+      "kjonn": [
+       "Alle kjønn"
+      ],
+      "maaltall": [
+       "Snittkarakter",
+       "Antall elever"
+      ]
+     }
+    ],
+    "maaltall": {
+     "Snittkarakter": {
+      "felt": "snitt",
+      "enhet": "karakter 1-6"
+     },
+     "Antall elever": {
+      "felt": "elever",
+      "enhet": "antall"
+     }
+    }
+   },
+   "kontroll": {
+    "landsrad": {
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "3,8",
+     "2025-26.Muntlig eksamen.Alle eierformer.Alle kjønn.Antall elever": "744",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Standpunkt.Alle eierformer.Alle kjønn.Antall elever": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": "",
+     "2025-26.Skriftlig eksamen.Alle eierformer.Alle kjønn.Antall elever": ""
+    },
+    "fagkode": "MAT1024",
+    "skolerader": [
+     5,
+     400
+    ]
+   },
+   "hoerer_til": "kar_MAT1023",
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/kar_MAT1024.gz",
+    "hentet": "2026-12-25T19:14:23Z",
+    "kall_nr": 36,
+    "byte": 80788,
+    "sha256": "b1360aa71e312af21bdb5d6b20632aa6a67339b15b95ba67ca6cf90a263d8448",
+    "kontroll": "ok",
+    "skolerader": 216,
+    "skoler_unike_orgnr": 192,
+    "fylkesrader": 18,
+    "datakolonner": 36,
+    "bruddkolonner": 2,
+    "kolonner_kilden_utelot": [],
+    "skoler_med_tall_og_skjermet_per_aar": {
+     "Muntlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       1,
+       0
+      ],
+      "2022-23": [
+       34,
+       35
+      ],
+      "2023-24": [
+       50,
+       39
+      ],
+      "2024-25": [
+       58,
+       46
+      ],
+      "2025-26": [
+       67,
+       39
+      ]
+     },
+     "Skriftlig eksamen.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     },
+     "Standpunkt.Alle eierformer.Alle kjønn.Snittkarakter": {
+      "2020-21": [
+       0,
+       0
+      ],
+      "2021-22": [
+       0,
+       0
+      ],
+      "2022-23": [
+       0,
+       0
+      ],
+      "2023-24": [
+       0,
+       0
+      ],
+      "2024-25": [
+       0,
+       0
+      ],
+      "2025-26": [
+       0,
+       0
+      ]
+     }
+    },
+    "sammenlignet_med_ettaarsfiler": [
+     {
+      "fil": "karakterer_3skoler.csv",
+      "skoler": 69,
+      "celler": 414,
+      "ulike_celler": 0,
+      "landsrad_ulik": 0,
+      "dekker_bare_noen_skoler": true
+     }
+    ]
+   }
+  },
+  {
+   "navn": "meta/deploymentSummary_slutt",
+   "prioritet": 8,
+   "type": "json",
+   "hva": "Statistikkbankens versjonsmerke (dataChanged) etter uttrekket. Skal være likt merket før.",
+   "endepunkt": "rest/v1/Admin/deploymentSummary",
+   "kontroll": {
+    "json_felt": {
+     "dataChanged": "2026-12-18_115300"
+    }
+   },
+   "lagret": {
+    "fil": "raadata/statistikkbank/videregaende/meta/deploymentSummary_slutt.gz",
+    "hentet": "2026-12-25T19:14:28Z",
+    "kall_nr": 37,
+    "byte": 287,
+    "sha256": "c36b332d056aa6f30cb02eff256cb9faf64a0c07293f4bba4e7db42cef78517d",
+    "kontroll": "ok",
+    "innhold": {
+     "zone": "Pub",
+     "type": "Open",
+     "env": "Prod",
+     "apiVersion": "20.3",
+     "dataChanged": "2026-12-18_115300",
+     "dbStatus": "Nye data publisert",
+     "vilkarForBrukHash": "d8e9a6790517ff3fbe58f38e868c99487c4a815e923abcce5c89f0e931c151cb",
+     "vilkarForBrukEndepunkt": "rest/v1/tekst/visTekst/137218?kunInnhold=true"
+    }
+   }
+  }
+ ],
+ "uttrekket": {
+  "forste_kall": "2026-12-25T19:03:26Z",
+  "siste_kall": "2026-12-25T19:14:28Z",
+  "kall_sendt": 37,
+  "kall_med_svar_200": 37,
+  "kall_som_feilet": 0,
+  "filer_lagret": 37,
+  "krysskontroll_program": {
+   "land": {
+    "SFB+YRK Alle trinn": [
+     193809,
+     193809
+    ],
+    "SFB+YRK Vg1": [
+     79746,
+     79746
+    ],
+    "SFB+YRK Vg2": [
+     66153,
+     66153
+    ],
+    "SFB+YRK Vg3": [
+     47910,
+     47910
+    ],
+    "programmer i SFB Alle trinn": [
+     117823,
+     117823
+    ],
+    "programmer i SFB Vg1": [
+     38004,
+     38004
+    ],
+    "programmer i SFB Vg2": [
+     34143,
+     34143
+    ],
+    "programmer i SFB Vg3": [
+     45676,
+     45676
+    ],
+    "programmer i YRK Alle trinn": [
+     75985,
+     75986
+    ],
+    "programmer i YRK Vg1": [
+     41742,
+     41742
+    ],
+    "programmer i YRK Vg2": [
+     32009,
+     32010
+    ],
+    "programmer i YRK Vg3": [
+     2234,
+     2234
+    ]
+   },
+   "avvik": [
+    "landet: summen av 10 hentede program i YRK er 75985, typen har 75986 (Alle trinn); differanse 1",
+    "landet: summen av 10 hentede program i YRK er 32009, typen har 32010 (Vg2); differanse 1",
+    "2 skoleceller der summen av programmene i YRK ikke er lik typen"
+   ],
+   "skoleceller_ulike_SFB": 0,
+   "skoleceller_ulike_YRK": 2,
+   "skoler_sammenlignet": 449,
+   "skoleceller_ulike_typer_mot_samlet": 0,
+   "poster_uten_fil": []
+  }
+ }
+}
