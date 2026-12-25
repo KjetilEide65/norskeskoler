@@ -1,0 +1,7 @@
+{
+  "navn": "Akademiet",
+  "bunntekst": "norskeskoler.no eies av Akademiet, som selv driver private skoler. Akademiets skoler vises med de samme tallene og de samme reglene som alle andre.",
+  "skoletekst": "Denne skolen eies av Akademiet, som også eier norskeskoler.no.",
+  "monster": "^(akademiet|norges realfags(gymnas|ungdomsskole))",
+  "merknad": "Eierens skoler finnes ved å sammenligne mønsteret med skolenavnet i skoleregisteret, uavhengig av store og små bokstaver. Heltberg private gymnas og Hoppensprett Akademiet regnes ikke med. Bygget skriver listen over skolene det traff i byggrapporten, og den skal leses gjennom før publisering."
+}
