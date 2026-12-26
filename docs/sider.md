@@ -311,6 +311,10 @@ og `--stor`; `.merknader` (listen med merker på et tall).
   hver for seg). De står ikke i selve tabellen. På fylkessiden står mestringsnivå der for de nasjonale prøvene. Kommunen har det aldri.
 - «Fullført videregående» (Statistisk sentralbyrå) finnes bare på fylkessiden. `tekster` fra fylkesfilen, kilden, lenken og lisensen står alltid
   ved tallene, og året skrives med `periodenavn`. Områder uten tall i siste årskull er bare med i «Vis tidligere årskull».
+- «Finn skole etter utdanningsprogram» (`#program`, bare på fylkessiden) leser `utdanningsprogram` i fylkesfilen. `programInn()` tegner skolene
+  i `.programskoler`: alfabetisk, uten elevtall, med programområdene for hvert trinn og eierlinjen. Valget står i adressen
+  (`?program=<kode>#program`). Skoler kilden ikke har opplysninger om, står for seg. Knappen i sidehodet (`programknapp()`) fører dit, også
+  fra kommunesiden. Uten valg skrives delen ikke ut (`.uten-valg`).
 - På smale skjermer er tabellen for hver gruppe og fordelingene lukket til leseren åpner dem.
 
 ## 10. Skolesiden
@@ -345,7 +349,7 @@ Rekkefølgen er hodet, «Skolens bidrag», «Kort oversikt», «Tallene hver for
 - Fylker med bare én kommune (Oslo) vises ikke ved siden av kommunen, fordi tallene er de samme.
 
 **Fag og SFO ved skolen (eller Programområder ved skolen) og Elever og lærere** er de to delene av `om` i `meta.deler`. Den første er en ren faktaliste over SFO, fag og programområder.
-Skriv «har elever i år» eller året, aldri at skolen tilbyr eller ikke har et fag. Pris og timer i SFO står alltid sammen, med «meldt inn av skolen».
+For fag skrives «har elever i år», for programområder «hadde elever», med året. Skriv aldri at skolen tilbyr eller ikke har et fag. Pris og timer i SFO står alltid sammen, med «meldt inn av skolen».
 «Landet» ved SFO er vår beregning, og står aldri ved prisen for 1.–3. trinn. `sfoSjekk` ber leseren spørre skolen når prisen for 1.–3. trinn er svært lav, og når heltid og deltid
 har like mange timer. Programområdene står uten antall.
 

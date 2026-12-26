@@ -612,3 +612,15 @@ Ingen nye kilder er lest. Tekstene under er enten egne regler, omskrivinger av p
 | Lærertetthet, gruppestørrelse 1 | «Kilden har to slike tall, og vi har ikke funnet noen forklaring på forskjellen. Bruk helst tallet for ordinær undervisning.» | Punkt 2.3 | belagt |
 | Lærere, 0 | «Når kilden ikke oppgir noen slike lærere ved en skole som har lærere, viser vi 0.» | Punkt 6 c | belagt |
 | Gjennomføring, 2018 | Forskjellen mellom 82,0 og 82,1 prosent står nå bare på «Om tallene» | Punkt 10 | flyttet |
+
+## 13. Skoler etter utdanningsprogram (26.12.2026)
+
+Ingen nye kilder er lest. Skoleåret kommer fra datafilen.
+
+| Sted | Ny tekst | Grunnlag | Dom |
+|---|---|---|---|
+| Fylke, `#program` | «… hvilke videregående skoler … som hadde elever på det i skoleåret 2025-26. Listen viser ikke hva skolene tilbyr neste skoleår. Spør skolen om det.» | Feltet `utdanningsprogram` i fylkesfilen. Tallene er elever 1. oktober | belagt, og et råd |
+| Fylke, `#program` | «For programmer som ikke står i valget, viser kilden ingen elever ved skolene her.» og «Kilden har ingen opplysninger om utdanningsprogram for …» | Samme felt (`skoler` og `uten`) | belagt |
+| Skolesiden og fylke | «Noen svært små programområder er ikke med i oversikten …» | Vurdert fra før. Fem skoler har elever på et program uten at området står i listen | belagt |
+| Programområder | «Programområdene skolen hadde elever på i skoleåret som står ved listen.» og «Listen viser hvor det gikk elever i det skoleåret. …» | Tallene er fra 2025-26. Den gamle teksten sa «nå» | rettet |
+| Søket | «Søket finner ikke fag eller utdanningsprogram. … Søk etter fylket, og velg utdanningsprogram på fylkessiden.» | Beskriver nettstedet | belagt |

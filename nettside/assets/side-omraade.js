@@ -3,13 +3,14 @@
    Ett skript for begge sidene. data-side på <body> sier hvilken det er.
    Kommunesiden henter meta.json, kommunefilen, fylkesfilen og land.json. Fylkessiden henter meta.json, fylkesfilen og land.json.
 
-   Rekkefølgen på siden: hodet, (fylke: kommunene), skolebidrag, kildens tall for området ved siden av fylket og landet,
+   Rekkefølgen på siden: hodet, (fylke: kommunene, og videregående skoler etter utdanningsprogram), skolebidrag, kildens tall for området ved siden av fylket og landet,
    (fylke: hvor mange som fullførte videregående, og fordelingen blant skolene), skolene i én tabell per gruppe, og «Slik leser du tallene».
 
    Reglene siden følger (docs/beslutninger.md):
    - Tallene for kommunen, fylket og landet er kildens egne. Ingenting regnes ut her, og ingenting rundes.
    - Skoletabellene kan sorteres på én kolonne om gangen. De har ingen kolonne for plass, og skolebidraget kan ikke sorteres.
-   - Mestringsnivå vises for fylket og landet, aldri for en kommune. SFO, fag og programområder står bare på skolesiden.
+   - Mestringsnivå vises for fylket og landet, aldri for en kommune. SFO og fag står bare på skolesiden.
+   - Skoler etter utdanningsprogram (bare fylkessiden) er en alfabetisk liste med navn, uten antall elever og uten rekkefølge etter tall.
    - Gjennomføring (Statistisk sentralbyrå) vises bare på fylkessiden, med kilde og lisens, og aldri som tall for en skole.
      Har fylket flere områder i kilden (Innlandet, Agder, Vestland), står de hver for seg. De legges aldri sammen.
    - Skoler med færre enn 20 elever eller svar bak tallet, og skoler uten tall, plasseres ikke i rekkefølgen.
@@ -37,6 +38,7 @@
   const kolLager = {};        // kolonnene for hver gruppe
   let kommunenavn = {};       // fylkessiden: kommunenummer -> navn
   let valgtKommune = "";      // fylkessiden: filteret på kommune
+  let valgtProgram = "";      // fylkessiden: utdanningsprogrammet leseren har valgt (kode)
   let fordGruppe = "";        // fylkessiden: gruppen fordelingsstrekene vises for
 
   /* ---------- Små hjelpere ---------- */
@@ -88,8 +90,14 @@
       (ingress ? '<p class="ingress">' + esc(ingress) + "</p>" : "") +
       '<ul class="skolehode__fakta">' + fakta.map((t) => '<li class="lapp">' + esc(t) + "</li>").join("") + "</ul>" +
       (enkel() ? enkelBoks() : "") +
-      (alle.length ? '<p class="skolehode__valg"><a class="knapp knapp--sekundar" href="#skoler">Gå til skolene</a></p>' : "") +
+      (alle.length ? '<p class="skolehode__valg"><a class="knapp knapp--sekundar" href="#skoler">Gå til skolene</a>' + programknapp() + "</p>" : "") +
       "</div></header>";
+  }
+  /* Veien til skolene etter utdanningsprogram. På kommunesiden går den til fylket, der listen står. */
+  function programknapp() {
+    const fil = TYPE === "fylke" ? O : F;
+    if (!fil || !fil.utdanningsprogram || !fil.utdanningsprogram.skoler.length) return "";
+    return ' <a class="knapp knapp--sekundar" href="' + (TYPE === "fylke" ? "#program" : NS.lenke.fylke(fil.nr) + "#program") + '">Finn utdanningsprogram' + (TYPE === "fylke" ? "" : " " + esc((erSted("fylke", fil) ? "i " : "på ") + fil.navn)) + "</a>";
   }
   /* Et «fylke» uten egne tall i filen (Svalbard). Siden viser da bare skolene, og peker til siden som har tallene. */
   function enkel() { return TYPE === "fylke" && !harTall(O) && !(O.bidrag || []).length; }
@@ -112,6 +120,43 @@
       "<p>Kommunesiden viser Utdanningsdirektoratets tall for kommunen, og skolene der.</p>" +
       '<ul class="lenkeliste omr-kommuner">' + k.map((x) => '<li><a href="' + NS.lenke.kommune(x.nr) + '">' + esc(x.navn) +
         (NS.erTall(x.skoler) ? "<span>" + esc(entall(x.skoler, "skole", "skoler")) + "</span>" : "") + "</a></li>").join("") + "</ul></section>";
+  }
+
+  /* ================= b2. Videregående skoler etter utdanningsprogram (bare fylkessiden) ================= */
+  const programmer = () => (((M.tilbud || {}).programomraader || {}).utdanningsprogram || []).map((x) => ({ kode: x[0], navn: x[1], slag: x[2] }));
+  const harProgram = (kode) => ((O.utdanningsprogram || {}).skoler || []).filter((x) => x[1].some((o) => o[0] === kode));
+  function programSeksjon() {
+    const u = TYPE === "fylke" ? O.utdanningsprogram : null;
+    if (!u || !u.skoler.length) return "";
+    const alle = programmer(), med = alle.filter((p) => harProgram(p.kode).length);
+    const skoler = {}; (O.skoler || []).forEach((s) => (skoler[s.orgnr] = s));
+    const slag = [["yrkesfag", "Yrkesfag"], ["studieforberedende", "Studieforberedende"]].map((x) => [x[1], med.filter((p) => p.slag === x[0])]).filter((x) => x[1].length);
+    return '<section id="program"' + (valgtProgram ? "" : ' class="uten-valg"') + ' data-km="' + km("program") + '" data-km-tittel="Skoler etter utdanningsprogram"><h2>Finn skole etter utdanningsprogram</h2>' +
+      "<p>Velg et utdanningsprogram, og se hvilke videregående skoler " + esc(iNavn()) + " som hadde elever på det i skoleåret " + ubrutt(u.periode) + ". <strong>Listen viser ikke hva skolene tilbyr neste skoleår.</strong> Spør skolen om det.</p>" +
+      '<div class="omr-verktoy omr-filter"><div class="felt felt--kompakt"><label for="omr-program">Utdanningsprogram</label><select id="omr-program" data-program>' +
+      '<option value="">Velg utdanningsprogram</option>' + slag.map((g) => '<optgroup label="' + g[0] + '">' + g[1].map((p) =>
+        '<option value="' + esc(p.kode) + '"' + (p.kode === valgtProgram ? " selected" : "") + ">" + esc(p.navn) + " (" + esc(entall(harProgram(p.kode).length, "skole", "skoler")) + ")</option>").join("") + "</optgroup>").join("") +
+      '</select></div></div><p class="sr" role="status" data-programstatus></p><div data-programinn>' + programInn() + "</div>" +
+      '<p class="omr-note">' + esc((M.tilbud.programomraader.forbehold || []).filter((t) => /ikke med i oversikten/.test(t)).join(" ")) +
+      (med.length < alle.length ? " For programmer som ikke står i valget, viser kilden ingen elever ved skolene her." : "") + "</p>" +
+      (u.uten.length ? '<p class="omr-note">Kilden har ingen opplysninger om utdanningsprogram for ' + og(u.uten.map((o) => '<a href="' + NS.lenke.skole(o) + '">' + esc((skoler[o] || {}).navn || o) + "</a>")) + ".</p>" : "") +
+      '<p class="mikro">Kilde: ' + esc(M.tilbud.programomraader.kilde) + "</p></section>";
+  }
+  /* Skolene som hadde elever på det valgte programmet, i alfabetisk rekkefølge, med programområdene for hvert trinn. */
+  function programInn() {
+    const p = programmer().filter((x) => x.kode === valgtProgram)[0]; if (!p) return "";
+    const skoler = {}; (O.skoler || []).forEach((s) => (skoler[s.orgnr] = s));
+    const rader = harProgram(p.kode);
+    return "<h3>" + esc(p.navn) + "</h3><p>" + esc(entall(rader.length, "skole", "skoler")) + (rader.length > 1 ? ", i alfabetisk rekkefølge" : "") + ".</p>" +
+      '<ul class="programskoler">' + rader.map((x) => {
+        const s = skoler[x[0]], trinn = {}, rekke = [];
+        x[1].filter((o) => o[0] === p.kode).forEach((o) => { if (!trinn[o[1]]) { trinn[o[1]] = []; rekke.push(o[1]); } trinn[o[1]].push(o[2]); });
+        /* Heter området det samme på alle trinnene, står det på én linje: «Vg1, Vg2 og Vg3: Idrettsfag». */
+        const linjer = rekke.map((t) => [NS.variantnavn(t), trinn[t].join("; ")]);
+        const vis = linjer.length > 1 && linjer.every((l) => l[1] === linjer[0][1]) ? [[og(linjer.map((l) => l[0])), linjer[0][1]]] : linjer;
+        return '<li><a href="' + NS.lenke.skole(s.orgnr) + '">' + esc(s.navn) + "</a><small>" + esc((kommunenavn[s.kommune] || "") + ", " + (s.eierform === "P" ? "privat skole" : "offentlig skole")) + "</small>" + NS.egenlinje(s.orgnr) +
+          "<ul>" + vis.map((l) => "<li><b>" + esc(l[0]) + ":</b> " + esc(l[1]) + "</li>").join("") + "</ul></li>";
+      }).join("") + "</ul>";
   }
 
   /* ================= c. Skolebidrag ================= */
@@ -602,13 +647,18 @@
   function tegn() {
     const fy = fylket();
     document.title = navn() + (fy && fy.navn !== O.navn ? ", " + fy.navn : "") + " – Norske skoler";
-    kommunenavn = {};
+    kommunenavn = Object.create(null);     // uten innebygde navn, så ?kommune=constructor ikke er en kommune
     (O.kommuner || []).forEach((k) => (kommunenavn[k.nr] = k.navn));
-    if (TYPE === "fylke") { const k = NS.param("kommune"); valgtKommune = k && kommunenavn[k] ? k : ""; }
+    if (TYPE === "fylke") {
+      const k = NS.param("kommune"), p = NS.param("program");
+      valgtKommune = k && kommunenavn[k] ? k : "";
+      valgtProgram = p && programmer().some((x) => x.kode === p) && harProgram(p).length ? p : "";
+    }
 
     const fordeling = enkel() ? "" : fordelingSeksjon(), gjennomforing = gjennomforingSeksjon();
     const seksjoner = [
       ["#kommuner", (O.kommuner || []).length === 1 ? "Kommunen" : "Kommunene", kommunerSeksjon()],
+      ["#program", "Utdanningsprogram", programSeksjon()],
       ["#bidrag", "Skolebidrag", enkel() ? "" : bidragSeksjon()],
       ["#tall", "Tallene for " + hva(), tallSeksjon()],
       ["#gjennomforing", (M.gjennomforing || {}).navn || "", gjennomforing],
@@ -626,9 +676,21 @@
     GRUPPER.forEach(tegnGruppe);
     kommunelenke();
     rullehint();
+    /* Innholdet finnes først nå, så et anker i adressen («#program») må følges på nytt. */
+    const maal = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    if (maal) maal.scrollIntoView({ block: "start", behavior: "instant" });
     NS.tegnet();
   }
 
+  /* Valget står i adressen, så lenken kan deles. Med et anker åpner lenken, og tilbakeknappen, ved listen. */
+  function iAdressen(navn, verdi, anker) {
+    try {
+      const u = new URL(location.href);
+      if (verdi) u.searchParams.set(navn, verdi); else u.searchParams.delete(navn);
+      if (anker) u.hash = anker;
+      history.replaceState(null, "", u);
+    } catch (f) { /* adressen kan ikke endres her. Valget virker likevel. */ }
+  }
   function lytt() {
     let venter = 0;
     window.addEventListener("resize", () => { if (!venter) venter = requestAnimationFrame(() => { venter = 0; if (O && L) rullehint(); }); });
@@ -659,17 +721,23 @@
         tegnTabell(g);
         return;
       }
+      const program = e.target.closest("select[data-program]");
+      if (program) {
+        valgtProgram = program.value;
+        const el = NS.$("[data-programinn]", rot), p = programmer().filter((x) => x.kode === valgtProgram)[0];
+        el.innerHTML = programInn();
+        document.getElementById("program").classList.toggle("uten-valg", !p);
+        NS.$("[data-programstatus]", rot).textContent = p ? p.navn + ": " + entall(harProgram(p.kode).length, "skole", "skoler") + "." : "";
+        iAdressen("program", valgtProgram, "#program");
+        return;
+      }
       const filter = e.target.closest("select[data-kommunefilter]");
       if (filter) {
         valgtKommune = kommunenavn[filter.value] ? filter.value : "";
         GRUPPER.forEach((g) => { if (T[g]) { T[g].alle = false; tegnGruppe(g); } });
         kommunelenke();
         rullehint();
-        try {
-          const u = new URL(location.href);
-          if (valgtKommune) u.searchParams.set("kommune", valgtKommune); else u.searchParams.delete("kommune");
-          history.replaceState(null, "", u);
-        } catch (f) { /* adressen kan ikke endres her. Filteret virker likevel. */ }
+        iAdressen("kommune", valgtKommune);
       }
     });
   }

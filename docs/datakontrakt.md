@@ -158,7 +158,7 @@ Videregående skoler har ingen skolebidrag (`bidrag` er en tom liste og `bidragG
     "kilde": "…", "forbehold": ["…"], "aarForbehold": {"2022-23": ["…"]}
   },
   "tilbud": {
-    "programomraader": {"navn": "…", "forklaring": "…", "periode": "2025-26", "kilde": "…", "forbehold": ["…"]},
+    "programomraader": {"navn": "…", "forklaring": "…", "periode": "2025-26", "utdanningsprogram": [["ba", "Bygg- og anleggsteknikk", "yrkesfag"]], "kilde": "…", "forbehold": ["…"]},
     "fag": {"navn": "…", "forklaring": "…", "periode": "2026-27", "grupper": {"valgfag": "Valgfag"}, "kilde": "…", "forbehold": ["…"]},
     "sfo": {"navn": "SFO", "forklaring": "…", "periode": "2026-27", "pris": {"heltid13": "Heltidsplass, 1.–3. trinn"},
             "timer": {"heltid": "Heltidsplass"}, "barn": "Barn i SFO", "kilde": "…", "forbehold": ["…"], "medianForbehold": "…"}
@@ -319,6 +319,7 @@ Som kommunefilen, med disse forskjellene:
 - `kommuner`: `[{"nr": "…", "navn": "…", "skoler": 0}]`, sortert på navn.
 - `bidrag` kan ha poster for både `"off"` og `"priv"`. En post for `"priv"` finnes bare når minst fem private skoler med trinngruppen har side i fylket.
 - `mestring`, rett etter `tall`: kildens egne fordelinger på mestringsnivå for fylket, i samme form som i skolefilen.
+- `utdanningsprogram`, rett etter `gjennomforing`: de videregående skolene i fylket med programområdene fra skolefilen, uten antall, eller `null` når fylket ikke har videregående skoler. `{"periode": "2025-26", "skoler": [["987654321", [["el", "vg1", "Elektro og datateknologi"]]]], "uten": ["…"]}`. Hver skole står én gang, i samme rekkefølge som i `skoler`. `uten` er skolene kilden ikke har programområder for. Navnene på programmene står i `meta.tilbud.programomraader.utdanningsprogram`: `[kode, navn, "yrkesfag" | "studieforberedende"]`.
 - `gjennomforing`, rett etter `mestring`: tallene fra Statistisk sentralbyrå, eller `null` for Svalbard:
 
 ```json

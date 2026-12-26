@@ -2,14 +2,18 @@
  "_om": "Det skolene har elever i og tilbyr i år (programområder, fag og SFO), fordelingen på mestringsnivå i nasjonale prøver, og gjennomføring fra Statistisk sentralbyrå (gjennomforing: bare for fylker og landet). Leses av bygg/bygg_data.py sammen med katalogene i mellomlager/katalog/ mellomlager_tillegg/katalog/ og mellomlager_ssb/. Tekstene er nettstedets egne, og hver av dem skal stå i «vurdert» i tekster.json. Reglene for hva som vises, står i docs/beslutninger.md punkt 7. Ingen av disse tallene kan velges i listene, og ingen av dem står i kommune- eller fylkestabellene.",
  "programomraader": {
   "navn": "Programområder",
-  "forklaring": "Programområdene skolen har elever på dette skoleåret.",
+  "forklaring": "Programområdene skolen hadde elever på i skoleåret som står ved listen.",
   "forstavelse": "velever.omr.",
   "navnFoer": "Elever på programområdet ",
   "program": {
    "nanab3": "sn"
   },
+  "utdanningsprogram": {
+   "yrkesfag": ["ba", "el", "fd", "hs", "dt", "im", "na", "rm", "sr", "tp"],
+   "studieforberedende": ["id", "kd", "me", "md", "st", "sn", "pb"]
+  },
   "forbehold": [
-   "Listen viser hvor det går elever nå. Den viser ikke hva skolen tilbyr neste skoleår.",
+   "Listen viser hvor det gikk elever i det skoleåret. Den viser ikke hva skolen tilbyr neste skoleår.",
    "Vi viser ikke hvor mange elever det er på hvert område. Elevtallet på hvert utdanningsprogram står under «Elever og lærere».",
    "Noen svært små programområder er ikke med i oversikten, for eksempel reindrift, urmaker og båtbygger."
   ]

@@ -1288,10 +1288,33 @@ class Formkontroll:
             for nid, v in ford[gruppe].items():
                 self.fordeling(f"ford.{gruppe}.{nid}", v, self.nokkel[nid].des)
 
+    def utdanningsprogram(self, d, nr):
+        """De videregående skolene i fylket med programområdene sine, regnet ut på nytt av linjene i mellomlageret."""
+        b, m = self.b, self.b.tilbud
+        vgs = [o for o in b.i_fylke.get(nr, []) if "vgs" in b.grupper[o]]
+        if not vgs:
+            if d is not None:
+                self.f("utdanningsprogram", "skal være null når fylket ikke har videregående skoler med side")
+            return
+        if not self.nokler("utdanningsprogram", d, ("periode", "skoler", "uten")):
+            return
+        ventet = {}
+        for ind, (_, navn, trinn, program) in m.omraader.items():
+            for o in vgs:
+                t = b.ekstra.get((ind, trinn), {}).get(o, {}).get(m.omr_periode)
+                if t is not None and t[0] == "t" and t[1] > 0:
+                    ventet.setdefault(o, []).append([program, trinn, navn])
+        if d["periode"] != m.omr_periode or [x[0] for x in d["skoler"]] != [o for o in vgs if o in ventet] \
+                or d["uten"] != [o for o in vgs if o not in ventet]:
+            self.f("utdanningsprogram", "skal ha alle de videregående skolene i fylket én gang, med eller uten programområder")
+        for o, omr in d["skoler"]:
+            if sorted(omr) != sorted(ventet.get(o, [])):
+                self.f("utdanningsprogram", f"{o}: skal ha nøyaktig områdene med elever, uten antall, har {str(omr)[:200]}")
+
     def fylke(self, nr, d):
         b = self.b
-        if not self.nokler("filen", d, ("nr", "navn", "andreNavn", "kommuner", "tall", "mestring", "gjennomforing", "bidrag",
-                                        "bidragFordeling", "ford", "skoler")):
+        if not self.nokler("filen", d, ("nr", "navn", "andreNavn", "kommuner", "tall", "mestring", "gjennomforing",
+                                        "utdanningsprogram", "bidrag", "bidragFordeling", "ford", "skoler")):
             return
         f = b.fylker.get(nr)
         if f is None or d["nr"] != nr or d["navn"] != f["navn"]:
@@ -1315,6 +1338,7 @@ class Formkontroll:
         self.omraadetall("tall", d["tall"], "f" if nr in self.en_kommune else "F", b.i_fylke.get(nr, []), nr)
         self.mestring("mestring", d["mestring"], "F" + nr)
         self.gjennomforing(d["gjennomforing"], nr)
+        self.utdanningsprogram(d["utdanningsprogram"], nr)
         self.bidrag_omraade(d["bidrag"], ("off", "priv"))
         # Samletallet for private skoler krever minst fem private skoler med trinnene og side i fylket.
         for post in d["bidrag"] if isinstance(d["bidrag"], list) else []:
@@ -1554,7 +1578,7 @@ class Formkontroll:
                     or any(m not in d["merker"] for m in d["mestring"]["merke"]):
                 self.f("mestring", "nivaaer og land skal ha alle fordelingene, og merkene skal stå i «merker»")
         if self.nokler("tilbud", d["tilbud"], ("programomraader", "fag", "sfo")):
-            for navn, felt in (("programomraader", ()), ("fag", ("grupper",)), ("sfo", ("pris", "timer", "barn"))):
+            for navn, felt in (("programomraader", ("utdanningsprogram",)), ("fag", ("grupper",)), ("sfo", ("pris", "timer", "barn"))):
                 post = d["tilbud"][navn]
                 if self.nokler(f"tilbud.{navn}", post, ("navn", "forklaring", "periode") + felt + ("kilde", "forbehold")
                                + (("medianForbehold",) if navn == "sfo" else ())):

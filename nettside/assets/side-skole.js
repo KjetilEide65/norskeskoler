@@ -460,7 +460,7 @@
     elevdeler().forEach((x) => (x.d.program || []).forEach((p) => { navn[p.kode] = p.navn; rekke.push(p.kode); }));
     o.omraader.forEach((a) => { if (rekke.indexOf(a[3]) < 0) rekke.push(a[3]); (prog[a[3]] = prog[a[3]] || {}); (prog[a[3]][a[2]] = prog[a[3]][a[2]] || []).push(a); });
     const lukk = smal() && o.omraader.length > 8;
-    return h(o.periode) + "<p>Skolen har elever på disse områdene i " + esc(o.periode) + ':</p><div class="programliste">' + rekke.filter((k) => prog[k]).map((k) => '<details class="program"' + (lukk ? "" : " open") + "><summary>" + esc(navn[k] || k) + "</summary><ul>" +
+    return h(o.periode) + "<p>Skolen hadde elever på disse områdene i " + esc(o.periode) + ':</p><div class="programliste">' + rekke.filter((k) => prog[k]).map((k) => '<details class="program"' + (lukk ? "" : " open") + "><summary>" + esc(navn[k] || k) + "</summary><ul>" +
       sorterTrinn(Object.keys(prog[k])).map((t) => prog[k][t].map((a) => "<li>" + esc(NS.variantnavn(t)) + ": " + esc(a[1]) + "</li>").join("")).join("") + "</ul></details>").join("") + "</div>";
   }
   function tilbudDel() {
@@ -472,7 +472,7 @@
       om.map((d) => "<h4>" + esc(d.navn) + '</h4><p class="liten">' + esc(d.forklaring) + "</p>" + punktliste(d.forbehold || []) + '<p class="mikro">Kilde: ' + esc(d.kilde) + "</p>").join("") + "</details>"
       : '<p class="dempet">Kildene har ingen opplysninger om SFO, fag eller programområder ved denne skolen.</p>';
     const tittel = esc(tilbudnavn());
-    return '<div class="del" id="del-tilbud" data-km="del-tilbud" data-km-tittel="' + tittel + '"><h3>' + tittel + "</h3><p>" + (t.fag || harGruppe("vgs") ? "Listene viser hva skolen har elever på i skoleåret som står ved hver liste. " : "Tallene gjelder skoleåret som står ved dem. ") + "Spør skolen hva den har neste år.</p>" + inn + "</div>";
+    return '<div class="del" id="del-tilbud" data-km="del-tilbud" data-km-tittel="' + tittel + '"><h3>' + tittel + "</h3><p>" + (t.fag || harGruppe("vgs") ? (t.fag || t.sfo ? "Listene gjelder skoleåret som står ved hver av dem. " : "Listen gjelder skoleåret som står ved den. ") : "Tallene gjelder skoleåret som står ved dem. ") + "Spør skolen hva den har neste år.</p>" + inn + "</div>";
   }
 
   /* ---- Elever og lærere ---- */

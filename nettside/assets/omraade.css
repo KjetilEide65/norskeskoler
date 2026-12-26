@@ -5,9 +5,20 @@
 .omraadehode .ingress { margin-top: 14px; font-size: 1.06rem; }
 .omraadehode__andre { margin-top: 4px; color: var(--blekk-2); }
 .omraadehode .infoboks a { font-weight: 600; }
+/* «Finn utdanningsprogram i Møre og Romsdal» må kunne brytes på smale skjermer. */
+.omraadehode .skolehode__valg .knapp { white-space: normal; max-width: 100%; text-align: center; }
 
 /* ---------- Kommunene i fylket ---------- */
 .omr-kommuner { margin-top: 16px; }
+
+/* ---------- Videregående skoler etter utdanningsprogram ---------- */
+#program h3 { margin-top: 22px; }
+.programskoler { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px 16px; }
+.programskoler > li { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--r-m); padding: 12px 16px; min-width: 0; }
+.programskoler > li > a { font-weight: 600; display: inline-block; padding: 3px 0; }
+.programskoler small { display: block; font-size: .84rem; color: var(--blekk-2); }
+.programskoler ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: .9rem; }
+.programskoler li li + li { margin-top: 3px; }
 
 /* ---------- Skolebidrag: ett kort per trinngruppe, side om side når det er plass ---------- */
 .bidragrekke { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; margin-top: 20px; }
@@ -105,6 +116,7 @@ th[aria-sort="ascending"] .sortpil .opp, th[aria-sort="descending"] .sortpil .ne
 .omr-mangler { margin-top: 28px; color: var(--blekk-2); max-width: 52em; }
 
 @media print {
+  #program.uten-valg { display: none; }
   .omr-verktoy, .vismer .knapp, .omr-segment, .omr-rull { display: none !important; }
   .skoletabell th:first-child, .omr-hoy .skoletabell thead th { position: static; }
   .omr-hoy .tabellrulle { max-height: none; overflow: visible; }

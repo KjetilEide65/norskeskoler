@@ -158,7 +158,7 @@ Hva som vises hvor:
 
 - **Skolesiden:** skolens bidrag, kort oversikt, alle tallene hver for seg, mestringsnivå, fag, programområder og SFO.
 - **Kommunesiden:** tallene for kommunen, fylket og landet, og skolene i kommunen. Ikke mestringsnivå og ikke gjennomføring.
-- **Fylkessiden:** det samme for fylket, og i tillegg mestringsnivå og hvor mange som fullførte videregående.
+- **Fylkessiden:** det samme for fylket, og i tillegg mestringsnivå, hvor mange som fullførte videregående, og valget «Finn skole etter utdanningsprogram».
 - **Lister:** ett tall om gangen. Eierens skoler er merket på raden. Ingen lister over skolens bidrag, mestringsnivå, fag eller SFO.
 - **Sammenligning:** hovedtallene for inntil fire skoler.
 

@@ -92,7 +92,7 @@ OMRAADENAVN = {"stusp1": "Studiespesialisering, Vg1", "stssa2": "Språk og samfu
 TILBUD = {
     "_om": "Konstruert.",
     "programomraader": {"navn": "Programområder", "forklaring": "Områdene.", "forstavelse": "velever.omr.",
-                        "navnFoer": "Elever på programområdet ", "program": {}, "forbehold": ["Viser elever nå."]},
+                        "navnFoer": "Elever på programområdet ", "program": {}, "utdanningsprogram": {"yrkesfag": [], "studieforberedende": ["st"]}, "forbehold": ["Viser elever nå."]},
     "fag": {"navn": "Fag", "forklaring": "Fagene.", "variant": "8-10", "grupper": [
         {"id": "valgfag", "navn": "Valgfag", "fag": [["valgfag.friluftsliv", "Friluftsliv"], ["valgfag.trafikk", "Trafikk"]]},
         {"id": "spraak", "navn": "Fremmedspråk", "fag": [["spraak.spansk", "Spansk"]]}],
@@ -1362,6 +1362,23 @@ class TestMestringOgTilbud(MedBygg):
             ["stssa2", "Språk og samfunnsfag", "vg2", "st"]]})
         self.assertEqual([x[0] for x in self.skole(K01)["tilbud"]["programomraader"]["omraader"]], ["stssa2"])       # 0 elever: ikke med
         self.assertIsNone(self.skole(U(1))["tilbud"]["programomraader"])
+
+    def test_skoler_etter_utdanningsprogram_i_fylket(self):
+        alle, uten = {}, []
+        for fil in (self.ut / "fylke").glob("*.json"):
+            f = json.loads(fil.read_bytes())
+            vgs = [s["orgnr"] for s in f["skoler"] if "vgs" in s["grupper"]]
+            d = f["utdanningsprogram"]
+            self.assertEqual(d is None, not vgs, fil.name)
+            if d:
+                self.assertEqual(d["periode"], VGS_SISTE)
+                self.assertEqual(sorted([x[0] for x in d["skoler"]] + d["uten"]), sorted(vgs))
+                alle.update(d["skoler"])
+                uten += d["uten"]
+        self.assertEqual(alle[V01], [["st", "vg1", "Studiespesialisering"], ["st", "vg2", "Realfag"], ["st", "vg2", "Språk og samfunnsfag"]])
+        self.assertEqual(alle[K01], [["st", "vg2", "Språk og samfunnsfag"]])            # 0 elever på det andre området
+        self.assertNotIn(U(1), list(alle) + uten)
+        self.assertEqual(self.meta["tilbud"]["programomraader"]["utdanningsprogram"], [["st", "ST", "studieforberedende"]])
 
     def test_fag_som_navn_uten_antall(self):
         self.assertEqual(self.skole(U(1))["tilbud"]["fag"], {"periode": GS_SISTE, "valgfag": {"har": ["Friluftsliv"], "ingen": ["Trafikk"]},
@@ -3213,6 +3230,21 @@ class TestSjekkData(unittest.TestCase):
             d["tilbud"]["fag"]["valgfag"] = {"har": [], "ingen": ["Friluftsliv", "Trafikk"]}
         self.assertTrue(any("kilden gir ['Friluftsliv']" in t for _, t in self.brudd_etter(f"skole/{U(1)}.json", har_ikke)["fag"]))
 
+    def test_utdanningsprogram_i_fylket_kontrolleres_mot_skolefilen(self):
+        fil = next(f"fylke/{f.name}" for f in sorted((self.ut / "fylke").glob("*.json"))
+                   if V01 in str(json.loads(f.read_bytes())["utdanningsprogram"]))
+
+        def antall(d):
+            d["utdanningsprogram"]["skoler"][0][1][0].append(4)
+
+        def borte(d):
+            d["utdanningsprogram"]["skoler"].pop()
+
+        def feil_program(d):
+            d["utdanningsprogram"]["skoler"][0][1][0][2] = "Noe annet"
+        for endring in (antall, borte, feil_program):
+            self.assertIn("program", self.brudd_etter(fil, endring), endring.__name__)
+
     def test_programomraade_med_antall_og_i_en_liste(self):
         def lite(d):
             d["tilbud"]["programomraader"]["omraader"][1].append(4)
@@ -3596,6 +3628,13 @@ class TestFilene(unittest.TestCase):
         omr = {x[0]: x for x in les(DATA, f"skole/{katta}.json")["tilbud"]["programomraader"]["omraader"]}
         self.assertEqual(omr["strea2"], ["strea2", "Realfag", "vg2", "st"])
         self.assertIn("stssa2", omr)
+        # Fylkessidene har de samme områdene, og hver videregående skole én gang.
+        fylker = [json.loads(fil.read_bytes())["utdanningsprogram"] for fil in (DATA / "fylke").glob("*.json")]
+        self.assertEqual(sum(len(f["skoler"]) + len(f["uten"]) for f in fylker if f), 411)
+        self.assertEqual(sum(len(f["uten"]) for f in fylker if f), 11)
+        oslo = dict(les(DATA, "fylke/03.json")["utdanningsprogram"]["skoler"])
+        self.assertIn(["st", "vg2", "Realfag"], oslo[katta])
+        self.assertEqual(len(les(DATA, "meta.json")["tilbud"]["programomraader"]["utdanningsprogram"]), 17)
         # Fagene vises bare for skoler med minst 5 elever på 8.–10. trinn.
         faa = 0
         for fil in (DATA / "skole").glob("*.json"):

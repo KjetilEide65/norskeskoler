@@ -8,6 +8,8 @@ docs/beslutninger.md punkt 7, og formen på feltene i docs/datakontrakt.md punkt
               også fordelinger. Kommunene har det ikke.
   tilbud      siste år, bare for skoler: programområder med elever, fag med elever (uten antall), og pris,
               timer og antall barn i SFO. Ved svært få elever på 8.–10. trinn vises ikke fagene.
+  utdanningsprogram   bare for fylker: de videregående skolene med programområdene fra skolefilene, uten antall,
+              så leseren kan finne skoler ut fra et utdanningsprogram.
 
 Klassen gjør ingenting med de andre tallene. Feil i inndata gir regler.Regelfeil, og da stopper bygget.
 """
@@ -20,6 +22,9 @@ from bygg import data_regler as regler
 
 _TRINN_BAK = re.compile(r", Vg[123](?: i skole)?$")
 VGS_TRINN = regler.VGS_TRINN
+PROGRAM, PROGRAM_NAVN_FORAN = "velever.prog.", "Elever på utdanningsprogrammet "
+PROGRAM_SAMLET = ("sfb", "yrk")           # samleposter, ikke egne utdanningsprogram
+PROGRAMSLAG = ("yrkesfag", "studieforberedende")
 SFO_TRINN = ("1", "2", "3", "4")
 FORBEHOLD_FAA_DELTOK = "Fordelingen vises ikke når færre enn 5 elever deltok på prøven."
 FORBEHOLD_OMRAADE = ("Fordelingen for et fylke vises ikke når den ville gjort det mulig å regne ut et tall "
@@ -52,6 +57,10 @@ class Tilbud:
                     raise regler.Regelfeil(f"programområdet {ind} skal ha ett trinn, har {kat[ind]['varianter']}")
                 self.omraader[ind] = (kode, _TRINN_BAK.sub("", navn), kat[ind]["varianter"][0],
                                       post["program"].get(kode, kode[:2]))
+        self.programmer = [(kode, slag) for slag, koder in post["utdanningsprogram"].items() for kode in koder]
+        ventet = sorted(p for p in self.b.programrekke if p not in PROGRAM_SAMLET)
+        if sorted(kode for kode, _ in self.programmer) != ventet or set(post["utdanningsprogram"]) != set(PROGRAMSLAG):
+            raise regler.Regelfeil(f"utdanningsprogram i oppsett/tilbud.json skal ha nøyaktig disse, hvert én gang: {', '.join(ventet)}")
         self.faggrupper = [(g["id"], [(ind, navn) for ind, navn in g["fag"]]) for g in o["fag"]["grupper"]]
         self.fagvariant = o["fag"]["variant"]
         self.sfo_pris = [(felt, (ind, variant)) for felt, ind, variant, _ in o["sfo"]["pris"]]
@@ -207,7 +216,7 @@ class Tilbud:
                 "fag": self._fag(o) if "u" in grupper else None,
                 "sfo": self._sfo(o)}
 
-    def _programomraader(self, o):
+    def _programomraader(self, o, tell=True):
         """Områdene skolen har elever på, sortert på trinn, utdanningsprogram og navn. Aldri antall: kilden skjermer ikke
         små tall her, og et skjult antall kunne vært regnet ut av elevtallet på utdanningsprogrammet."""
         rekke = {p: nr for nr, p in enumerate(self.b.programrekke)}
@@ -224,8 +233,23 @@ class Tilbud:
                                [kode, navn, trinn, program]))
         if not har_linje:
             return None
-        self.stat["omr"] += 1
+        self.stat["omr"] += tell
         return {"periode": self.omr_periode, "omraader": [rad for _, rad in sorted(funnet)]}
+
+    def utdanningsprogram_fylke(self, skoler):
+        """De videregående skolene i fylket med programområdene sine, så siden kan vise hvilke skoler som hadde elever på et
+        utdanningsprogram. Det samme som står i skolefilene, uten antall. skoler står i rekkefølgen filen skal ha."""
+        vgs = [(o, self._programomraader(o, tell=False)) for o in skoler if "vgs" in self.b.grupper[o]]
+        if not vgs:
+            return None
+        return {"periode": self.omr_periode,
+                "skoler": [[o, [[program, trinn, navn] for _, navn, trinn, program in p["omraader"]]] for o, p in vgs if p and p["omraader"]],
+                "uten": [o for o, p in vgs if not p or not p["omraader"]]}
+
+    def _programnavn(self, kode):
+        navn = self.b.katalog[PROGRAM + kode]["navn"]
+        foran = PROGRAM_NAVN_FORAN
+        return navn[len(foran):] if navn.startswith(foran) else navn
 
     def _fag(self, o):
         """For hver faggruppe: fagene med elever, og fagene kilden viser at ingen har. Aldri antall. Har skolen svært få
@@ -338,6 +362,7 @@ class Tilbud:
         omr, fag, sfo = o["programomraader"], o["fag"], o["sfo"]
         return {
             "programomraader": {"navn": omr["navn"], "forklaring": omr["forklaring"], "periode": self.omr_periode,
+                                "utdanningsprogram": [[kode, self._programnavn(kode), slag] for kode, slag in self.programmer],
                                 "kilde": self.kildetekst["programomraader"], "forbehold": list(omr["forbehold"])},
             "fag": {"navn": fag["navn"], "forklaring": fag["forklaring"], "periode": self.fag_periode,
                     "grupper": {g["id"]: g["navn"] for g in fag["grupper"]},
@@ -371,5 +396,5 @@ class Tilbud:
                     let(v)
             elif isinstance(x, str):
                 ut.append(x)
-        let(self.o)
+        let({k: ({f: x for f, x in v.items() if f != "utdanningsprogram"} if k == "programomraader" else v) for k, v in self.o.items()})
         return ut

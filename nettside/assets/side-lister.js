@@ -147,7 +147,7 @@
       "<li>Der antallet bak tallet er kjent, må minst " + MIN + " elever eller svar stå bak for at skolen skal stå i listen. Du kan heve grensen, men ikke senke den. For tall uten antall må skolen ha minst " + MIN + " elever.</li>" +
       "<li>Skoler med skjermet tall og skoler uten tall er talt opp over tabellen, men ikke navngitt. «Skjermet» betyr at Utdanningsdirektoratet ikke viser tallet av hensyn til personvern. Et skjermet tall sier ikke noe om skolen.</li>" +
       "<li>Akademiet, som eier nettstedet, driver selv skoler. De er merket i listene, og står der etter de samme reglene som alle andre.</li>" +
-      "<li>Skolens bidrag, mestringsnivå, fag, programområder og SFO har ingen lister. De står på siden til hver skole.</li></ul>" +
+      "<li>Skolens bidrag, mestringsnivå, fag, programområder og SFO har ingen lister. De står på siden til hver skole. På fylkessidene kan du finne videregående skoler etter utdanningsprogram.</li></ul>" +
       '<p><a class="pil" href="om-tallene.html">Les mer i Om tallene</a></p></section>' +
       "</div>";
   }

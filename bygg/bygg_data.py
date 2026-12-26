@@ -57,9 +57,7 @@ ROT = Path(__file__).resolve().parent.parent
 TILLEGG = ("mellomlager_tillegg", "mellomlager_sporsmal", "mellomlager_ssb")
 SSB = "mellomlager_ssb"
 ELEVER_GS, ELEVER_VGS = "elever", "velever"
-PROGRAM = "velever.prog."
-PROGRAM_SAMLET = ("sfb", "yrk")           # samleposter, ikke egne utdanningsprogram
-PROGRAM_NAVN_FORAN = "Elever på utdanningsprogrammet "
+PROGRAM, PROGRAM_SAMLET, PROGRAM_NAVN_FORAN = data_tilbud.PROGRAM, data_tilbud.PROGRAM_SAMLET, data_tilbud.PROGRAM_NAVN_FORAN
 # Mobbetall for skoler og kommuner vises fra denne perioden (docs/beslutninger.md punkt 5). Regelen er ikke
 # knyttet til ett fast navn: den gjelder hver indikator i oppsettet som har «mobb» i id, navn eller
 # korttekst, og en indikator kan sette sin egen grense med feltet «visFra» i oppsettet. Bygget stopper når
@@ -1831,6 +1829,7 @@ class Bygg:
             "tall": self.omraadetall("F", nr),
             "mestring": self.tilbud.mestring_omraade("F", nr),
             "gjennomforing": self.gjennomforing.fylke(nr),
+            "utdanningsprogram": self.tilbud.utdanningsprogram_fylke(skoler),
             "bidrag": bidrag,
             "bidragFordeling": self.bidragfordeling_omraade(("F", nr), skoler),
             "ford": self.fordelinger_omraade(("F", nr), skoler),

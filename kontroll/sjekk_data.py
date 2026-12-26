@@ -55,6 +55,8 @@ Det som kontrolleres (regelen i hakeparentes står foran hvert brudd):
                fordelingen som «s», uten antall. Kommunene har ingen fordelinger
   [tilbud]     programområder bare med elever, og uten antall. Ingen av disse tallene
                står i lister eller i kommune- og fylkestabellene
+  [program]    fylkessiden har hver videregående skole med side i fylket én gang, med nøyaktig områdene i skolefilen,
+               uten antall, og programmene er dem skolefilen har elever på
   [fag]        fag står bare med navn: ingen tall noe sted i feltet. «x» når færre enn 5 elever går på 8.–10. trinn
   [sfo]        åpenbare feil i SFO-tallene er «u», pris og timer står sammen, og antall barn bare fra 5
   [g-regel]    «g» står ikke for et trinn der skolen har et tall eller et skjermet tall samme periode, og
@@ -162,7 +164,7 @@ FASTE_FILER = ("meta.json", "sok.json", "land.json", "liste/b.json", "liste/u.js
 SKOLE_NOKLER = ("orgnr", "navn", "registernavn", "kommune", "fylke", "eierform", "eier", "egen", "adr", "pos", "nett", "maalform",
                 "grupper", "elever", "like", "bidrag", "bidragGrunn", "tall", "mestring", "tilbud", "naer")
 KOMMUNE_NOKLER = ("nr", "navn", "andreNavn", "fylke", "tall", "bidrag", "bidragFordeling", "skoler")
-FYLKE_NOKLER = ("nr", "navn", "andreNavn", "kommuner", "tall", "mestring", "gjennomforing", "bidrag", "bidragFordeling",
+FYLKE_NOKLER = ("nr", "navn", "andreNavn", "kommuner", "tall", "mestring", "gjennomforing", "utdanningsprogram", "bidrag", "bidragFordeling",
                 "ford", "skoler")
 LAND_NOKLER = ("tall", "utvalg", "mestring", "tilbud", "gjennomforing", "bidrag", "bidragFordeling", "ford")
 LISTE_NOKLER = ("gruppe", "kolonner", "periode", "egne", "skoler")
@@ -1214,7 +1216,7 @@ class Kontroll:
         t = d.get("tilbud")
         if not self.nokler("tilbud", t, ("programomraader", "fag", "sfo")):
             return False
-        for navn, felt in (("programomraader", ()), ("fag", ("grupper",)), ("sfo", ("pris", "timer", "barn"))):
+        for navn, felt in (("programomraader", ("utdanningsprogram",)), ("fag", ("grupper",)), ("sfo", ("pris", "timer", "barn"))):
             bak = ("medianForbehold",) if navn == "sfo" else ()
             if not self.nokler(f"tilbud.{navn}", t[navn], ("navn", "forklaring", "periode") + felt + ("kilde", "forbehold") + bak):
                 return False
@@ -1804,6 +1806,7 @@ class Kontroll:
         self.skoler[o] = {
             "navn": d["navn"], "kommune": knr, "eierform": d["eierform"], "egen": d["egen"], "grupper": tuple(grupper),
             "gs": gs, "gs_elever": gs_elever, "vgs_elever": vgs_elever, "pos": pos, "bstatus": bstatus, "siste": siste,
+            "omr": (d["tilbud"] or {}).get("programomraader"), "elevprogram": {(p["kode"], p["navn"]) for p in (d["elever"].get("vgs") or d["elever"])["program"]},
             "like": like, "naer": naer, "likeford": likeford, "bfordeling": self._bfordeling,
             "skjermet": {nid: perioder for nid, perioder in
                          ((nid, frozenset(p for p, (c, _) in rader.items() if type(c) is str and c == "s"))
@@ -2387,6 +2390,39 @@ class Kontroll:
                        f"{post['status']!r}")
             self.historikk(f"{hvor}.historikk", post["historikk"], post["trinn"])
 
+    def utdanningsprogram(self, d, skoler):
+        """Skolene etter utdanningsprogram på fylkessiden, mot skolefilene."""
+        vgs = [o for o in skoler if o in self.skoler and "vgs" in self.skoler[o]["grupper"]]
+        if not vgs:
+            if d is not None:
+                self.b("program", "utdanningsprogram: skal være null når fylket ikke har videregående skoler med side")
+            return
+        if not self.nokler("utdanningsprogram", d, ("periode", "skoler", "uten")):
+            return
+        if d["periode"] != self.tilbudsaar["programomraader"]:
+            self.b("program", f"utdanningsprogram.periode er {d['periode']!r}")
+        navn = {kode: n for kode, n, _ in self.meta["tilbud"]["programomraader"]["utdanningsprogram"]}
+        funnet = []
+        for rad in d["skoler"]:
+            if type(rad) is not list or len(rad) != 2 or type(rad[1]) is not list or not rad[1] \
+                    or not all(type(x) is list and len(x) == 3 and all(isinstance(y, str) and y for y in x) for x in rad[1]):
+                self.b("program", f"utdanningsprogram.skoler: raden skal være [orgnr, [[program, trinn, navn]]] uten antall, er {str(rad)[:160]}")
+                continue
+            o, omr = rad
+            funnet.append(o)
+            s = self.skoler.get(o) or {}
+            i_skolen = [[x[3], x[2], x[1]] for x in ((s.get("omr") or {}).get("omraader") or []) if type(x) is list and len(x) >= 4]
+            if omr != i_skolen:
+                self.b("program", f"utdanningsprogram: {o} har {str(omr)[:120]}, skolefilen har {str(i_skolen)[:120]}")
+            if {(x[0], navn.get(x[0])) for x in omr} != s.get("elevprogram"):
+                self.b("program", f"utdanningsprogram: programmene til {o} er ikke dem skolefilen har elever på")
+            self.r.t("skoler etter utdanningsprogram kontrollert mot skolefilene")
+        for o in d["uten"]:
+            if o in self.skoler and ((self.skoler[o]["omr"] or {}).get("omraader") or self.skoler[o]["elevprogram"]):
+                self.b("program", f"utdanningsprogram.uten: {o} har elever på et utdanningsprogram i skolefilen")
+        if sorted(funnet + d["uten"]) != sorted(vgs) or [o for o in vgs if o in set(funnet)] != funnet or [o for o in vgs if o in set(d["uten"])] != d["uten"]:
+            self.b("program", "utdanningsprogram: skal ha alle de videregående skolene i fylket én gang, i samme rekkefølge som «skoler»")
+
     def bidragfordeling(self, ford, skoler):
         """Tellingen av status blant skolene i området skal være lik det skolefilene gir."""
         if not self.nokler("bidragFordeling", ford, BIDRAG_TRINN):
@@ -2588,6 +2624,7 @@ class Kontroll:
         self.samlet_og_deler("tall", serier, slag, "F" + nr)
         self.enkeltsporsmaal("tall", serier, slag, "F" + nr)
         self.gjennomforing(d["gjennomforing"], nr, d["navn"])
+        self.utdanningsprogram(d["utdanningsprogram"], ventet)
         self.mestring(d["mestring"], "F" + nr)
         self.mestring_fylke(d["mestring"], nr)
         # Samletallet for private skoler krever minst fem private skoler med trinnene og side i fylket.
@@ -3104,6 +3141,7 @@ REGELNAVN = {
     "sammen": "Fritatt og ikke deltatt står bare åpent når ingen av andelene for trinnet er skjermet",
     "mestring": "Mestringsnivå bare som hele fordelinger, og aldri for kommuner",
     "tilbud": "Programområder bare med elever, og uten antall",
+    "program": "Skolene etter utdanningsprogram på fylkessiden er like skolefilene, uten antall",
     "fag": "Fag står uten antall, stemmer med kilden og vises ikke ved svært få elever",
     "sfo": "SFO: åpenbare feil vises som feil, og antall barn bare fra 5",
     "svar": "Et skjermet enkeltspørsmål er ikke nesten kjent av tallet det inngår i",

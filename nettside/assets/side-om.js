@@ -194,7 +194,7 @@
     if (m) { const per = Object.keys(m.perioder || {})[0]; ut.push(boks("mestring", m.navn, "Barnetrinn, Ungdomstrinn", () => felttekst(m, "På siden til skolen og fylket, ved de nasjonale prøvene. Ikke for kommunen.", per ? m.perioder[per].join(", ") : ""))); }
     if (t.sfo) ut.push(boks("sfo", t.sfo.navn, "Barnetrinn", () => felttekst(t.sfo, "Bare på siden til skolen.", t.sfo.periode)));
     if (t.fag) ut.push(boks("fag", t.fag.navn, "Ungdomstrinn", () => felttekst(t.fag, "Bare på siden til skolen.", t.fag.periode)));
-    if (t.programomraader) ut.push(boks("programomraader", t.programomraader.navn, "Videregående", () => felttekst(t.programomraader, "Bare på siden til skolen.", t.programomraader.periode)));
+    if (t.programomraader) ut.push(boks("programomraader", t.programomraader.navn, "Videregående", () => felttekst(t.programomraader, "På siden til skolen, og på fylkessidene, der du kan finne skoler etter utdanningsprogram.", t.programomraader.periode)));
     if (M.gjennomforing) ut.push(boks("fullfort", M.gjennomforing.navn, "Fylker og landet", () => gjennomforingboks(M.gjennomforing)));
     return ut.length ? '<h3 id="tall-andre-felt">Fag, SFO, mestringsnivå og fullført videregående <span class="om-antall">' + ut.length + ' oversikter</span></h3><div class="om-talliste">' + ut.join("") + "</div>" : "";
   }
