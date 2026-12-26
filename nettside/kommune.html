@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Kommuneside – Norske skoler (utkast)</title>
+<title>Kommune – Norske skoler</title>
 <link rel="icon" href="assets/ikon.svg">
 <link rel="stylesheet" href="assets/stil.css">
+<link rel="stylesheet" href="assets/omraade.css">
 </head>
 <body data-side="kommune">
-<div data-topp></div>
+<header data-topp></header>
 <main id="innhold">
-<div id="kommune"></div>
+<div id="kommune" data-beholder></div>
+<noscript><div class="ramme smal meldingsside"><p class="ingress">Denne siden trenger JavaScript for å vise tallene. Slå på JavaScript i nettleseren og last siden på nytt.</p></div></noscript>
 </main>
-<div data-bunn></div>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/sider.js"></script>
+<footer data-bunn></footer>
+<script src="assets/kjerne.js"></script>
+<script src="assets/side-omraade.js"></script>
 <script src="assets/kommentar-oppsett.js"></script>
 <script src="assets/kommentar.js"></script>
 </body>

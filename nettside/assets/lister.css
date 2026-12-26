@@ -1,0 +1,111 @@
+/* Norske skoler. Det listene (lister.html) og sammenligningen (sammenlign.html) trenger utover stil.css.
+   Farger, skrifter og mål hentes fra variablene i stil.css. */
+
+/* ================= Lister ================= */
+.liste > * + * { margin-top: 36px; }
+.liste h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+
+/* Valgene over listen */
+.filter__bred { grid-column: 1 / -1; }
+.liste .filter .segment { flex-wrap: wrap; max-width: 540px; }
+.liste .filter .segment button { flex: 1 1 auto; min-height: 44px; }
+.felt__hjelp { font-size: .8rem; color: var(--blekk-3); margin-top: 5px; }
+.felt select:disabled { background: var(--flate-2); color: var(--blekk-3); border-color: var(--linje); cursor: not-allowed; }
+.liste__del { margin-top: 10px; }
+.liste__varsel:empty { display: none; }
+.liste__varsel { margin-top: 20px; }
+
+/* Forklaringen av tallet */
+.liste__hvem { margin-top: 10px; color: var(--blekk-2); max-width: 52em; }
+.liste__omgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 22px 56px; margin-top: 18px; align-items: start; }
+.liste__omgrid > div { min-width: 0; }
+.liste__forklaring > p { max-width: 46em; }
+.liste__forklaring .infoboks { margin-top: 14px; }
+.listeland { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 16px; background: var(--flate); border: 1px solid var(--linje); border-radius: var(--r-m); max-width: 520px; }
+.listeland__navn { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 650; color: var(--blekk-2); margin-right: auto; }
+.listeland .celle--tall { display: inline-flex; align-items: baseline; gap: 10px; }
+.listeland .celle__v { font-size: 1.3rem; }
+.liste__land .strek { margin-top: 18px; }
+.liste__land .forklaring { margin-top: 8px; }
+
+/* Selve listen */
+.liste__telling { max-width: 54em; margin-top: 8px; }
+.liste__tabell > h3 + .liste__telling { margin-top: 14px; }
+.liste__telling + .liste__telling { margin-top: 6px; color: var(--blekk-2); }
+.liste__tabell .tabellrulle { margin-top: 18px; }
+.liste__tabell .infoboks { margin-top: 18px; max-width: 52em; }
+.listetabell thead th.h { white-space: normal; min-width: 7.5em; }
+.listetabell thead th.h button { justify-content: flex-end; text-align: right; }
+.listetabell thead th .pilspiss { font-size: 1rem; line-height: 1; }
+.listetabell tbody th { min-width: 8.5em; }
+.listetabell td a { font-weight: 400; }
+.listefot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 16px; }
+.listefot p { margin-right: auto; color: var(--blekk-2); font-size: .93rem; }
+.liste__les .punkter { margin-top: 14px; }
+.liste__les p { margin-top: 16px; }
+/* På smale skjermer står kommunen under skolenavnet i stedet for i egen kolonne, så tallet alltid er synlig. */
+.listetabell__komliten { display: none; }
+@media (max-width: 520px) {
+  .listetabell th, .listetabell td { padding: 10px 10px; }
+  .listetabell .listetabell__kom { display: none; }
+  .listetabell__komliten { display: inline; }
+  .listetabell thead th.h { min-width: 6.4em; max-width: 11em; }
+  .listetabell tbody th { min-width: 0; }
+}
+
+/* ================= Sammenlign ================= */
+.sml__inn > * + * { margin-top: 44px; }
+.sml h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+.sml section > h2 + p { color: var(--blekk-2); max-width: 48em; margin-top: 10px; }
+.sml section > h3 { margin-top: 30px; }
+.sml section > h3 + p { margin-top: 4px; }
+.sml .tabellrulle { margin-top: 14px; }
+.sml .infoboks { margin-top: 16px; max-width: 52em; }
+.sml__merknader { margin-top: 12px; max-width: 52em; font-size: .92rem; color: var(--blekk-2); display: grid; gap: 8px; }
+.sml__tom { max-width: 46em; }
+
+/* Skolene som er valgt, og feltet for å legge til en skole */
+ul.sml-hode { list-style: none; margin: 18px 0 0; padding: 0; }
+.sml-skole h3 { padding-right: 34px; }
+.sml-skole h3 a { color: var(--blekk); text-decoration: none; }
+.sml-skole h3 a:hover { color: var(--merke); text-decoration: underline; }
+.sml-skole p { margin-top: 4px; }
+.sml-skole .fjern { width: 40px; height: 40px; top: 4px; right: 4px; font-size: 1.35rem; line-height: 1; }
+.sml-velger { margin-top: 22px; }
+.sml-velger > label { display: block; font-weight: 650; margin-bottom: 8px; }
+.sml-velger .sok__valg[aria-disabled="true"] { color: var(--blekk-3); cursor: default; }
+.sml-velger .sok__valg[aria-disabled="true"] .sok__navn { font-weight: 400; }
+.sml__fullt { margin-top: 18px; color: var(--blekk-2); }
+
+/* Tabellene: skolene står i kolonner, og første kolonne følger med når tabellen rulles sidelengs */
+.smltabell thead th { text-transform: none; letter-spacing: 0; white-space: normal; font-size: .88rem; color: var(--blekk); vertical-align: bottom; min-width: 8.5em; }
+.smltabell thead th a { color: var(--blekk); text-decoration: none; font-weight: 650; }
+.smltabell thead th a:hover { color: var(--merke); text-decoration: underline; }
+.smltabell thead th.smltabell__smal { min-width: 0; white-space: nowrap; }
+.smltabell thead th:first-child, .smltabell tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; min-width: 10em; max-width: 16em; box-shadow: 1px 0 0 var(--linje); }
+.smltabell thead th:first-child { background: var(--papir); }
+.smltabell tbody th[scope="row"] { background: var(--flate); }
+.smltabell tbody tr:hover th[scope="row"] { background: var(--merke-lysere); }
+.smltabell tr.gruppeskille th { text-align: left; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.smltabell tr.gruppeskille th span { position: sticky; left: 14px; }
+.smltabell tr.gruppeskille:hover { background: none; }
+.smltabell td, .smltabell tbody th[scope="row"] { vertical-align: top; }
+.smltabell td.h small { text-align: right; }
+.smltabell td small.sml-nv { color: var(--blekk); font-weight: 550; margin-top: 2px; }
+.smltabell td.smltabell__tekst { font-size: .92rem; }
+.smlkol { display: inline-flex; align-items: baseline; gap: 7px; text-align: left; }
+.smlkol .fk-prikk { transform: translateY(1px); }
+.sml .grunnlagliste h4 { margin-top: 18px; }
+.sml .grunnlagliste h4:first-child { margin-top: 4px; }
+.sml .grunnlagliste .grunnlag { margin-top: 8px; }
+.sml__les .punkter { margin-top: 14px; }
+.sml__les p { margin-top: 16px; }
+/* På smale skjermer blir hver rad et kort (se .stabel-tabell i stil.css): tallet øverst, så én linje per skole. Året står i radhodet. */
+.smltabell th small.smltabell__aarliten { display: none; }
+@media (max-width: 620px) {
+  .smltabell th small.smltabell__aarliten { display: block; }
+  .smltabell td[data-kol][style] { border-left: 4px solid var(--farge); padding-left: 10px !important; }
+  .smltabell td[data-kol]:not([style]) { padding-left: 14px !important; }
+  .smltabell tr.gruppeskille th span { position: static; }
+  .smltabell tbody th[scope="row"], .smltabell tbody tr:hover th[scope="row"] { position: static; box-shadow: none; background: none; max-width: none; min-width: 0; }
+}

@@ -4,7 +4,7 @@
   {
    "id": "miljo",
    "navn": "Trivsel og læringsmiljø",
-   "ingress": "Elevenes egne svar i Elevundersøkelsen. Skalaen går fra 1 til 5."
+   "ingress": "Elevenes egne svar i Elevundersøkelsen. De fleste tallene er gjennomsnitt på en skala fra 1 til 5, der høyere tall betyr mer positive svar. Mobbing og svarprosent står i prosent."
   },
   {
    "id": "resultat",
@@ -25,7 +25,7 @@
  "merker": {
   "standpunkt": "Standpunktkarakterer settes av skolen selv.",
   "ujustert": "Ikke justert for hvem som går på skolen.",
-  "inntak": "Prøven tas om høsten på 8. trinn og viser hva elevene kunne da de begynte på skolen."
+  "inntak": "Prøven tas om høsten på 8. trinn og viser hva elevene kunne da de begynte på ungdomstrinnet."
  },
  "variantnavn": {
   "alle": "Hele skolen",
@@ -228,7 +228,7 @@
   {
    "ind": "eu.mestring",
    "kort": "Mestring",
-   "forklaring": "Om elevene opplever at de får til skolearbeidet.",
+   "forklaring": "Om elevene klarer oppgaver og lekser på egen hånd, og forstår det læreren forklarer.",
    "del": "miljo",
    "rang": "hoved",
    "nivaa": "snitt",
@@ -316,7 +316,7 @@
   {
    "ind": "eu.mobbing",
    "kort": "Mobbing",
-   "forklaring": "Andelen elever som oppgir at de blir mobbet på skolen.",
+   "forklaring": "Andelen elever som svarer at de er blitt mobbet de siste månedene, av andre elever, digitalt eller av voksne på skolen.",
    "del": "miljo",
    "rang": "hoved",
    "nivaa": "andel",
@@ -360,7 +360,7 @@
   {
    "ind": "eu.faglig_utfordring",
    "kort": "Faglig utfordring",
-   "forklaring": "Om elevene får utfordringer som gjør at de får vist hva de kan.",
+   "forklaring": "Om elevene svarer at de får nok utfordringer på skolen.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -404,7 +404,7 @@
   {
    "ind": "eu.vurdering_for_laering",
    "kort": "Vurdering for læring",
-   "forklaring": "Om elevene får tilbakemeldinger de kan bruke til å bli bedre.",
+   "forklaring": "Om lærerne forklarer målene, gir tilbakemeldinger elevene kan bruke til å bli bedre, og lar elevene være med og vurdere arbeidet sitt.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -448,7 +448,7 @@
   {
    "ind": "eu.laeringskultur",
    "kort": "Læringskultur",
-   "forklaring": "Om det er arbeidsro i timene og om klassen synes det er viktig å jobbe godt.",
+   "forklaring": "Om det er arbeidsro i timene, om klassen synes det er viktig å jobbe godt, og om lærerne synes det er greit at elevene gjør feil.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -492,7 +492,7 @@
   {
    "ind": "eu.elevdemokrati",
    "kort": "Elevdemokrati og medvirkning",
-   "forklaring": "Om elevene får være med og bestemme, og om skolen hører på dem.",
+   "forklaring": "Om elevene får være med og foreslå hvordan de skal arbeide og hvilke regler klassen skal ha, og om skolen hører på forslagene deres.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -580,7 +580,7 @@
   {
    "ind": "eu.stotte_hjemmefra",
    "kort": "Støtte hjemmefra",
-   "forklaring": "Om elevene opplever at de hjemme viser interesse for skolearbeidet. Sier mer om hjemmene enn om skolen.",
+   "forklaring": "Om elevene opplever at de hjemme viser interesse for skolearbeidet, hjelper med leksene og oppmuntrer dem. Spørsmålene handler om hjemmet, ikke om skolen.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -624,7 +624,7 @@
   {
    "ind": "eu.veiledning_ungdomsskolen",
    "kort": "Utdannings- og yrkesveiledning",
-   "forklaring": "Om elevene er fornøyd med veiledningen om videre utdanning og yrke.",
+   "forklaring": "Om elevene mener de har fått et godt grunnlag for å velge utdanning og yrke, så langt på ungdomsskolen.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -682,7 +682,7 @@
   {
    "ind": "np.lesing",
    "kort": "Nasjonale prøver: lesing",
-   "forklaring": "Resultatet på nasjonal prøve i lesing, i skalapoeng.",
+   "forklaring": "Gjennomsnittlige skalapoeng for elevene som deltok på den nasjonale prøven i lesing. Prøven tas om høsten.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": "intervall",
@@ -763,7 +763,7 @@
   {
    "ind": "np.regning",
    "kort": "Nasjonale prøver: regning",
-   "forklaring": "Resultatet på nasjonal prøve i regning, i skalapoeng.",
+   "forklaring": "Gjennomsnittlige skalapoeng for elevene som deltok på den nasjonale prøven i regning. Prøven tas om høsten.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": "intervall",
@@ -844,7 +844,7 @@
   {
    "ind": "np.engelsk",
    "kort": "Nasjonale prøver: engelsk",
-   "forklaring": "Resultatet på nasjonal prøve i engelsk, i skalapoeng.",
+   "forklaring": "Gjennomsnittlige skalapoeng for elevene som deltok på den nasjonale prøven i engelsk. Prøven tas om høsten.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": "intervall",
@@ -921,7 +921,7 @@
   {
    "ind": "gsp",
    "kort": "Grunnskolepoeng",
-   "forklaring": "Summen av alle avsluttende karakterer på vitnemålet, delt på antall karakterer og ganget med ti.",
+   "forklaring": "Alle standpunkt- og eksamenskarakterene på vitnemålet legges sammen, deles på antall karakterer og ganges med ti.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -940,8 +940,8 @@
   },
   {
    "ind": "kar.norsk.eksamen",
-   "kort": "Skriftlig eksamen i norsk",
-   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i norsk på 10. trinn.",
+   "kort": "Skriftlig eksamen i norsk hovedmål",
+   "forklaring": "Gjennomsnittskarakteren for elevene på 10. trinn som var oppe til skriftlig eksamen i norsk hovedmål.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -961,7 +961,7 @@
   {
    "ind": "kar.matematikk.eksamen",
    "kort": "Skriftlig eksamen i matematikk",
-   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i matematikk på 10. trinn.",
+   "forklaring": "Gjennomsnittskarakteren for elevene på 10. trinn som var oppe til skriftlig eksamen i matematikk.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -981,7 +981,7 @@
   {
    "ind": "kar.engelsk.eksamen",
    "kort": "Skriftlig eksamen i engelsk",
-   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i engelsk på 10. trinn.",
+   "forklaring": "Gjennomsnittskarakteren for elevene på 10. trinn som var oppe til skriftlig eksamen i engelsk.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -1000,8 +1000,8 @@
   },
   {
    "ind": "kar.norsk.standpunkt",
-   "kort": "Standpunkt i norsk",
-   "forklaring": "Gjennomsnittet av standpunktkarakterene i norsk på 10. trinn.",
+   "kort": "Standpunkt i norsk hovedmål skriftlig",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i norsk hovedmål skriftlig på 10. trinn.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1431,7 +1431,7 @@
   {
    "ind": "fravaer.dager",
    "kort": "Fravær i dager",
-   "forklaring": "Antall hele dager den midterste eleven på 10. trinn var borte i løpet av skoleåret (medianen).",
+   "forklaring": "Antall hele dager fravær den midterste eleven på 10. trinn har ført på vitnemålet (medianen). Fravær som ikke føres på vitnemålet, er ikke med.",
    "del": "naervaer",
    "rang": "hoved",
    "nivaa": null,
@@ -1448,7 +1448,7 @@
   {
    "ind": "fravaer.timer",
    "kort": "Fravær i enkelttimer",
-   "forklaring": "Antall enkelttimer den midterste eleven på 10. trinn var borte i løpet av skoleåret (medianen).",
+   "forklaring": "Antall enkelttimer fravær den midterste eleven på 10. trinn har ført på vitnemålet (medianen). Fravær som ikke føres på vitnemålet, er ikke med.",
    "del": "naervaer",
    "rang": "hoved",
    "nivaa": null,
@@ -1465,7 +1465,7 @@
   {
    "ind": "fravaer.dager.snitt",
    "kort": "Fravær i dager, gjennomsnitt",
-   "forklaring": "Gjennomsnittlig antall hele dager borte på 10. trinn.",
+   "forklaring": "Gjennomsnittlig antall hele dager fravær per elev på 10. trinn.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1482,7 +1482,7 @@
   {
    "ind": "fravaer.timer.snitt",
    "kort": "Fravær i enkelttimer, gjennomsnitt",
-   "forklaring": "Gjennomsnittlig antall enkelttimer borte på 10. trinn.",
+   "forklaring": "Gjennomsnittlig antall enkelttimer fravær per elev på 10. trinn.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1515,8 +1515,8 @@
   },
   {
    "ind": "vovergang.progresjon",
-   "kort": "Gikk videre til neste trinn",
-   "forklaring": "Andelen av elevene som året etter var på neste trinn eller i lære.",
+   "kort": "Gikk videre til et høyere nivå",
+   "forklaring": "Andelen av elevene som 1. oktober året etter var på et høyere nivå, for eksempel gikk fra Vg1 til Vg2, eller fra Vg2 til Vg3 eller lære.",
    "del": "naervaer",
    "rang": "hoved",
    "nivaa": "andel",
@@ -1534,7 +1534,7 @@
   {
    "ind": "vfravaer.vitnemaal.dager_median",
    "kort": "Fravær i dager",
-   "forklaring": "Antall hele dager den midterste eleven har ført på vitnemålet (medianen).",
+   "forklaring": "Antall hele dager fravær den midterste eleven får ført på vitnemålet (medianen). Eleven kan kreve at inntil ti dager dokumentert fravær i året ikke føres.",
    "del": "naervaer",
    "rang": "hoved",
    "nivaa": null,
@@ -1551,7 +1551,7 @@
   {
    "ind": "vfravaer.vitnemaal.timer_median",
    "kort": "Fravær i enkelttimer",
-   "forklaring": "Antall enkelttimer den midterste eleven har ført på vitnemålet (medianen).",
+   "forklaring": "Antall enkelttimer fravær den midterste eleven får ført på vitnemålet (medianen).",
    "del": "naervaer",
    "rang": "hoved",
    "nivaa": null,
@@ -1568,7 +1568,7 @@
   {
    "ind": "vfravaer.vitnemaal.dager_snitt",
    "kort": "Fravær i dager, gjennomsnitt",
-   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "forklaring": "Gjennomsnittlig antall hele dager fravær per elev, av fraværet som føres på vitnemålet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1585,7 +1585,7 @@
   {
    "ind": "vfravaer.vitnemaal.timer_snitt",
    "kort": "Fravær i enkelttimer, gjennomsnitt",
-   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "forklaring": "Gjennomsnittlig antall enkelttimer fravær per elev, av fraværet som føres på vitnemålet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1602,7 +1602,7 @@
   {
    "ind": "vfravaer.totalt.dager_median",
    "kort": "Totalt fravær i dager",
-   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "forklaring": "Antall hele dager den midterste eleven var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1619,7 +1619,7 @@
   {
    "ind": "vfravaer.totalt.timer_median",
    "kort": "Totalt fravær i enkelttimer",
-   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "forklaring": "Antall enkelttimer den midterste eleven var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1636,7 +1636,7 @@
   {
    "ind": "vfravaer.totalt.dager_snitt",
    "kort": "Totalt fravær i dager, gjennomsnitt",
-   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "forklaring": "Gjennomsnittlig antall hele dager elevene var borte fra undervisningen. Fravær som ikke føres på vitnemålet, er også med.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1653,7 +1653,7 @@
   {
    "ind": "vfravaer.totalt.timer_snitt",
    "kort": "Totalt fravær i enkelttimer, gjennomsnitt",
-   "forklaring": "Se «Om tallene» for hva som regnes med.",
+   "forklaring": "Gjennomsnittlig antall enkelttimer elevene var borte fra undervisningen. Fravær som ikke føres på vitnemålet, er også med.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1669,8 +1669,8 @@
   },
   {
    "ind": "vovergang.ikke_progresjon",
-   "kort": "Gikk ikke videre til neste trinn",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "kort": "Gikk ikke videre til et høyere nivå",
+   "forklaring": "Andelen av elevene som 1. oktober året etter ikke var på et høyere nivå. De fortsatte på samme trinn, gjorde omvalg eller var ute av videregående opplæring.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1687,8 +1687,8 @@
   },
   {
    "ind": "vovergang.repetisjon",
-   "kort": "Tok samme trinn om igjen",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "kort": "Fortsatte på samme trinn",
+   "forklaring": "Andelen av elevene som året etter gikk på samme trinn i samme utdanningsprogram. Kilden kaller det repetisjon. Det gjelder for eksempel elever som har vedtak om å ta trinnet over to år.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1705,8 +1705,8 @@
   },
   {
    "ind": "vovergang.omvalg",
-   "kort": "Byttet utdanningsprogram",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "kort": "Gjorde omvalg",
+   "forklaring": "Andelen av elevene som kilden fører med utfallet «omvalg» året etter. De har da ikke gått videre til et høyere nivå.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1724,7 +1724,7 @@
   {
    "ind": "vovergang.ute",
    "kort": "Var ute av videregående opplæring året etter",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "forklaring": "Andelen av elevene som ikke var i videregående opplæring 1. oktober året etter. Elever som søkte læreplass og ikke hadde kontrakt 1. oktober, og elever på skole i utlandet som fylkeskommunen ikke har organisert, regnes med her.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1742,7 +1742,7 @@
   {
    "ind": "vovergang.til_studieforberedende",
    "kort": "Gikk videre på studieforberedende",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "forklaring": "Andelen av elevene som 1. oktober året etter hadde gått videre til et studieforberedende utdanningsprogram.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1760,7 +1760,7 @@
   {
    "ind": "vovergang.til_yrkesfag",
    "kort": "Gikk videre på yrkesfag",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "forklaring": "Andelen av elevene som 1. oktober året etter hadde gått videre til et yrkesfaglig utdanningsprogram.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1777,8 +1777,8 @@
   },
   {
    "ind": "vovergang.til_paabygg",
-   "kort": "Gikk videre til påbygging",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "kort": "Gikk videre til påbygg",
+   "forklaring": "Andelen av elevene som 1. oktober året etter gikk på påbygg. Utdanningsdirektoratet fører dette utfallet bare for elever som gikk på Vg2.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1795,8 +1795,8 @@
   },
   {
    "ind": "vovergang.til_bedrift",
-   "kort": "Gikk videre til lære i bedrift",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "kort": "Gikk videre til opplæring i bedrift",
+   "forklaring": "Andelen av elevene som 1. oktober året etter var i opplæring i bedrift (lære).",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1813,8 +1813,8 @@
   },
   {
    "ind": "vovergang.til_alternativ",
-   "kort": "Gikk videre til alternativ opplæring",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "kort": "Gikk videre til alternativ til læreplass",
+   "forklaring": "Andelen av elevene som 1. oktober året etter var på et alternativ til læreplass i bedrift. Utdanningsdirektoratet fører dette utfallet bare for elever som gikk på Vg2.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1831,8 +1831,8 @@
   },
   {
    "ind": "vovergang.ukjent",
-   "kort": "Ukjent",
-   "forklaring": "Andelen av elevene på trinnet med dette utfallet året etter.",
+   "kort": "Ukjent utfall",
+   "forklaring": "Andelen av elevene som kilden fører med ukjent utfall året etter.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -2318,8 +2318,8 @@
   },
   {
    "ind": "laerertetthet.g2",
-   "kort": "Elever per lærer i vanlig undervisning",
-   "forklaring": "Hvor mange elever det i snitt er per lærer i en vanlig undervisningstime (gruppestørrelse 2).",
+   "kort": "Elever per lærer i ordinær undervisning",
+   "forklaring": "Et beregnet forholdstall for hvor mange elever det er per lærer i ordinær undervisning. Kilden kaller tallet gruppestørrelse 2. Lavt tall betyr høy lærertetthet.",
    "del": "om",
    "rang": "hoved",
    "nivaa": null,
@@ -2348,8 +2348,8 @@
   },
   {
    "ind": "laerertetthet.g1",
-   "kort": "Elever per lærer, alle timer",
-   "forklaring": "Hvor mange elever det i snitt er per lærer når også timer til spesialundervisning og særskilt språkopplæring regnes med (gruppestørrelse 1).",
+   "kort": "Elever per lærer (gruppestørrelse 1)",
+   "forklaring": "Et beregnet forholdstall for hvor mange elever det er per lærer. Kilden kaller tallet gruppestørrelse 1, og forklarer ikke i filene hva som skiller det fra tallet for ordinær undervisning. Lavt tall betyr høy lærertetthet.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,
@@ -2379,7 +2379,7 @@
   {
    "ind": "laerere.uten_godkjent.andel",
    "kort": "Lærere uten godkjent utdanning",
-   "forklaring": "Andelen av lærerne som ikke oppfyller kompetansekravene for tilsetting.",
+   "forklaring": "Andelen av lærerne ved skolen som ikke oppfyller kompetansekravene for tilsetting. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "hoved",
    "nivaa": null,
@@ -2396,7 +2396,7 @@
   {
    "ind": "laerere.studiepoeng.norsk.andel",
    "kort": "Lærere med fordypning i norsk",
-   "forklaring": "Andelen av lærerne som underviser i norsk, som oppfyller kravet om studiepoeng i faget.",
+   "forklaring": "Andelen av lærerne som underviser i norsk, som oppfyller kravet om studiepoeng i faget: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,
@@ -2419,7 +2419,7 @@
   {
    "ind": "laerere.studiepoeng.matematikk.andel",
    "kort": "Lærere med fordypning i matematikk",
-   "forklaring": "Andelen av lærerne som underviser i matematikk, som oppfyller kravet om studiepoeng i faget.",
+   "forklaring": "Andelen av lærerne som underviser i matematikk, som oppfyller kravet om studiepoeng i faget: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,
@@ -2442,7 +2442,7 @@
   {
    "ind": "laerere.studiepoeng.engelsk.andel",
    "kort": "Lærere med fordypning i engelsk",
-   "forklaring": "Andelen av lærerne som underviser i engelsk, som oppfyller kravet om studiepoeng i faget.",
+   "forklaring": "Andelen av lærerne som underviser i engelsk, som oppfyller kravet om studiepoeng i faget: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,

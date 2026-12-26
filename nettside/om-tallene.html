@@ -4,174 +4,296 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Om tallene – Norske skoler (utkast)</title>
+<title>Om tallene – Norske skoler</title>
 <link rel="icon" href="assets/ikon.svg">
 <link rel="stylesheet" href="assets/stil.css">
+<link rel="stylesheet" href="assets/om.css">
 </head>
 <body data-side="omtallene">
-<div data-topp></div>
+<header data-topp></header>
 <main id="innhold">
 
 <div class="sidehode" data-km="omt-hode" data-km-tittel="Toppen av «Om tallene»">
   <div class="ramme">
     <span class="overlinje">Om tallene</span>
-    <h1>Slik henter, viser og forklarer vi tallene</h1>
-    <p class="ingress">Alt på nettstedet bygger på offentlige tall. Her står det hvor de kommer fra, hvordan listene lages, og hva du ikke kan lese ut av dem.</p>
+    <h1>Hvor tallene kommer fra, og hva vi har gjort med dem</h1>
+    <p class="ingress">Alle tallene på nettstedet er hentet fra offentlige kilder. Her står det hvem som står bak, hvilke kilder vi bruker, hva vi har regnet ut selv, og hva tallene ikke kan si.</p>
   </div>
 </div>
 
+<noscript><div class="ramme smal om-noscript"><p>Uten JavaScript mangler menyen, kildetabellen og listen over hvert enkelt tall. Resten av teksten kan leses som den er.</p></div></noscript>
+
+<!-- Feilmeldinger fra kjerne.js legges her. Teksten under står i HTML og kan leses selv om tallene ikke lar seg hente. -->
+<div id="om-tallene" data-beholder></div>
+
 <div class="ramme seksjon seksjon--tett">
 <div class="innhold">
-  <nav aria-label="Innhold">
+  <nav aria-label="Innhold på siden">
     <span class="overlinje">På denne siden</span>
     <ol>
-      <li><a href="#prinsipper">Prinsippene våre</a></li>
-      <li><a href="#kilder">Kilder og oppdateringer</a></li>
-      <li><a href="#lister">Slik lager vi listene</a></li>
-      <li><a href="#plassering">Slik regner vi plassering</a></li>
-      <li><a href="#usikkerhet">Usikkerhet og små skoler</a></li>
-      <li><a href="#lignende">Lignende skoler</a></li>
-      <li><a href="#feil">Meld feil</a></li>
-      <li><a href="#data">Last ned data</a></li>
       <li><a href="#hvem">Hvem står bak</a></li>
-      <li><a href="#personvern">Personvern og tilgjengelighet</a></li>
+      <li><a href="#prove">Prøveversjon</a></li>
+      <li><a href="#kilder">Kilder og lisenser</a></li>
+      <li><a href="#vaare">Det vi har regnet ut selv</a></li>
+      <li><a href="#bidrag">Skolens bidrag</a></li>
+      <li><a href="#celler">Når det ikke står et tall</a></li>
+      <li><a href="#mangler">Det som ikke finnes</a></li>
+      <li><a href="#skoler">Skoler med og uten side</a></li>
+      <li><a href="#brudd">Brudd i tidsseriene</a></li>
+      <li data-vent><a href="#tall">Hvert tall forklart</a></li>
+      <li><a href="#feil">Meld feil</a></li>
     </ol>
   </nav>
 
-  <div class="prosa">
+  <div class="prosa om">
 
-    <section id="prinsipper" data-km="omt-prinsipper" data-km-tittel="Prinsippene våre">
-      <h2 style="margin-top:0">Prinsippene våre</h2>
-      <p>Disse seks reglene gjelder for alle skoler og alle tall på nettstedet.</p>
-      <ol>
-        <li><strong>Samme kilde for alle.</strong> Tallene hentes fra offentlige kilder og vises slik kilden har publisert dem. Vi bruker ikke tall skolene selv oppgir. Poenggrensene samles inn fra hvert fylke og kontrolleres to ganger.</li>
-        <li><strong>Samme visning for alle.</strong> Alle skoler får samme side, samme diagrammer og samme automatiske tekst. Ingen skole kan betale for plassering eller omtale.</li>
-        <li><strong>Åpen metode.</strong> Utvalg, terskler og beregninger står på denne siden. Koden som lager sidene og listene, legges ut åpent før lansering.</li>
-        <li><strong>Usikkerhet vises.</strong> Vi sier fra når et tall er usikkert, og viser ikke tall som bygger på for få elever.</li>
-        <li><strong>Feil rettes åpent.</strong> Rettelser føres i en logg som alle kan lese.</li>
-        <li><strong>Ingen annonser, ingen sporing, ingen salg av data.</strong> Kontaktlister over skoler er gratis hos Utdanningsdirektoratet, og vi lenker dit.</li>
-      </ol>
+    <section id="hvem" data-km="omt-hvem" data-km-tittel="Hvem står bak, og hvorfor">
+      <h2>Hvem står bak, og hvorfor</h2>
+      <p class="om-eier" data-om="eier">norskeskoler.no eies av Akademiet, som selv driver private skoler. Akademiets skoler vises med de samme tallene og de samme reglene som alle andre.</p>
+      <p>Nettstedet skal være et nøytralt sted å finne offentlige tall om norske grunnskoler og videregående skoler. Det har ingen annonser, ingen sporing og ingen salg av data.</p>
+      <p>Eieren driver selv skoler som står på nettstedet. Derfor sier vi fra om eierskapet på alle sider: Teksten over står nederst på hver side. På sidene til Akademiets egne skoler står det i tillegg: «<span data-om="skoletekst">Denne skolen eies av Akademiet, som også eier norskeskoler.no.</span>»</p>
+      <p>Reglene på denne siden gjelder likt for alle skoler. Eierform er ikke med i regelen for hvilke skoler en skole sammenlignes med. Skoler uten skolebidrag får samme tekst uansett hvem som eier dem.</p>
     </section>
 
-    <section id="kilder" data-km="omt-kilder" data-km-tittel="Kilder og oppdateringer">
-      <h2>Kilder og oppdateringer</h2>
-      <p>Nye tall legges inn senest tre virkedager etter at kilden har publisert dem. Datoene under er publiseringene i 2026.</p>
-      <div class="tabellrulle" style="max-width:none">
-        <table class="tabell">
-          <thead><tr><th>Tall</th><th>Kilde</th><th>Kommer</th><th class="h">Sist lagt inn</th></tr></thead>
-          <tbody>
-            <tr><td><b>Fakta om skolen</b><small>Navn, adresse, eier, trinn, målform</small></td><td>Nasjonalt skoleregister</td><td>Løpende</td><td class="h">17.12.2026</td></tr>
-            <tr><td><b>Elevtall, lærere og ressurser</b><small>Grunnskole</small></td><td>GSI, Udir</td><td>Desember</td><td class="h">17.12.2026</td></tr>
-            <tr><td><b>Elevundersøkelsen</b><small>5.–10. trinn og Vg1–Vg3</small></td><td>Udir</td><td>Desember</td><td class="h">16.12.2026</td></tr>
-            <tr><td><b>Nasjonale prøver</b><small>5., 8. og 9. trinn</small></td><td>Udir</td><td>November</td><td class="h">12.11.2026</td></tr>
-            <tr><td><b>Fravær</b><small>10. trinn og videregående</small></td><td>Udir</td><td>Oktober</td><td class="h">14.10.2026</td></tr>
-            <tr><td><b>Karakterer i videregående</b><small>Standpunkt og eksamen</small></td><td>Udir</td><td>Oktober</td><td class="h">13.10.2026</td></tr>
-            <tr><td><b>Karakterer og grunnskolepoeng</b><small>10. trinn</small></td><td>Udir</td><td>August</td><td class="h">25.08.2026</td></tr>
-            <tr><td><b>Poenggrenser til videregående</b><small>Førsteinntaket</small></td><td>Fylkeskommunene</td><td>Juli</td><td class="h">08.07.2026</td></tr>
-            <tr><td><b>Skolebidrag</b><small>Offentlige grunnskoler, tre hovedtrinn</small></td><td>Udir, beregnet av SSB</td><td>Mars</td><td class="h">12.03.2026</td></tr>
-            <tr><td><b>Overganger i videregående</b><small>Videre til neste trinn</small></td><td>Udir</td><td>Februar</td><td class="h">12.02.2026</td></tr>
-          </tbody>
-        </table>
+    <section id="prove" data-km="omt-prove" data-km-tittel="Prøveversjon">
+      <h2>Dette er en prøveversjon</h2>
+      <p>Dette er første utgave av nettstedet, og den er en prøveversjon. Tallene er hentet fra offentlige kilder<span data-om="hentet"></span>, og de kan inneholde feil.</p>
+      <ul>
+        <li>Tallene hentes ikke automatisk, og de oppdateres ikke av seg selv. Har kilden rettet eller lagt ut nye tall etter datoen over, står de ikke her.</li>
+        <li>Sidene er merket slik at søkemotorer blir bedt om ikke å vise dem.</li>
+        <li>Finner du en feil, vil vi gjerne vite det. Se <a href="#feil">Meld feil</a>.</li>
+      </ul>
+    </section>
+
+    <section id="kilder" data-km="omt-kilder" data-km-tittel="Kilder og lisenser">
+      <h2>Kildene, når tallene ble hentet, og lisensene</h2>
+      <p>Alle tallene om skolene kommer fra Utdanningsdirektoratet (Udir). Nasjonalt skoleregister er den eneste kilden for hvilke skoler som finnes, og for navn, sted og eier. Tallene fra Elevundersøkelsen er hentet fra Utdanningsdirektoratets eksporttjeneste for undersøkelsen. De andre tallene er hentet i ett uttrekk fra Utdanningsdirektoratets statistikkbank. Kommuner og fylker følger Kartverkets inndeling.</p>
+      <div data-om="kilder" data-vent></div>
+
+      <h3>Lisens og kildehenvisning</h3>
+      <p>Utdanningsdirektoratet legger dataene sine ut for viderebruk på <a href="https://data.udir.no/" rel="noopener">data.udir.no</a> under Norsk lisens for offentlige data (NLOD), og ber om at kilden oppgis slik:</p>
+      <p class="om-kildelinje">Inneholder data under NLOD, tilgjengeliggjort på data.udir.no</p>
+      <p>På data.norge.no er Nasjonalt skoleregister og Utdanningsdirektoratets statistikkbank ført opp med lisensen <a href="https://data.norge.no/nlod/no/2.0" rel="noopener">NLOD 2.0</a>. Utdanningsdirektoratets egne vilkår står på <a href="https://www.udir.no/om-udir/data/vilkar-for-bruk/" rel="noopener">udir.no</a>.</p>
+      <p>Kommuneinndelingen er fra Kartverket og er lisensiert med <a href="https://creativecommons.org/licenses/by/4.0/deed.no" rel="noopener">Creative Commons Navngivelse 4.0 (CC BY 4.0)</a>: <a href="https://www.kartverket.no/" rel="noopener">© Kartverket</a>.</p>
+      <p>Skolebidraget er beregnet av Statistisk sentralbyrå og publisert av Utdanningsdirektoratet.</p>
+      <p>Lisensene krever at vi sier tydelig fra når vi har bearbeidet tallene. Det gjør vi ved tallene det gjelder, og samlet under <a href="#vaare">Det vi har regnet ut selv</a>.</p>
+      <div class="infoboks">
+        <p><strong>Kildene står ikke bak nettstedet.</strong> Utdanningsdirektoratet, Statistisk sentralbyrå og Kartverket har ikke vært med på å lage det. At vi bruker tallene deres, betyr ikke at de anbefaler nettstedet eller eieren.</p>
       </div>
-      <p class="liten dempet">Inneholder data under Norsk lisens for offentlige data (NLOD), tilgjengeliggjort av Utdanningsdirektoratet. Tall fra Statistisk sentralbyrå er brukt under CC BY 4.0. Vi har satt sammen og regnet om tallene. Kildene har ikke ansvar for framstillingen her.</p>
-      <div class="infoboks"><strong>To kilder er i endring.</strong> Et flertall på Stortinget har gått inn for å erstatte nasjonale prøver, og kunnskapsministeren har varslet en ny undersøkelse til erstatning for Elevundersøkelsen. Vi viser dagens tall så lenge de publiseres, og sier tydelig fra når en tidsserie brytes.</div>
     </section>
 
-    <section id="lister" data-km="omt-lister" data-km-tittel="Slik lager vi listene">
-      <h2>Slik lager vi listene</h2>
-      <p>En liste sorterer skolene på ett tall. Reglene er de samme for alle lister.</p>
+    <section id="vaare" data-km="omt-vaare" data-km-tittel="Det vi har regnet ut selv">
+      <h2>Det vi har regnet ut selv</h2>
+      <p>Tallene for skoler, kommuner, fylker og landet er kildens egne tall. Vi regner aldri ut et tall for en kommune, et fylke eller landet som snitt av skolene, og vi lager ikke egne snitt over flere år. Tallene vises hver for seg. Vi legger dem aldri sammen, og vi lager ingen rangering og ingen plassnummer.</p>
+      <p>Noe har vi likevel regnet ut eller bestemt selv. Det er merket der det vises, og forklart her.</p>
+
+      <h3 id="nivaa">Ordene «Over landet», «Omtrent som landet» og «Under landet»</h3>
+      <p>Ved noen tall står et ord som sammenligner skolens tall med landstallet for samme trinn og år. For tall der lavt er best, står det «Lavere enn landet» og «Høyere enn landet». Ordet sier hvor tallet ligger, ikke om det er bra. Regelen er vår egen, ikke Utdanningsdirektoratets.</p>
+      <p>Ordet settes bare når vi kan regne ut hvor usikkert skolens tall er, og når minst 20 elever eller svar står bak tallet. Slik er regelen:</p>
       <ul>
-        <li><strong>Ett tall om gangen.</strong> Vi slår ikke sammen ulike tall til én poengsum, og vi kårer ikke «Norges beste skole». Det gjelder også Elevundersøkelsen: Utdanningsdirektoratet skriver selv at indikatorene ikke kan sammenlignes ved å regne ut et gjennomsnitt av dem.</li>
-        <li><strong>Delte plasser.</strong> Skoler med samme tall deler plass. Vi rangerer på tallet slik det vises, ikke på skjulte desimaler.</li>
-        <li><strong>Skolebidrag deles i tre grupper.</strong> Over forventet, som forventet og under forventet. Innad i gruppen «som forventet» kan skolene ikke skilles sikkert fra hverandre.</li>
-        <li><strong>Små skoler holdes utenfor.</strong> En skole er bare med når kilden har offentliggjort tallet. Du kan i tillegg skjule skoler med færre enn 150 elever.</li>
-        <li><strong>Hver liste har en leseveiledning.</strong> Den sier hva tallet forteller, og hva det ikke forteller.</li>
-        <li><strong>Tall om elevgrunnlaget rangeres ikke.</strong> Poenggrenser og lignende beskriver hvem som går på skolen, ikke skolen.</li>
+        <li><strong>Elevundersøkelsen, svar på en skala fra 1 til 5:</strong> Usikkerheten regnes av hvor mye svarene spriker, og hvor mange som har svart. Skolen ligger over eller under landet når forskjellen er større enn usikkerheten og minst 0,2. Grensen på 0,2 er satt fordi kilden oppgir tallet med én desimal.</li>
+        <li><strong>Nasjonale prøver:</strong> Vi bruker usikkerheten kilden selv oppgir. Skolen ligger over eller under landet når landstallet ligger utenfor skolens usikkerhetsintervall.</li>
+        <li><strong>Andeler i prosent (mobbing, sluttet og overgang):</strong> Usikkerheten regnes av landets andel og antallet elever ved skolen. Skolen ligger over eller under landet når forskjellen er større enn usikkerheten og minst 2 prosentpoeng.</li>
       </ul>
-    </section>
-
-    <section id="plassering" data-km="omt-plassering" data-km-tittel="Slik regner vi plassering">
-      <h2>Slik regner vi plassering</h2>
-      <p>På skolesiden viser vi hvor skolen ligger i kommunen, i fylket, i landet og blant skoler som ligner. Reglene er de samme for alle skoler, og hver plassering kan regnes etter fra tallene som ligger åpent.</p>
-      <div class="tabellrulle"><table class="tabell">
-        <thead><tr><th>Hvor mange skoler har tallet?</th><th>Slik viser vi det</th><th>Eksempel</th></tr></thead>
-        <tbody>
-          <tr><td><b>Én</b></td><td>Ingen sammenligning</td><td>«Eneste skole med dette tallet i kommunen.»</td></tr>
-          <tr><td><b>To til fire</b></td><td>Tallene side om side, uten plass</td><td>«Tre skoler i kommunen har tallet. Det er for få til å gi plass.»</td></tr>
-          <tr><td><b>Fem til førti</b></td><td>Plass</td><td>«Nr. 3 av 12 skoler med ungdomstrinn.»</td></tr>
-          <tr><td><b>Flere enn førti</b></td><td>Femdeler</td><td>«Blant de 20 % høyeste av om lag 930 skoler.»</td></tr>
-        </tbody>
-      </table></div>
-      <ul style="margin-top:18px">
-        <li><strong>Ett tall om gangen.</strong> Det finnes ingen samlet plassering av skolen.</li>
-        <li><strong>Snitt av tre år.</strong> Plasseringen bygger på snittet av de tre siste årene, så ett enkelt kull ikke flytter skolen opp og ned. Vi viser også plassen i de tre siste periodene.</li>
-        <li><strong>Samme slags skoler.</strong> Videregående skoler sammenlignes med videregående, ungdomstrinn med ungdomstrinn og barnetrinn med barnetrinn. En 1–10-skole får plass i begge grunnskolegruppene. Du kan velge å sammenligne bare med offentlige eller bare med private skoler.</li>
-        <li><strong>Delte plasser.</strong> Skoler med samme tall deler plass. Vi regner på tallet slik det vises, ikke på skjulte desimaler.</li>
-        <li><strong>Ordene beskriver tallet, ikke skolen.</strong> Vi skriver «blant de 20 % høyeste», ikke «blant de beste».</li>
-        <li><strong>Små skoler.</strong> Når kilden har skjermet tallet, gir vi ingen plassering. Skoler med få elever får et merke om at plasseringen er usikker.</li>
-        <li><strong>Dette får aldri plass:</strong> skolen som helhet, skolens bidrag (bare tre grupper), mobbing, endring fra i fjor, og tall som beskriver elevene eller ressursene, som elevtall, lærertetthet og poenggrenser.</li>
-        <li><strong>Private skoler og videregående.</strong> Her finnes det ikke tall for skolens bidrag. Plasseringene er derfor ikke justert for hvem som går på skolen, og det står på skolesiden.</li>
-      </ul>
-      <div class="infoboks infoboks--utkast" style="margin-top:20px"><strong>Spørsmål til kommentarrunden:</strong> Er grensene riktige? Tersklene skal prøves mot ekte tall før lansering, og et uavhengig fagmiljø bør gå gjennom reglene.</div>
-    </section>
-
-    <section id="usikkerhet" data-km="omt-usikkerhet" data-km-tittel="Usikkerhet og små skoler">
-      <h2>Usikkerhet og små skoler</h2>
-      <p>På en liten skole kan én elev flytte et gjennomsnitt mye. Derfor er små tall både usikre og beskyttet av personvernregler.</p>
-      <h3>Når vises det ikke tall?</h3>
-      <p>Vi følger skjermingen til Utdanningsdirektoratet. Står det «For få elever til å vise tall», er grunnen en av disse:</p>
+      <details class="mer">
+        <summary>Vis formlene</summary>
+        <div class="om-formler">
+          <p>For Elevundersøkelsen er standardfeilen standardavviket delt på kvadratroten av antall svar. For andeler er standardfeilen kvadratroten av p × (1 − p) / n, der p er landets andel og n er antallet ved skolen. I begge tilfeller må forskjellen fra landstallet være større enn 1,96 standardfeil.</p>
+          <p>Vi bruker landets andel i formelen for at en skole der ingen har sluttet, ikke skal få et ord bare fordi den har få elever.</p>
+        </div>
+      </details>
+      <p>Grensene for hva ordet kan si:</p>
       <ul>
-        <li><strong>Karakterer og grunnskolepoeng:</strong> fem eller færre elever står bak tallet.</li>
-        <li><strong>Nasjonale prøver:</strong> færre enn ti elever tok prøven.</li>
-        <li><strong>Elevundersøkelsen:</strong> fem eller færre elever står bak et svar i en liten gruppe, eller alle har svart likt. For mobbing er grensen strengere, så mange små skoler mangler mobbetall.</li>
-        <li><strong>Skolebidrag:</strong> færre enn tjue elever over to årskull. Skolebidrag publiseres heller ikke for private og internasjonale skoler, og ikke for videregående.</li>
+        <li>Ordet sammenligner skolen med landet. Det sammenligner ikke skoler med hverandre.</li>
+        <li>Tallene for hvor mange som sluttet eller gikk videre i videregående, henger også sammen med hvilke utdanningsprogram skolen har og hvem som går der. Landstallet gjelder alle programmene samlet. Ordet viser derfor også forskjeller i programtilbud, ikke bare i hva skolen gjør.</li>
+        <li>«Omtrent som landet» betyr at forskjellen er for liten eller for usikker til at regelen gir et annet ord. Det betyr ikke at tallet er likt landstallet.</li>
+        <li>Grunnskolepoeng, karakterer, fravær og lærertetthet får ikke noe ord, fordi vi ikke kjenner usikkerheten i tallene. Der vises bare tallene og fordelingen.</li>
+        <li>Når færre enn 20 elever eller svar står bak et tall, vises tallet uten ord, og med en merknad om at tallet svinger mye fra år til år.</li>
       </ul>
-      <h3>Slik leser du usikkerheten i skolebidraget</h3>
-      <p>Skolebidraget er et anslag med et usikkerhetsfelt. Det er 95 prosent sannsynlig at det sanne tallet ligger innenfor feltet. Krysser feltet streken for «forventet», kan vi ikke si at skolen skiller seg fra andre. Det gjelder to av tre skoler i landet.</p>
-      <h3>Tall som svinger</h3>
-      <p>Eksamenskarakterer bygger på et uttrekk av elever og svinger fra år til år. Se derfor på utviklingen over flere år, ikke bare siste tall.</p>
-    </section>
+      <div data-om="nivaaliste" data-vent></div>
 
-    <section id="lignende" data-km="omt-lignende" data-km-tittel="Lignende skoler">
-      <h2>Lignende skoler</h2>
-      <p>På hver skoleside foreslår vi fire lignende skoler. De har samme skoleslag og trinn, omtrent samme størrelse og omtrent samme elevgrunnlag. For videregående bruker vi poenggrensene som mål på elevgrunnlaget, for grunnskolen resultatene elevene hadde da de begynte.</p>
-      <p>Lignende skoler er et forslag til sammenligning, ikke en fasit.</p>
-    </section>
-
-    <section id="feil" data-km="omt-feil" data-km-tittel="Meld feil og skolens kommentar">
-      <h2>Meld feil</h2>
-      <p>Finner du en feil, vil vi vite det. Hver skoleside har en lenke for å melde feil.</p>
+      <h3 id="strek">Streken som viser hvor skolene ligger</h3>
+      <p>Ved mange tall står en strek som viser hvordan skolene i en gruppe fordeler seg. Streken går fra 10. til 90. prosentil: Én av ti skoler har et lavere tall enn streken viser, og én av ti har et høyere. Den loddrette streken er medianen, altså tallet til den midterste skolen. Fordelingen har vi regnet ut selv av skolenes tall.</p>
       <ul>
-        <li><strong>Feil i våre sider</strong> svarer vi på innen fem virkedager, og fører rettelsen i loggen.</li>
-        <li><strong>Feil i kildetallene</strong> må rettes hos kilden. Vi sender meldingen videre og merker tallet til det er rettet.</li>
-        <li><strong>Skolens egen kommentar.</strong> Rektor kan legge inn en kort kommentar til tallene. Den vises tydelig merket, adskilt fra tallene, og redigeres ikke av oss.</li>
+        <li>Bare skoler som har side på nettstedet og har et tall, er med. Der kilden oppgir antallet bak tallet, er bare skoler med minst 20 elever eller svar med.</li>
+        <li>Fordelingen vises ikke når færre enn 10 skoler har tall.</li>
+        <li>Skolen selv plasseres ikke på streken når færre enn 20 elever eller svar står bak tallet.</li>
+        <li>For lærertetthet oppgir ikke kilden noe antall. Der er alle skolene med tall med i fordelingen, også de minste.</li>
+        <li>Skoler med skjermet tall er ikke med. Streken viser derfor skolene som har tall, ikke alle skolene i gruppen.</li>
       </ul>
-      <p><a href="#feil">Se rettelsesloggen</a></p>
-    </section>
 
-    <section id="data" data-km="omt-data" data-km-tittel="Last ned data (for journalister og forskere)">
-      <h2>Last ned data</h2>
-      <p>Alt du ser, kan du laste ned. Hver liste og hver skoleside har en knapp for nedlasting som CSV.</p>
+      <h3 id="like">Skoler av samme type og størrelse</h3>
+      <p>Tallene kan sammenlignes med «skoler av samme type og størrelse». Tallet for gruppen er medianen, altså tallet til den midterste skolen i gruppen, og det har vi regnet ut selv. Slik settes gruppen sammen:</p>
       <ul>
-        <li><strong>For journalister:</strong> ferdige lister per fylke og kommune samme dag som nye tall kommer, og en kort forklaring av hva som er nytt.</li>
-        <li><strong>For forskere:</strong> hele datasettet med dokumentasjon av variabler, terskler og brudd i tidsserier.</li>
-        <li><strong>Sitér slik:</strong> «Norske skoler (norskeskoler.no), tall fra Utdanningsdirektoratet, hentet 17.12.2026».</li>
+        <li><strong>Samme slags skole:</strong> skoler med barnetrinn, skoler med ungdomstrinn eller videregående skoler. En skole med både barnetrinn og ungdomstrinn er med i begge gruppene. Tall som gjelder hele grunnskolen, sammenlignes med grunnskoler.</li>
+        <li><strong>Samme størrelse:</strong> For grunnskoler er gruppene under 100 elever, 100–299 elever og 300 elever eller flere. For videregående skoler er de under 170 elever, 170–677 elever og over 677 elever.</li>
+        <li><strong>Samme type kommune eller samme programtilbud:</strong> Grunnskoler sammenlignes med skoler i kommuner i samme KOSTRA-gruppe, som er Statistisk sentralbyrås gruppering av sammenlignbare kommuner. Videregående skoler sammenlignes med skoler med samme programtilbud: bare studieforberedende, bare yrkesfag eller begge.</li>
       </ul>
-    </section>
-
-    <section id="hvem" data-km="omt-hvem" data-km-tittel="Hvem står bak">
-      <h2>Hvem står bak</h2>
-      <div class="infoboks infoboks--utkast"><strong>Spørsmål til kommentarrunden.</strong> Denne delen er ikke skrevet ennå. Nettsteder som lykkes med å bygge tillit, forteller åpent hvem som eier og driver dem, hvordan de er finansiert, og hvilke regler som sikrer at alle skoler behandles likt. Hva bør stå her, og hvor synlig bør det være?</div>
-    </section>
-
-    <section id="personvern" data-km="omt-personvern" data-km-tittel="Personvern og tilgjengelighet">
-      <h2>Personvern og tilgjengelighet</h2>
+      <p>Blir gruppen mindre enn 10 skoler, tar vi først bort kravet om kommunetype eller programtilbud. Er gruppen fortsatt for liten, utvides kravet om størrelse. Skoler som ikke har elevtall i den siste tellingen, sammenlignes med alle skolene av samme slag. Skolesiden sier alltid hvilken regel som er brukt for skolen.</p>
+      <p>Grensene for hva gruppen kan si:</p>
       <ul>
-        <li><strong>Ingen sporing.</strong> Vi bruker ikke informasjonskapsler til annonser eller sporing, og laster ingenting fra annonsenettverk. Besøksstatistikk samles uten å identifisere deg.</li>
-        <li><strong>Ingen persondata om elever.</strong> Vi viser bare tall som kilden har godkjent for offentliggjøring.</li>
-        <li><strong>Universell utforming.</strong> Nettstedet skal oppfylle WCAG 2.1 på nivå AA. Alle diagrammer har tallene som tekst, og alt kan brukes med tastatur.</li>
-        <li><strong>Språk.</strong> Bokmål og nynorsk fra start, engelsk i neste fase.</li>
+        <li>Gruppen bygger på hva slags skole det er, hvor stor den er, og hva slags kommune den ligger i eller hvilke programmer den har. Den bygger ikke på hvem elevene er.</li>
+        <li>Eierform er ikke med i regelen. Offentlige og private skoler står i samme gruppe.</li>
+        <li>Størrelse og trinn er hentet fra elevtallet i statistikkbanken, ikke fra skoleregisteret. Programtilbudet er utledet av elevtallet per utdanningsprogram.</li>
+        <li>Svalbard har ingen KOSTRA-gruppe. Grunnskolen der sammenlignes med skoler av samme størrelse i hele landet.</li>
       </ul>
+
+      <h3 id="andre">Andre tall og valg som er våre</h3>
+      <ul>
+        <li><strong>Andeler for lærere:</strong> Andelen lærere uten godkjent utdanning, og andelen lærere som oppfyller kravet om studiepoeng i norsk, matematikk og engelsk, har vi regnet ut av antallene kilden oppgir.</li>
+        <li><strong>Usikkerhetsintervallet for nasjonale prøver:</strong> Kilden oppgir en usikkerhet for hver skole. Grensene i intervallet er snittet minus og pluss denne usikkerheten.</li>
+        <li><strong>Null:</strong> Noen steder skriver kilden aldri 0, for eksempel for antall elever på et trinn. Der viser vi 0 når resten av tallene for skolen viser at tallet er 0.</li>
+        <li><strong>Åpenbart gale tall:</strong> Tall i kilden som ikke kan stemme, viser vi ikke. For lærertetthet har vi satt grensen selv: Under 1 og over 40 elever per lærer vises som «Tallet i kilden er åpenbart feil». Grensen er vår, ikke Utdanningsdirektoratets, og noen tall like over 40 kan være riktige.</li>
+        <li><strong>Rekkefølgen i listene:</strong> Bare skoler med minst 20 elever eller svar bak tallet står i listene. For lærertetthet, som vises uten antall, må skolen ha minst 20 elever. Har skolene samme tall, står den med flest elever eller svar først.</li>
+        <li><strong>Tall som ville røpet skjermede tall:</strong> Vi viser ikke et tall når det sammen med andre tall ville gjort det mulig å regne seg fram til noe Utdanningsdirektoratet har skjermet. Det gjelder noen tall for kommuner og fylker, og noen svarprosenter.</li>
+        <li><strong>Mobbetall før 2023-24:</strong> For skoler og kommuner viser vi mobbetall fra 2023-24. Eldre tall vises ikke, fordi Utdanningsdirektoratet skjermet dem på en annen måte. Landstallet vises for alle år.</li>
+        <li><strong>Skolens bidrag:</strong> Ordene «Over forventet», «Som forventet» og «Under forventet» er våre. Regelen bak er Utdanningsdirektoratets. Se <a href="#bidrag">Skolens bidrag</a>.</li>
+      </ul>
+    </section>
+
+    <section id="bidrag" data-km="omt-bidrag" data-km-tittel="Skolens bidrag">
+      <h2>Skolens bidrag</h2>
+      <p>Skolens bidrag viser om elevene har fått bedre eller dårligere resultater enn ventet ut fra forutsetningene sine. Den samlede vurderingen på en skoleside bygger på Utdanningsdirektoratets skolebidrag alene. Skolebidraget er beregnet av Statistisk sentralbyrå og publisert av Utdanningsdirektoratet.</p>
+
+      <h3>Hva det er</h3>
+      <p>Skolebidraget er forskjellen mellom resultatene elevene faktisk fikk, og resultatene som var ventet ut fra elevenes forutsetninger. Er skolens bidrag likt landsgjennomsnittet, er skolebidraget null.</p>
+      <p>Hva som måles, og hva tallet er justert for, er ulikt for de tre trinngruppene:</p>
+      <ul>
+        <li><strong>1.–4. trinn:</strong> resultatene på nasjonale prøver på 5. trinn, justert for familiebakgrunn.</li>
+        <li><strong>5.–7. trinn:</strong> resultatene på nasjonale prøver på 8. trinn, justert for resultatene på nasjonale prøver på 5. trinn og for familiebakgrunn.</li>
+        <li><strong>8.–10. trinn:</strong> resultatene på skriftlig eksamen på 10. trinn, justert for resultatene på nasjonale prøver på 8. trinn og for familiebakgrunn.</li>
+      </ul>
+      <p>Familiebakgrunn er foreldrenes utdanning, husholdningens inntekt og innvandringsbakgrunn. For 1.–4. og 5.–7. trinn er tallene i skalapoeng, og for 8.–10. trinn i karakterpoeng. Tall for ulike trinngrupper kan derfor ikke sammenlignes med hverandre.</p>
+      <p>Skolebidraget vises for hver trinngruppe for seg, aldri som ett tall for hele skolen.</p>
+
+      <h3>Slik leser vi tallet</h3>
+      <p>Utdanningsdirektoratet oppgir skolebidraget med et usikkerhetsintervall. Vi bruker direktoratets egen regel, for den siste perioden:</p>
+      <ul>
+        <li><strong>«Over forventet»</strong> når hele usikkerhetsintervallet ligger over null. Utdanningsdirektoratets formulering er «Skolens bidrag er over landsgjennomsnittet».</li>
+        <li><strong>«Som forventet»</strong> når intervallet overlapper null, eller når en av grensene er nøyaktig 0,0. Utdanningsdirektoratets formulering er «Skolens bidrag er ikke forskjellig fra landsgjennomsnittet».</li>
+        <li><strong>«Under forventet»</strong> når hele intervallet ligger under null. Utdanningsdirektoratets formulering er «Skolens bidrag er under landsgjennomsnittet».</li>
+      </ul>
+      <p>De tre ordene er våre. Vi bruker ingen egne vekter og regner ikke tallet om. Rett under merket på skolesiden står grunnlaget: perioden, de faktiske og de forventede poengene, skolebidraget med usikkerhet, og antallet elever. Tallene er avrundet hver for seg, så faktiske minus forventede poeng kan avvike litt fra skolebidraget.</p>
+      <p>På skolesiden står det også hvor mange skoler som har hvert av de tre utfallene i kommunen, i fylket, i landet og blant skoler av samme type og størrelse. Den opptellingen har vi gjort selv.</p>
+
+      <h3>Perioden</h3>
+      <p>Skolebidraget regnes for to årskull samlet. «2024+2025» betyr kullene som gikk i 4. trinn (for 1.–4. trinn), 7. trinn (for 5.–7. trinn) eller 10. trinn (for 8.–10. trinn) skoleårene 2023-24 og 2024-25.</p>
+      <div data-om="bidragperioder" data-vent></div>
+      <p>For 8.–10. trinn mangler noen perioder. Utdanningsdirektoratet skriver: «Fordi eksamen på 10. trinn ble avlyst i 2020 og 2021 på grunn av koronapandemien, er det ikke beregnet skolebidrag for ungdomstrinnet for årgangene 2019+20 og 2020+21.» Eksamen ble avlyst også skoleåret 2021-22. Periodene som mangler i tallene vi har hentet, er de der minst ett av kullene ikke hadde eksamen.</p>
+
+      <h3>Hva skolebidraget ikke er</h3>
+      <ul>
+        <li>Utdanningsdirektoratet skriver: «Skolebidraget forteller ikke hele sannheten om en skoles bidrag til elevenes læring. Beregningene har ikke tatt høyde for alle tenkelige forhold som skolen ikke rår over.»</li>
+        <li>Skolebidraget dekker lesing, regning, engelsk og skriftlig eksamen, ikke alt en skole gjør.</li>
+        <li>Usikkerheten gjelder mot landsgjennomsnittet, ikke skole mot skole eller over tid. Utdanningsdirektoratet skriver: «Vi har beregnet usikkerhetsintervallene for at skolene skal kunne måle seg opp mot landsgjennomsnittet, ikke opp mot andre skoler eller på tvers av år.»</li>
+        <li>«Under forventet» betyr ikke at elevene ikke har lært noe. Utdanningsdirektoratet skriver: «En negativ verdi indikerer kun at elevene på skolen har hatt lavere progresjon enn andre elever i landet med tilsvarende forutsetninger.»</li>
+        <li>For små skoler svinger tallet mye. Utdanningsdirektoratet skriver: «Skolebidragsindikatorer beregnet for små skoler og kommuner vil være sårbare for enkeltprestasjoner.»</li>
+      </ul>
+
+      <h3>Hvorfor noen skoler ikke har skolebidrag</h3>
+      <ul>
+        <li><strong>Private grunnskoler:</strong> Utdanningsdirektoratet publiserer ikke skolebidrag for den enkelte private skole (sist for 2018+2019). Vi kan derfor ikke si hva skolen selv tilfører. På skolesiden kan du i stedet åpne Utdanningsdirektoratets samlede tall for private skoler i landet og i fylket. De er merket som nettopp det, og gjelder ikke skolen.</li>
+        <li><strong>Videregående skoler:</strong> Utdanningsdirektoratet har ikke publisert skolebidrag for videregående skoler siden 2019–20.</li>
+        <li><strong>Offentlige grunnskoler uten tall:</strong> Udir publiserer ikke skolebidrag når færre enn 20 elever er med, når skolen bare har resultater for den ene av de to årgangene, når over halvparten av elevene mangler tidligere resultater, eller når skolen er en internasjonal skole. Det sier ingenting om skolen. Dette er direktoratets egne, offentlige vilkår for når tallet beregnes. Det er ikke det samme som skjerming av tall.</li>
+        <li><strong>Kommuner:</strong> For kommunene viser Utdanningsdirektoratet bare det samlede bidraget for de offentlige skolene.</li>
+      </ul>
+      <p>Skoler uten skolebidrag får ingen samlet vurdering. Teksten som forklarer hvorfor, er den samme uansett hvem som eier skolen. Skolebidraget har ingen sortert liste i denne utgaven.</p>
+      <p class="liten dempet" data-om="bidragkilde" data-vent></p>
+    </section>
+
+    <section id="celler" data-km="omt-celler" data-km-tittel="Når det ikke står et tall">
+      <h2>Når det ikke står et tall</h2>
+      <p>En rute i en tabell er alltid enten et tall eller én av tekstene under. I trange tabeller står en kort form, med hele teksten under tabellen.</p>
+      <dl class="om-ordliste">
+        <div><dt data-om="celle-s">Skjermet av Utdanningsdirektoratet av hensyn til personvern</dt><dd>Utdanningsdirektoratet viser ikke tallet, for å verne elevenes personvern. Skjermingen er ikke en vurdering av skolen.</dd></div>
+        <div><dt data-om="celle-null">Ikke publisert</dt><dd>Kilden har ikke publisert noe tall her.</dd></div>
+        <div><dt data-om="celle-g">Skolen har ikke trinnet</dt><dd>Tallet gjelder et trinn eller et tilbud skolen ikke hadde.</dd></div>
+        <div><dt data-om="celle-u">Tallet i kilden er åpenbart feil</dt><dd>Kilden har et tall som ikke kan stemme, og vi viser det ikke. I dag gjelder det lærertetthet under 1 eller over 40 elever per lærer.</dd></div>
+        <div><dt data-om="celle-x">Vises ikke</dt><dd>Kilden har tallet, men vi viser det ikke. Det gjelder mobbetall for skoler og kommuner før 2023-24, og tall som ville gjort det mulig å regne seg fram til noe Utdanningsdirektoratet har skjermet.</dd></div>
+      </dl>
+
+      <h3>Skjerming</h3>
+      <p>Utdanningsdirektoratet skjermer noen tall for å ivareta elevenes personvern. Vi følger skjermingen slik:</p>
+      <ul>
+        <li>Et skjermet tall vises aldri, og vi regner det aldri tilbake fra andre tall. Tall for kommuner og fylker som ville gjort det mulig, vises heller ikke.</li>
+        <li>Antallet elever eller svar bak et skjermet tall vises aldri.</li>
+        <li>Vi forklarer ikke hvor grensene for skjerming går.</li>
+        <li>Et skjermet tall sier ikke noe om skolen. Det gjelder også mobbetall.</li>
+        <li>I listene telles skoler med skjermet tall opp, men de navngis ikke.</li>
+      </ul>
+
+      <h3>Året og antallet ved tallet</h3>
+      <p>Vi viser det siste året kilden har publisert, og året står ved tallet. Ikke alle tall er fra samme år. Der kilden oppgir hvor mange elever eller svar som står bak et tall, står antallet sammen med tallet. Antallet vises aldri når ruten ikke er et tall.</p>
+    </section>
+
+    <section id="mangler" data-km="omt-mangler" data-km-tittel="Det som ikke finnes, og hvorfor">
+      <h2>Det som ikke finnes, og hvorfor</h2>
+      <ul>
+        <li><strong>Skolens bidrag for private grunnskoler og videregående skoler.</strong> Utdanningsdirektoratet publiserer ikke tallene. Se <a href="#bidrag">Skolens bidrag</a>.</li>
+        <li><strong>Justerte resultater ut over skolens bidrag.</strong> Nasjonale prøver, karakterer og grunnskolepoeng er ikke justert for hvem som går på skolen. Det står ved tallene.</li>
+        <li><strong>Ett samlet tall for trivsel og læringsmiljø.</strong> Indikatorene i Elevundersøkelsen slås aldri sammen til et snitt.</li>
+        <li><strong>Rangering og plassnummer.</strong> Listene kan sorteres på ett tall om gangen, og har ingen kolonne for plass. Skolens bidrag har ingen sortert liste.</li>
+        <li><strong>Karakterer for yrkesfag.</strong> Karakterer i videregående vises bare i fellesfagene, og bare for skoler med studieforberedende utdanningsprogram.</li>
+        <li><strong>Individuelt tilrettelagt opplæring.</strong> Tallene vises ikke i denne utgaven.</li>
+        <li><strong>Mobbetall for skoler og kommuner før 2023-24.</strong> Kilden skjermet dem på en annen måte. Landstallet vises for alle år.</li>
+        <li><strong>Ord som «Over landet» for grunnskolepoeng, karakterer, fravær og lærertetthet.</strong> Vi kjenner ikke usikkerheten i tallene.</li>
+        <li><strong>Kart.</strong> Nettstedet henter ikke kart eller annet innhold fra andre nettsteder. Adressen står som tekst, med lenke til et kart hos en annen tjeneste.</li>
+      </ul>
+    </section>
+
+    <section id="skoler" data-km="omt-skoler" data-km-tittel="Skoler med og uten side">
+      <h2>Hvilke skoler som har side, og hvilke som ikke har det</h2>
+      <p data-om="antall" data-vent></p>
+      <p>En skole får side når alt dette gjelder:</p>
+      <ol>
+        <li>Skolen er aktiv i Nasjonalt skoleregister som grunnskole eller videregående skole, og ligger i Norge. Svalbard regnes med.</li>
+        <li>Skolen er ikke merket i registeret som voksenopplæring, nettskole, eksamenskontor, fengselsundervisning, sykehusskole, ren spesialskole eller norsk skole i utlandet.</li>
+        <li>Skolen har elever i det siste elevtallet fra statistikkbanken<span data-om="elevtallaar"></span>, eller minst ett publisert tall i ett av de to siste årene.</li>
+      </ol>
+      <p>Nedlagte skoler, rene spesialskoler og norske skoler i utlandet får ikke side. Tallene deres vises ikke, og de er ikke med når vi regner fordelinger for skoler. De ligger fortsatt inne i kildens egne tall for kommunen, fylket og landet.</p>
+      <p>Dette kan gjøre at en skole mangler eller ser annerledes ut enn du venter:</p>
+      <ul>
+        <li>Tall hører til organisasjonsnummeret kilden bruker. Vi flytter ikke tall mellom en avdeling og hovedenheten.</li>
+        <li>Skolens størrelse og trinn er hentet fra elevtallet i statistikkbanken, ikke fra skoleregisteret.</li>
+        <li>Skolen står i dagens kommune og fylke.</li>
+        <li>Nettadressen til skolen er hentet fra Nasjonalt skoleregister.</li>
+      </ul>
+      <p>Savner du en skole, eller har en skole fått side som ikke burde hatt det? Se <a href="#feil">Meld feil</a>.</p>
+    </section>
+
+    <section id="brudd" data-km="omt-brudd" data-km-tittel="Brudd i tidsseriene">
+      <h2>Kjente brudd i tidsseriene</h2>
+      <p>Noen tall kan ikke sammenlignes over tid, fordi regler, prøver eller måten tallene er laget på, er endret. Slike brudd er merket ved tallet. Dette er bruddene vi kjenner til:</p>
+      <ul>
+        <li><strong>Mobbetall før 2023-24:</strong> Kilden skjermet tallene på en annen måte.</li>
+        <li><strong>Nasjonale prøver 2022-23:</strong> Høyt frafall. Uvanlig mange elever deltok ikke på prøvene.</li>
+        <li><strong>Fravær på 10. trinn 2021-22:</strong> Utdanningsdirektoratet skriver: «I hele eller deler av skoleårene 2019–20, 2020–21 og 2021–22 ble fravær som skyldtes helsegrunner ikke ført på vitnemålet.»</li>
+        <li><strong>Grunnskolepoeng 2021-22:</strong> Utdanningsdirektoratet skriver: «Skoleårene 2019–2020 til 2021–2022 ble alle eksamener for elever i grunnskolen avlyst på grunn av koronapandemien. Grunnskolepoengene for disse skoleårene er derfor kun basert på standpunktkarakterer.»</li>
+        <li><strong>Fravær i videregående 2020-21 og 2021-22:</strong> Utdanningsdirektoratet skriver: «Fra mars 2020 til og med skoleåret 2021–22 var det unntaksregler for fravær på grunn av koronapandemien. Disse skoleårene kan derfor ikke sammenlignes med de andre.»</li>
+        <li><strong>Totalt fravær i videregående før 2024-25:</strong> Tallene for det første året er ikke pålitelige. Bruk tallene fra 2024-25.</li>
+        <li><strong>Eksamen i videregående 2020-21 og 2021-22:</strong> Kilden har ingen eller svært få eksamenskarakterer. Utdanningsdirektoratet skriver at skriftlig eksamen ble avlyst under pandemien.</li>
+        <li><strong>Norsk skriftlig eksamen i videregående 2022-23:</strong> Tallet henger ikke sammen med årene etter. Årsaken står ikke i kilden.</li>
+        <li><strong>Karakterer i videregående over tid:</strong> Utdanningsdirektoratet skriver: «Skoleåret 2020–21 var det første året med nye fag etter nytt læreplanverk LK20/LK20S. 2022–23 var første skoleår hvor alle trinn fulgte den nye læreplanen. Fordi det er nye læreplaner, må sammenligninger over tid gjøres med forsiktighet.»</li>
+      </ul>
+      <div data-om="bruddtabell" data-vent></div>
+    </section>
+
+    <section id="tall" data-km="omt-tall" data-km-tittel="Hvert tall forklart" data-vent>
+      <h2>Hvert tall: forklaring, kilde og forbehold</h2>
+      <p>Her står alle tallene nettstedet viser. Trykk på et tall for å se hva det viser, hvor det kommer fra, og hvilke forbehold som gjelder. Tekstene er de samme som ved tallet på skolesidene. Noen av forbeholdene er tekniske.</p>
+      <div data-om="tall"></div>
+    </section>
+
+    <section id="feil" data-km="omt-feil" data-km-tittel="Meld feil">
+      <h2>Slik melder du feil</h2>
+      <p>Bruk kommentarfunksjonen på siden der feilen står:</p>
+      <ol>
+        <li>Trykk på «Kommenter» ved den delen av siden det gjelder. Det er den gule knappen med en snakkeboble. På mobil står bare snakkeboblen.</li>
+        <li>Velg typen «Feil eller mangel», og skriv hva som er feil. Skriv gjerne hvilken skole og hvilket tall det gjelder, og hva kilden viser.</li>
+        <li>Trykk «Lagre kommentar». Kommentaren lagres i din egen nettleser.</li>
+        <li>Når du er ferdig, åpner du «Kommentarer» øverst på siden. Der kan du se, endre og sende kommentarene dine, eller kopiere dem med «Kopier alle».</li>
+      </ol>
+      <p>Tallene vises slik kilden har publisert dem. Er feilen i kilden, kan vi ikke rette tallet selv, men vi kan la være å vise det eller skrive et forbehold ved det.</p>
     </section>
 
   </div>
@@ -179,10 +301,9 @@
 </div>
 
 </main>
-<div data-bunn></div>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/sider.js"></script>
+<footer data-bunn></footer>
+<script src="assets/kjerne.js"></script>
+<script src="assets/side-om.js"></script>
 <script src="assets/kommentar-oppsett.js"></script>
 <script src="assets/kommentar.js"></script>
 </body>

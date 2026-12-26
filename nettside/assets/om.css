@@ -1,0 +1,74 @@
+/* Om tallene. Bygger på stil.css og bruker fargene derfra. */
+
+.om section { scroll-margin-top: 16px; }
+.om h3, .om details { scroll-margin-top: 16px; }
+.om h2 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); }
+.om h3 { font-size: 1.12rem; }
+/* Avstanden mellom delene ligger på selve delen, så «Kommenter»-knappen får plass over overskriften. */
+.om section + section { margin-top: 52px; }
+.om section > * + * { margin-top: 16px; }
+.om section > .km-knapp { margin-top: 0; } /* knappen er plassert absolutt og skal ikke flyttes av avstanden over */
+.om section > h2 { margin-top: 0; }
+.om section > h3 { margin-top: 28px; }
+.om a { text-underline-offset: 3px; }
+
+/* Eierteksten og kildelinjen står som de er skrevet i beslutningene og i lisensen. */
+.om-eier { font-size: 1.08rem; font-weight: 600; border-left: 4px solid var(--merke); padding: 4px 0 4px 16px; }
+.om-kildelinje { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--r-m); padding: 12px 16px; font-weight: 600; }
+
+/* Meldingen når tallene ikke lar seg hente, skal ikke skyve teksten langt ned. */
+#om-tallene .meldingsside { padding-block: 28px 8px; }
+#om-tallene .meldingsside__tittel { font-size: 1.5rem; }
+.om-noscript { padding-block: 20px 0; }
+.om-noscript p { background: #FFF8E3; border: 1px solid #EBD9A0; border-left: 4px solid #B8860B; border-radius: var(--r-m); padding: 12px 16px; }
+
+/* Kildene: én rute per kilde */
+.om-kildeliste { list-style: none; padding: 0 !important; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+.om-kilde { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--r-m); padding: 14px 16px; margin: 0 !important; }
+.om-kilde__navn { font-weight: 650; font-size: 1.02rem; }
+.om-kilde dl { margin: 8px 0 0; display: grid; gap: 8px; font-size: .92rem; }
+.om-kilde dt { font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; color: var(--blekk-2); font-weight: 650; }
+.om-kilde dd { margin: 1px 0 0; overflow-wrap: anywhere; }
+
+/* Tekstene som kan stå i stedet for et tall */
+.om-ordliste { margin: 16px 0 0; border: 1px solid var(--linje); border-radius: var(--r-m); background: var(--flate); }
+.om-ordliste > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4px 20px; padding: 12px 16px; }
+.om-ordliste > div + div { border-top: 1px solid var(--linje-2); }
+.om-ordliste dt { font-weight: 650; }
+.om-ordliste dd { margin: 0; }
+@media (max-width: 620px) { .om-ordliste > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* Formler og lister */
+.om-formler { border-left: 3px solid var(--linje); padding-left: 14px; color: var(--blekk-2); font-size: .95rem; }
+.om-formler > * + * { margin-top: 10px; }
+.om details.mer { margin-top: 12px; }
+.om details.mer > summary, .om details.flere > summary { min-height: 32px; }
+
+/* Forbehold for enkeltår */
+.om-bruddliste { list-style: none; padding: 0 !important; margin: 6px 0 0; }
+.om-bruddliste li { border-top: 1px solid var(--linje-2); padding: 12px 0; margin: 0 !important; }
+.om-bruddliste li > * + * { margin-top: 4px; }
+.om-bruddliste p { overflow-wrap: anywhere; }
+.om-bruddliste__hode { color: var(--blekk-2); font-size: .92rem; }
+
+/* Hvert tall */
+.om-antall { font-size: .82rem; font-weight: 500; color: var(--blekk-3); margin-left: 6px; white-space: nowrap; }
+.om-talliste { border-bottom: 1px solid var(--linje-2); }
+.om-tall > summary { width: auto !important; display: list-item; }
+.om-tall__navn { color: var(--merke); }
+.om-tall__for { margin-left: 10px; font-size: .8rem; font-weight: 500; color: var(--blekk-3); }
+.om-tall[open] { background: var(--flate); border-radius: var(--r-m); padding-inline: 14px; border: 1px solid var(--linje); margin-block: 6px; }
+.om-tallboks { margin-top: 4px; padding-bottom: 8px; }
+.om-tallboks dd { overflow-wrap: anywhere; }
+.om-tallboks ul { padding-left: 1.2em; margin: 0; }
+.om-tallboks li + li { margin-top: 6px; }
+
+@media (max-width: 620px) {
+  .om-tall__for { display: block; margin-left: 1.1em; }
+  .om-tall[open] { padding-inline: 10px; }
+}
+
+@media print {
+  .innhold nav { display: none; }
+  .om details > summary { list-style: none; }
+}
