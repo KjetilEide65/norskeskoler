@@ -1,4 +1,10 @@
 {
- "_om": "Enheter som skal ha side selv om reglene i docs/beslutninger.md punkt 3 ikke gir dem en. Nøkkelen er organisasjonsnummeret, verdien er begrunnelsen. Tom i dag.",
- "enheter": {}
+ "_om": "Enheter som skal ha side selv om reglene i docs/beslutninger.md punkt 3 ikke gir dem en. Nøkkelen er organisasjonsnummeret, verdien er begrunnelsen.",
+ "enheter": {
+  "921181183": "Huseby barneskole - Ac Møller tegnspråksenter (Trondheim). Registeret merker skolen som spesialskole i tillegg til grunnskole. Elevtallet (440 elever i siste elevtall, på 1.–7. trinn og noen få på ungdomstrinnet) og de publiserte tallene viser en vanlig skole. Tatt med etter vurdering 25.12.2026; bør bekreftes av eieren.",
+  "979200293": "Blakstad skole (Asker). Registeret merker skolen som spesialskole i tillegg til grunnskole. Elevtallet (296 elever i siste elevtall) og de publiserte tallene viser en vanlig skole. Tatt med etter vurdering 25.12.2026; bør bekreftes av eieren.",
+  "875271342": "Brattås skole (Færder). Registeret merker skolen som spesialskole i tillegg til grunnskole. Elevtallet (165 elever i siste elevtall) og de publiserte tallene viser en vanlig skole. Tatt med etter vurdering 25.12.2026; bør bekreftes av eieren.",
+  "974565293": "Borge skole (Fredrikstad). Registeret merker skolen som spesialskole i tillegg til grunnskole. Elevtallet (138 elever i siste elevtall, de fleste på barnetrinnet) og de publiserte tallene viser en vanlig skole. Tatt med etter vurdering 25.12.2026; bør bekreftes av eieren.",
+  "975278042": "Bølehøgda barneskole (Skien). Registeret merker skolen som spesialskole i tillegg til grunnskole. Elevtallet (114 elever i siste elevtall) og de publiserte tallene viser en vanlig skole. Tatt med etter vurdering 25.12.2026; bør bekreftes av eieren."
+ }
 }

@@ -34,7 +34,8 @@ def lag_rapport(b):
                "Rapporten har ikke klokkeslett, slik at to bygg av samme inndata gir samme rapport.", ""]
 
     linjer += ["## Nøkkeltall", ""]
-    linjer += [f"- Versjon (de første 12 tegnene av SHA-256 over alle filene unntatt `meta.json`): `{b.versjon}`"]
+    linjer += [f"- Versjon (de første 12 tegnene av SHA-256 over alle filene i sortert rekkefølge, med `meta.json` slik den "
+               f"er med tomt versjonsfelt): `{b.versjon}`"]
     for k in b.kildeliste:
         linjer.append(f"- {k['navn']} ({k['utgiver']}): hentet {k['hentet']}, kildens versjonsmerke: {k['versjon'] or 'ikke oppgitt'}")
     linjer += [
@@ -52,7 +53,8 @@ def lag_rapport(b):
     linjer += ["## Skoler med side", ""]
     linjer.append(f"{t(len(b.sider))} skoler har side. Registeret har {t(len(b.reg_skoler))} aktive enheter med grunnskole "
                   f"eller videregående, {t(len(b.reg_utenfor))} aktive enheter utenfor (bare «grunnopplæring») og "
-                  f"{t(len(b.reg_ikke_aktive))} som ikke er aktive. De to siste gruppene vurderes ikke.")
+                  f"{t(len(b.reg_ikke_aktive))} som ikke er aktive. De to siste gruppene får ikke side. De av dem som har "
+                  "elever eller publiserte tall, står i egen tabell under.")
     linjer.append("")
     linjer += _tabell(("Gruppe", "Skoler"), [(GRUPPENAVN[g], t(len(b.medlemmer[g]))) for g in regler.GRUPPER])
     linjer.append("")
@@ -88,7 +90,8 @@ def lag_rapport(b):
     linjer.append("")
     linjer += ["### Enheter med elever eller tall, men uten side", "",
                "Elever er siste elevtall (grunnskole og videregående). Tall er antall publiserte tall i de to siste "
-               "periodene for tall i oppsettet.", ""]
+               "periodene for tall i oppsettet. Skolebidrag regnes ikke som publisert tall her: en enhet som bare har "
+               "skolebidrag, får ikke side av den grunn.", ""]
     med = [x for x in b.uten_side if x[3] or x[4] or x[5]]
     linjer += _tabell(("Orgnr", "Navn", "Grunn", "Elever gs", "Elever vgs", "Tall"),
                       [(o, n, g, gs, vgs, tall) for o, n, g, gs, vgs, tall in
@@ -98,6 +101,21 @@ def lag_rapport(b):
     linjer += _tabell(("Orgnr", "Navn", "Grunn", "Elever gs", "Elever vgs", "Tall"),
                       [(o, n, g, gs, vgs, tall or None) for o, n, g, gs, vgs, tall in
                        sorted(b.uten_side, key=lambda x: (x[2], regler.sorteringsnokkel(x[1]), x[0]))])
+    linjer.append("")
+
+    # ---------------------------------------------------------------- utenfor skolelisten
+    linjer += ["## Enheter utenfor registerets skoleliste med elever eller tall", "",
+               "Enheter som ikke står blant de aktive skolene i registeret, men som har elever i siste elevtall eller "
+               "publiserte tall i de to siste periodene. De får ikke side og vurderes ikke. Flytter registeret en vanlig "
+               "skole hit ved en ny henting, skal den synes i denne tabellen.", ""]
+    if b.utenfor_med_noe:
+        per_sted = Counter(x[2] for x in b.utenfor_med_noe)
+        linjer.append(f"{t(len(b.utenfor_med_noe))} enheter: " + ", ".join(f"{t(n)} {hvor}" for hvor, n in sorted(per_sted.items())) + ".")
+        linjer.append("")
+        linjer += _tabell(("Orgnr", "Navn", "Hvor i registeret", "Elever gs", "Elever vgs", "Tall", "Tallene hører til"),
+                          sorted(b.utenfor_med_noe, key=lambda x: (x[2], -((x[3] or 0) + (x[4] or 0)), -x[5], x[0])))
+    else:
+        linjer.append("Ingen.")
     linjer.append("")
 
     # ---------------------------------------------------------------- side til tross for flagg
@@ -113,11 +131,18 @@ def lag_rapport(b):
                               [(o, b.sider[o]["navn"], "+".join(b.grupper[o]), b.gs_elever[o], b.vgs_elever[o]) for o in mine])
             linjer.append("")
     linjer += ["## Skoler med side uten elever i siste elevtall", "",
-               f"{len(b.bare_tall)} skoler har side fordi de har publiserte tall i en av de to siste periodene. "
-               "Gruppene deres følger av tallene.", ""]
+               f"{len(b.bare_tall)} skoler har side fordi de har publiserte tall i nyeste periode (grunnskole {b.nyeste['gs']}, "
+               f"videregående {b.nyeste['vgs']}). Gruppene deres følger av tallene i de to siste periodene.", ""]
     if b.bare_tall:
         linjer += _tabell(("Orgnr", "Navn", "Grupper", "Tall"),
                           [(o, b.sider[o]["navn"], "+".join(b.grupper[o]), b.antall_tall.get(o, 0)) for o in sorted(b.bare_tall)])
+        linjer.append("")
+    linjer += ["## Grupper som ikke teller fordi skolen har for få elever der", "",
+               f"En skole regnes ikke med i en gruppe når den har under {regler.MINSTE_I_GRUPPE} elever på gruppens trinn og de er "
+               f"under {regler.MINSTE_ANDEL_I_GRUPPE} prosent av skolens elever. Det gjelder {len(b.faa_i_gruppen)} skoler med side.", ""]
+    if b.faa_i_gruppen:
+        linjer += _tabell(("Orgnr", "Navn", "Gruppe som ikke teller", "Elever på gruppens trinn", "Elever i alt"),
+                          [(o, b.sider[o]["navn"], GRUPPENAVN[g], n, alle) for o, g, n, alle in sorted(b.faa_i_gruppen)])
         linjer.append("")
     utenfor = []
     for o in sorted(b.sider):
@@ -176,8 +201,68 @@ def lag_rapport(b):
                                              ("g", "«g» skolen har ikke trinnet"), ("x", "«x» vises ikke"),
                                              ("null", "null, ikke publisert"))])
     linjer.append("")
-    linjer.append(f"Celler som er null fordi kilden har en tom linje, der elevtallet samme periode viser at skolen ikke "
-                  f"hadde trinnet: {t(s['tom_uten_trinn'])}. De får ikke «g», fordi «g» bare brukes når linjen mangler.")
+    linjer.append("«g» settes når kilden ikke har noe tall (linjen mangler, er tom eller har råverdi 0) og elevtallet samme "
+                  "periode viser at skolen ikke hadde elever på trinnet. Uten elevtall for perioden står cellen som null. Har "
+                  "skolen et tall eller et skjermet tall for trinnet samme periode, settes ikke «g». Elevtallet på trinnet står da "
+                  f"som 0: {t(s['g_ikke_satt'])} celler.")
+    linjer.append(f"- «g» der kilden har en tom linje: {t(s['g_fra_tom'])} celler.")
+    linjer.append(f"- «g» der kilden har råverdi 0 (lærertetthet 0,00): {t(s['g_fra_null'])} celler.")
+    linjer.append(f"- «u» der kilden har råverdi 0 og skolen hadde elever på trinnene: {t(s['u_fra_null'])} celler.")
+    linjer.append("")
+
+    # ---------------------------------------------------------------- tall som ikke vises
+    linjer += ["## Tall som ikke vises fordi de ville røpet et skjermet tall", "",
+               "Når nøyaktig én enhet i en kommune eller et fylke har skjermet tall for en nøkkel og periode, er områdets "
+               "tall minus de åpne skolene det skjermede tallet. Områdets celle settes da til «x». Enheter uten side telles "
+               "med. Er flere enheter skjermet, kan ingen av dem regnes ut, og kildens tall vises.", ""]
+    familier = sorted(set(s["skjult_utledbar"]["K"]) | set(s["skjult_utledbar"]["F"]))
+    linjer += _tabell(("Indikator", "Celler for kommuner", "Celler for fylker"),
+                      [(i, t(s["skjult_utledbar"]["K"][i]), t(s["skjult_utledbar"]["F"][i])) for i in familier]
+                      + [("I alt", t(sum(s["skjult_utledbar"]["K"].values())), t(sum(s["skjult_utledbar"]["F"].values())))])
+    linjer.append("")
+    linjer.append(f"Av dem i siste periode: {t(s['skjult_utledbar_siste']['K'])} for kommuner og "
+                  f"{t(s['skjult_utledbar_siste']['F'])} for fylker.")
+    linjer.append("")
+    linjer.append("Fylkets celle settes også til «x» når nøyaktig én kommune i fylket har en celle som er skjermet, eller "
+                  f"skjult av denne grunnen, for nøkkelen og perioden: {t(sum(s['skjult_via_kommune'].values()))} celler"
+                  + (" (" + ", ".join(f"{i} {n}" for i, n in sorted(s["skjult_via_kommune"].items())) + ")"
+                     if s["skjult_via_kommune"] else "") + ".")
+    linjer.append("")
+    linjer.append("Ikke stengt, og godtatt i docs/beslutninger.md punkt 5: antall svar kan i noen få tilfeller anslås, for "
+                  "eksempel av landets tall minus de andre fylkene. Verdien bak et skjermet tall kan ikke regnes ut på den måten, "
+                  "fordi tallene er avrundet: avrundingen av landstallet alene gir en større feil for en enkelt skole enn avstanden "
+                  "mellom 10. og 90. prosentil blant skolene (målt i 158 tilfeller 26.12.2026). Bygget teller ikke disse veiene.")
+    linjer.append("")
+    linjer.append("Svarprosenten settes til «x» når ingen av de andre tallene fra samme undersøkelse, trinn og periode står "
+                  "åpent med antall, og minst ett av dem er skjermet. For en kommune eller et fylke settes den også til «x» når "
+                  "nøyaktig én skole med side har den som «x» "
+                  f"({t(s['svar_skjult_en_skole']['K'])} celler for kommuner og {t(s['svar_skjult_en_skole']['F'])} for fylker). I alt "
+                  f"{t(s['svar_skjult']['S'])} celler for skoler, {t(s['svar_skjult']['K'])} for kommuner og "
+                  f"{t(s['svar_skjult']['F'])} for fylker.")
+    linjer.append("")
+    linjer += ["## Andeler som ikke vises fordi nevneren er under 5 personer", "",
+               f"En andel i prosent settes til «x» når den er regnet av færre enn {regler.MINSTE_NEVNER} personer. Mobbetall er "
+               "unntatt og følger kilden. Oppgir kilden ikke nevneren (svarprosent, fritatt og ikke deltatt), brukes elevtallet "
+               "på trinnet samme skoleår. Er heller ikke det kjent, vises andelen.", ""]
+    skjult = s["nevner_skjult"]
+    linjer += _tabell(("Indikator", "Celler for skoler", "Celler for kommuner", "Celler for fylker"),
+                      [(i, t(skjult["S"][i]), t(skjult["K"][i]), t(skjult["F"][i]))
+                       for i in sorted(i for i in set(skjult["S"]) | set(skjult["K"]) | set(skjult["F"])
+                                       if skjult["S"][i] or skjult["K"][i] or skjult["F"][i])]
+                      + [("I alt",) + tuple(t(sum(skjult[x].values())) for x in "SKF")])
+    linjer.append("")
+
+    # ---------------------------------------------------------------- dekning
+    linjer += ["## Dekning i siste periode", "",
+               "Hvor mange skoler med side som har tall i siste periode og i perioden før, per nøkkel. Bygget stopper når "
+               "siste periode har under halvparten så mange som perioden før (og perioden før hadde minst 20). "
+               "Tabellen viser de 15 nøklene med lavest dekning, og skolebidraget.", ""]
+    dekning = [(navn, siste, a, forrige, bb, (a / bb if bb else None)) for navn, siste, a, forrige, bb in s["dekning"]]
+    lavest = sorted((d for d in dekning if d[5] is not None and not d[0].startswith("skolebidrag")), key=lambda d: (d[5], d[0]))[:15]
+    lavest += [d for d in dekning if d[0].startswith("skolebidrag")]
+    linjer += _tabell(("Tall", "Siste periode", "Skoler med tall", "Perioden før", "Skoler med tall", "Forhold"),
+                      [(navn, siste, t(a), forrige, t(bb), "" if f is None else f"{f:.2f}".replace(".", ","))
+                       for navn, siste, a, forrige, bb, f in lavest])
     linjer.append("")
 
     # ---------------------------------------------------------------- skolebidrag
@@ -199,17 +284,28 @@ def lag_rapport(b):
 
     # ---------------------------------------------------------------- gamle numre
     linjer += ["## Gamle kommune- og fylkesnumre", "",
-               "Linjer under et gammelt nummer flyttes til dagens nummer bare når registeret sier «en-til-en», og bare "
-               "for perioder der dagens nummer ikke har linje.", "",
+               "Linjer under et gammelt nummer flyttes til dagens nummer bare når registeret sier «en-til-en». En tom linje "
+               "under dagens nummer regnes som ingen linje. Har dagens nummer et tall, et skjermet tall eller et ugyldig "
+               "tall for perioden, vinner det.", "",
                f"- Flyttet til dagens kommunenummer: {t(s['flyttet']['K'])} linjer. Til dagens fylkesnummer: {t(s['flyttet']['F'])}.",
-               f"- Ikke flyttet, selv om det gamle nummeret har tall og dagens nummer har en linje uten tall i samme periode: "
-               f"{t(s['ikke_flyttet_tall']['K'] + s['ikke_flyttet_tall']['F'])} linjer. Tallet vises da ikke."]
+               f"- Av dem flyttet over en tom linje under dagens nummer: {t(s['flyttet_over_tom']['K'])} for kommuner og "
+               f"{t(s['flyttet_over_tom']['F'])} for fylker.",
+               f"- Ikke flyttet, fordi dagens nummer har et skjermet eller ugyldig tall i samme periode mens det gamle nummeret "
+               f"har et tall: {t(s['ikke_flyttet_tall']['K'] + s['ikke_flyttet_tall']['F'])} linjer. Dagens linje vises."]
     if s["ikke_flyttet_enheter"]:
         navn = []
         for enhet in sorted(s["ikke_flyttet_enheter"]):
             register = b.kommuner if enhet[0] == "K" else b.fylker
             navn.append(f"{enhet[1:]} {register[enhet[1:]]['navn']}")
         linjer.append(f"  Gjelder: {', '.join(navn)}.")
+    linjer.append("")
+
+    koder, antall_linjer, antall_tall = s["ukjente_omraader"]
+    linjer.append(f"Linjer under kommune- og fylkeskoder registeret ikke kjenner, verken som dagens eller som gamle: "
+                  f"{t(antall_linjer)} linjer under {len(koder)} koder, hvorav {t(antall_tall)} tall. De vises ikke. "
+                  "Ingen av dem har tall i siste periode (da stopper bygget).")
+    if koder:
+        linjer.append(f"  Kodene: {', '.join(koder)}.")
     linjer.append("")
 
     linjer += ["## Forbehold fra katalogen som ikke er tatt med", "",

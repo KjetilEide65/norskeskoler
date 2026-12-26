@@ -10,6 +10,7 @@ import math
 import re
 import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from functools import lru_cache
 
 GRUPPER = ("b", "u", "vgs")
 ALLE_GRUPPER = ("b", "u", "vgs", "gs")
@@ -23,10 +24,15 @@ GRUPPENAVN = {"b": "Barnetrinn (b)", "u": "Ungdomstrinn (u)", "vgs": "Videregåe
 MINSTE_ANTALL = 20          # nivåord, fordeling og sorterte lister krever minst så mange bak tallet
 MINSTE_FORDELING = 10       # færre skoler med tall gir ingen fordeling
 MINSTE_LIKE = 10            # færre skoler i gruppen utvider regelen for «samme type og størrelse»
+MINSTE_NEVNER = 5           # en andel med færre personer i nevneren vises ikke («x»)
+MINSTE_I_GRUPPE = 10        # færre elever enn dette på gruppens trinn, og ...
+MINSTE_ANDEL_I_GRUPPE = 10  # ... under så mange prosent av skolens elever, og skolen regnes ikke med i gruppen
+MINSTE_ANDEL_PROFIL = 10    # prosent av elevene i den minste delen for at programprofilen skal være «begge»
+MAKS_NAER_KM = 50           # skoler lenger unna er ikke «i nærheten»
 
 _KVANT = tuple(Decimal(1).scaleb(-d) for d in range(7))
 _D196 = Decimal("1.96")
-_D02 = Decimal("0.2")
+_D03 = Decimal("0.3")
 _D2 = Decimal(2)
 _D100 = Decimal(100)
 
@@ -72,15 +78,32 @@ SKJERMET = ("s",)
 TOM = ("o",)
 
 
+def _er_tall(x):
+    return type(x) in (int, float) and math.isfinite(x)
+
+
 def pakk_linje(linje):
-    """En linje fra mellomformatet som tuppel. Antallet bak et skjermet tall tas aldri med."""
+    """En linje fra mellomformatet som tuppel. Antallet bak et skjermet tall tas aldri med.
+
+    En tom verdi med skjermet antall er et skjermet tall (docs/mellomformat.md, tillegget): kilden har
+    skjermet raden, og «ikke publisert» ville sagt noe annet enn kilden gjør. En linje med st «tall»
+    må ha et tall som verdi, og antallet må være et heltall eller mangle. Ellers stopper bygget.
+    """
     st = linje["st"]
     if st == "tall":
-        return ("t", linje["v"], linje["n"], linje["lav"], linje["hoy"], linje["sd"])
+        v, n, lav, hoy, sd = linje["v"], linje["n"], linje["lav"], linje["hoy"], linje["sd"]
+        if not _er_tall(v):
+            raise Regelfeil(f"st er «tall», men verdien er {v!r}")
+        if n is not None and (type(n) is not int or n < 0):
+            raise Regelfeil(f"antallet skal være et heltall eller mangle, er {n!r}")
+        for navn, x in (("lav", lav), ("hoy", hoy), ("sd", sd)):
+            if x is not None and not _er_tall(x):
+                raise Regelfeil(f"{navn} skal være et tall eller mangle, er {x!r}")
+        return ("t", v, n, lav, hoy, sd)
     if st == "skjermet":
         return SKJERMET
     if st == "tom":
-        return TOM
+        return SKJERMET if linje.get("nst") == "skjermet" else TOM
     if st == "ugyldig":
         return ("u", linje.get("raa"))
     raise Regelfeil(f"ukjent st: {st!r}")
@@ -142,6 +165,22 @@ def gruppe_for(variant, vis_gruppe):
     raise Regelfeil(f"varianten {variant!r} under gruppen {vis_gruppe!r} hører ikke til noen sammenligningsgruppe")
 
 
+def grupper_av_elevtall(elever):
+    """Gruppene en skole regnes med i, av antall elever per gruppe: {"b": n, "u": n, "vgs": n}.
+
+    En gruppe teller ikke når skolen har under 10 elever på gruppens trinn OG de er under 10 prosent av
+    skolens elever. Noen få elever på ungdomstrinnet gjør ikke en barneskole til en ungdomsskole, mens
+    en liten fådelt skole blir stående i begge gruppene.
+    """
+    alle = sum(elever.get(g, 0) for g in GRUPPER)
+    ut = []
+    for g in GRUPPER:
+        n = elever.get(g, 0)
+        if n > 0 and not (n < MINSTE_I_GRUPPE and n * 100 < MINSTE_ANDEL_I_GRUPPE * alle):
+            ut.append(g)
+    return ut
+
+
 def trinn_for(variant, gruppe):
     """Trinnene en variant gjelder: «5» er 5. trinn, «8-10» er 8.–10., «vg1.SFB» er Vg1."""
     if variant in TRINNGRUPPER:
@@ -161,13 +200,13 @@ def gruppetegn(grupper):
 # ---------------------------------------------------------------- nivå mot landet
 
 def nivaa_snitt(v, sd, n, land):
-    """Elevundersøkelsen: «over» eller «under» når forskjellen er større enn 1,96 standardfeil og minst 0,2."""
+    """Elevundersøkelsen: «over» eller «under» når forskjellen er større enn 1,96 standardfeil og minst 0,3."""
     if v is None or sd is None or n is None or land is None or n < MINSTE_ANTALL:
         return None
     d = desimal(v) - desimal(land)
     a = abs(d)
     # a > 1,96 · sd / √n er det samme som a² · n > (1,96 · sd)², og det siste regnes nøyaktig.
-    if a >= _D02 and a * a * n > (_D196 * desimal(sd)) ** 2:
+    if a >= _D03 and a * a * n > (_D196 * desimal(sd)) ** 2:
         return "over" if d > 0 else "under"
     return "som"
 
@@ -184,43 +223,93 @@ def nivaa_intervall(lav, hoy, n, land):
     return "som"
 
 
-def nivaa_andel(v, n, land):
-    """Andeler i prosent: standardfeilen regnes av landets andel og skolens antall.
+def binomisk_hale(k, n, a, nevner):
+    """Den minste halen i binomialfordelingen, regnet nøyaktig med heltall: (teller, nevner ** n).
 
-    «Over» eller «under» når forskjellen er større enn 1,96 standardfeil og minst 2,0 prosentpoeng.
+    Hver av de n trekningene er et treff med sannsynlighet a / nevner. Halen er sannsynligheten for k
+    eller færre treff når k ligger på eller under forventningen, og for k eller flere når den ligger over.
+    """
+    b = nevner - a
+    hel = nevner ** n
+    if a == 0:
+        return (hel if k == 0 else 0), hel
+    if b == 0:
+        return (hel if k == n else 0), hel
+    under = k * nevner <= n * a
+    siste = k if under else k - 1              # summen fra 0 til og med siste
+    ledd = b ** n                              # C(n, i) · a^i · b^(n − i) for i = 0
+    summen = ledd if siste >= 0 else 0
+    for i in range(siste):
+        ledd = ledd * (n - i) * a // ((i + 1) * b)      # neste ledd er et helt tall, så divisjonen går opp
+        summen += ledd
+    return (summen if under else hel - summen), hel
+
+
+@lru_cache(maxsize=None)
+def skiller_seg_fra(k, n, land):
+    """Sann når k av n skiller seg fra landets andel (desimaltall i prosent) på 5 prosent nivå.
+
+    Eksakt binomisk prøving, tosidig: sannsynligheten for et utfall minst så langt ut på samme side,
+    ganget med to, er høyst 5 prosent. Regnes med heltall, så svaret er det samme på alle maskiner.
+    """
+    teller, nevner = (land / _D100).as_integer_ratio()
+    hale, hel = binomisk_hale(k, n, teller, nevner)
+    return 2 * hale * 20 <= hel
+
+
+def nivaa_andel(v, n, land):
+    """Andeler i prosent: eksakt binomisk prøving mot landets andel, og minst 2,0 prosentpoeng forskjell.
+
+    Antallet bak andelen er v · n / 100 rundet til nærmeste hele person. Kilden oppgir andelen med én
+    desimal, så utregningen treffer når n er under 1 000.
     """
     if v is None or n is None or land is None or n < MINSTE_ANTALL:
         return None
     p = desimal(land)
     d = desimal(v) - p
-    a = abs(d)
-    # Standardfeilen i prosentpoeng er √(p · (100 − p) / n). Sammenligningen kvadreres og regnes nøyaktig.
-    if a >= _D2 and a * a * n > _D196 * _D196 * p * (_D100 - p):
+    if abs(d) < _D2:
+        return "som"
+    k = min(n, int((desimal(v) * n / _D100).quantize(_KVANT[0], rounding=ROUND_HALF_UP)))
+    if skiller_seg_fra(k, n, p):
         return "over" if d > 0 else "under"
     return "som"
 
 
-def nivaa(regel, t, land):
-    """Nivåordet for en pakket linje mot landets pakkede linje, etter indikatorens regel."""
+def nivaa(regel, t, land, des=None):
+    """Nivåordet for en pakket linje mot landets pakkede linje, etter indikatorens regel.
+
+    Med des rundes tallene først, slik de står i filene, og nivået regnes av de avrundede tallene.
+    Da kan leseren regne nivået etter av det som vises. Intervallet rundes til én desimal, som i filene.
+    """
     if regel is None or t is None or land is None or t[0] != "t" or land[0] != "t":
         return None
+    v, landv, lav, hoy = t[1], land[1], t[3], t[4]
+    if des is not None:
+        v, landv = avrund(v, des), avrund(landv, des)
+        if lav is not None and hoy is not None:
+            lav, hoy = avrund(lav, 1), avrund(hoy, 1)
     if regel == "snitt":
-        return nivaa_snitt(t[1], t[5], t[2], land[1])
+        return nivaa_snitt(v, t[5], t[2], landv)
     if regel == "intervall":
-        return nivaa_intervall(t[3], t[4], t[2], land[1])
+        return nivaa_intervall(lav, hoy, t[2], landv)
     if regel == "andel":
-        return nivaa_andel(t[1], t[2], land[1])
+        return nivaa_andel(v, t[2], landv)
     raise Regelfeil(f"ukjent nivåregel: {regel!r}")
 
 
+_TELLER_ELEVER = re.compile(r"antall (?:elever|svar)\b", re.IGNORECASE)
+
+
+def teller_elever_eller_svar(n_betyr):
+    """Sann når antallet bak tallet er elever eller svar, etter katalogens tekst. For lærertall er
+    antallet lærere, og teksten «få elever» ville vært feil."""
+    return bool(n_betyr) and _TELLER_ELEVER.match(n_betyr) is not None
+
+
 def faa(t):
-    """Sann når tallet bygger på færre enn 20 elever eller svar."""
+    """Sann når tallet bygger på færre enn 20 elever eller svar. Den som spør, må vite at antallet er
+    elever eller svar og ikke lærere (teller_elever_eller_svar)."""
     return bool(t is not None and t[0] == "t" and t[2] is not None and t[2] < MINSTE_ANTALL)
-
-
-def teller_i_fordeling(t):
-    """Sann når linjen er et tall med minst 20 bak seg, eller et tall uten antall."""
-    return t is not None and t[0] == "t" and (t[2] is None or t[2] >= MINSTE_ANTALL)
 
 
 # ---------------------------------------------------------------- fordeling
@@ -247,10 +336,15 @@ def fordeling(verdier, des):
 
 # ---------------------------------------------------------------- skolebidrag
 
-def bidragsstatus(lav, hoy):
-    """Udirs regel: «over» når hele intervallet ligger over null, «under» når hele ligger under."""
+def bidragsstatus(lav, hoy, des=1):
+    """Udirs regel: «over» når hele intervallet ligger over null, «under» når hele ligger under.
+
+    Status settes på grensene slik de vises (avrundet til des desimaler), så status og tall alltid
+    stemmer overens. En grense som vises som 0,0, gir «som».
+    """
     if lav is None or hoy is None:
         raise Regelfeil("skolebidrag uten usikkerhetsintervall kan ikke få status")
+    lav, hoy = avrund(lav, des), avrund(hoy, des)
     if lav > 0:
         return "over"
     if hoy < 0:
@@ -262,8 +356,9 @@ def bidragsstatus(lav, hoy):
 
 BAAND_GS = ((100, "under 100 elever"), (300, "100–299 elever"), (None, "300 elever eller flere"))
 BAAND_VGS = ((170, "under 170 elever"), (678, "170–677 elever"), (None, "over 677 elever"))
-PROFILNAVN = {"sfb": "bare studieforberedende", "yrk": "bare yrkesfag",
-              "begge": "både studieforberedende og yrkesfag"}
+PROFILNAVN = {"sfb": "mer enn 90 prosent av elevene på studieforberedende",
+              "yrk": "mer enn 90 prosent av elevene på yrkesfag",
+              "begge": "minst 10 prosent av elevene på studieforberedende og minst 10 prosent på yrkesfag"}
 _GRUPPEORD = {"b": "Skoler med barnetrinn", "u": "Skoler med ungdomstrinn", "gs": "Grunnskoler",
               "vgs": "Videregående skoler"}
 _GRUPPEORD_SMAA = {"b": "skoler med barnetrinn", "u": "skoler med ungdomstrinn", "gs": "grunnskoler",
@@ -281,22 +376,27 @@ def baand(elever, gruppe):
 
 
 def programprofil(sfb, yrk):
-    """Bare studieforberedende, bare yrkesfag eller begge, av elevtallene. None når ingen av dem har elever."""
-    har_sfb, har_yrk = bool(sfb), bool(yrk)
-    if har_sfb and har_yrk:
+    """Studieforberedende, yrkesfag eller begge, av elevtallene. None når ingen av dem har elever.
+
+    «begge» krever at den minste delen har minst 10 prosent av elevene. Ellers følger skolen den største.
+    """
+    sfb, yrk = sfb or 0, yrk or 0
+    if sfb + yrk <= 0:
+        return None
+    if min(sfb, yrk) * 100 >= MINSTE_ANDEL_PROFIL * (sfb + yrk):
         return "begge"
-    if har_sfb:
-        return "sfb"
-    if har_yrk:
-        return "yrk"
-    return None
+    return "sfb" if sfb > yrk else "yrk"
 
 
-def regeltekst(gruppe, utvidet, baandtekst=None, kommune=None, kostrakode=None, profil=None, periode=None):
+def regeltekst(gruppe, utvidet, baandtekst=None, kommune=None, kostrakode=None, profil=None, periode=None,
+               fylke=None, alene=False):
     """Setningen som sier hvilke skoler som er med i «skoler av samme type og størrelse».
 
     utvidet 0: gruppe, størrelsesbånd og kommunetype (grunnskole) eller programprofil (videregående).
     utvidet 1: gruppe og størrelsesbånd. utvidet 2: hele gruppen. Setningen sier hva som faktisk gjelder.
+    fylke gis når to kommuner heter det samme: «Herøy i Møre og Romsdal», så setningen ikke får to
+    parenteser etter hverandre. alene er sann når kommunen er den eneste i KOSTRA-gruppen sin. Da er
+    kommunetypen ingen sammenligning med andre kommuner, og setningen sier det.
     """
     stor, liten = _GRUPPEORD[gruppe], _GRUPPEORD_SMAA[gruppe]
     med = " med " if gruppe in ("gs", "vgs") else " og "
@@ -311,12 +411,16 @@ def regeltekst(gruppe, utvidet, baandtekst=None, kommune=None, kostrakode=None, 
         if profil is None:
             return f"{stor} med {baandtekst}, fordi elevtallet ikke sier hvilke utdanningsprogram skolen har"
         return f"{stor} med {baandtekst}, fordi færre enn {MINSTE_LIKE} slike skoler har {PROFILNAVN[profil]}"
-    sammenlignbare = (f"kommuner Statistisk sentralbyrå regner som sammenlignbare med {kommune} "
-                      f"(KOSTRA-gruppe {kostrakode})")
+    sted = f"{kommune} i {fylke}" if fylke else kommune
+    if alene:
+        sammenlignbare = f"{sted}, som er eneste kommune i KOSTRA-gruppe {kostrakode} hos Statistisk sentralbyrå"
+    else:
+        sammenlignbare = (f"kommuner Statistisk sentralbyrå regner som sammenlignbare med {sted} "
+                          f"(KOSTRA-gruppe {kostrakode})")
     if utvidet == 0:
         return f"{stor}{med}{baandtekst}, i {sammenlignbare}"
     if kostrakode is None:
-        return f"{stor}{med}{baandtekst}, i hele landet, fordi {kommune} ikke har noen KOSTRA-gruppe"
+        return f"{stor}{med}{baandtekst}, i hele landet, fordi {sted} ikke har noen KOSTRA-gruppe"
     return (f"{stor}{med}{baandtekst}, i hele landet, fordi færre enn {MINSTE_LIKE} slike skoler ligger i "
             f"{sammenlignbare}")
 
@@ -349,10 +453,11 @@ _ETTER_Z = str.maketrans({"æ": "{", "ø": "|", "å": "}"})
 def sorteringsnokkel(navn):
     """Nøkkel for norsk alfabetisk rekkefølge uten hensyn til store og små bokstaver: æ, ø og å sist.
 
-    Andre tegn med aksent sorteres som grunnbokstaven (é som e, ü som u).
+    Andre tegn med aksent sorteres som grunnbokstaven (é som e, ü som u). Navnet settes først sammen
+    (NFC), så en «å» skrevet som a med løs ring sorteres som å og ikke som a.
     """
     ut = []
-    for tegn in navn.casefold():
+    for tegn in unicodedata.normalize("NFC", navn).casefold():
         if tegn in "æøå":
             ut.append(tegn)
         else:
@@ -372,15 +477,49 @@ def avstand_km(a, b):
 
 # ---------------------------------------------------------------- det som aldri skal ut
 
-_TELEFON = re.compile(r"(?<!\d)(?:\+47 ?)?(?:\d{8}|\d{2} \d{2} \d{2} \d{2}|\d{3} \d{2} \d{3})(?!\d)")
-_PERSONLEDD = re.compile(r"(?:\bc/o\b|\bv/|\batt(?:n)?\b[.:]?|\bpostboks\b|\bpb\.? ?\d)", re.IGNORECASE)
+# Åtte siffer på rad, i par (22 33 44 55), som 3+2+3 (913 45 678) eller 4+4 (2233 4455), med mellomrom,
+# punktum eller bindestrek mellom gruppene, med eller uten +47 foran. Samme skilletegn hele veien.
+# To årstall etter hverandre («2021-2022») er ikke et telefonnummer.
+_TELEFON = re.compile(r"(?<![\d.,])(?:\+47[ -]?)?(?:\d{8}|\d{2}([ .-])\d{2}\1\d{2}\1\d{2}|\d{3}([ .-])\d{2}\2\d{3}"
+                      r"|(?!(?:19[89]\d|20[0-3]\d)[ -](?:19[89]\d|20[0-3]\d))\d{4}[ -]\d{4})(?!\d)")
+_NETTADRESSE = re.compile(r"https?://[^\s\"<>]+")
+_POSTLEDD = re.compile(r"(?i)(\bpostboks\b|\bpost ?box\b|\bp\.?b\.? ?\d|\bpb\b|\bboks \d|\bserviceboks\b|\bpostadresse\b)")
+_PERSONLEDD = re.compile(r"(?i)(\bc/o\b|\bv/|\batt(?:n)?\b[.:]?|\bkontaktperson\b|\bkontakt:|\bdaglig leder\b|"
+                         r"\bstyreleder\b|\binnehaver\b|\btlf\b|\btelefon\b(?!veien|vegen)|\be-?post\b)")
+# En tittel foran et navn. «Rektorveien 10» og «Rektor Berntsens gate 9» er gatenavn og slipper gjennom.
+_TITTEL = re.compile(r"(?i)\b(rektor|styrer|inspektør|avdelingsleder|skoleleder)\b"
+                     r"(?!\s+\S+s\s+(?:gate|gata|vei|veg|veien|vegen|plass|allé|alle)\b)")
+# Ord som viser at et navn er en skole eller en organisasjon og ikke en person.
+_ORGORD = re.compile(
+    r"(?i)(\bkommune\b|\bfylkeskommune\b|\bherad\b|\bsuohkan\b|\bgielda\b|\btjïelte\b|\blokalstyre\b|"
+    r"\bas\b|\ba/s\b|\bsa\b|\bba\b|\bsti\b|\biks\b|\bkf\b|\bstiftelse|\bstifting|\bforening|\bassociation\b|"
+    r"lag\b|skole|skule|skuvla|skuvle|skåvllå|school|gymnas|\bvgs\b|videregående|vidaregåande|akademi|college|lycee|"
+    r"montessori|steiner|waldorf|"
+    r"oppvekst|senter\b|sentret\b|\bgard\b|opplæring|læring|\btun\b|\bskoler\b|\bskular\b|utdanning|"
+    r"\bstaten\b|departement|direktorat|\bkirke|\bmenighet|\bmisjon|samfunn|\bfond\b|\blegat\b)")
 
 
 def ser_ut_som_telefon(tekst):
-    """Sann når teksten har åtte siffer på rad eller i vanlige telefongrupper."""
-    return bool(tekst) and _TELEFON.search(tekst) is not None
+    """Sann når teksten har åtte siffer på rad eller i vanlige telefongrupper. En ren nettadresse er
+    ikke et telefonnummer, selv om den har åtte siffer i seg."""
+    if not tekst or _NETTADRESSE.fullmatch(tekst):
+        return False
+    return _TELEFON.search(tekst) is not None
 
 
 def har_person_eller_postledd(tekst):
-    """Sann når en gateadresse har «c/o», «v/», «att» eller postboks i seg."""
-    return bool(tekst) and _PERSONLEDD.search(tekst) is not None
+    """Sann når et navn eller en gateadresse har postboks, «c/o», «v/», «att», kontaktperson, telefon,
+    e-post eller en tittel foran et navn i seg."""
+    return bool(tekst) and (_POSTLEDD.search(tekst) is not None or _PERSONLEDD.search(tekst) is not None
+                            or _TITTEL.search(tekst) is not None)
+
+
+def mangler_organisasjonsord(navn):
+    """Sann når et skolenavn eller eiernavn ikke har noe ord som viser at det er en skole eller en
+    organisasjon. Et slikt navn kan være et personnavn og må leses av et menneske."""
+    return bool(navn) and _ORGORD.search(navn) is None
+
+
+def oppdiktet_i_tekst(tekst, navn):
+    """Sann når det oppdiktede navnet står som hele ord inne i teksten, uten hensyn til store og små bokstaver."""
+    return re.search(r"(?<![\wæøåÆØÅ])" + re.escape(navn) + r"(?![\wæøåÆØÅ])", tekst, re.IGNORECASE) is not None
