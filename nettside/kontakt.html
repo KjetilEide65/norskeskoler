@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kontakt oss – Norske skoler</title>
+<link rel="icon" href="assets/ikon.svg">
+<link rel="stylesheet" href="assets/stil.css">
+<link rel="stylesheet" href="assets/kontakt.css">
+</head>
+<body data-side="kontakt">
+<header data-topp></header>
+<main id="innhold">
+
+<div class="sidehode">
+  <div class="ramme">
+    <span class="overlinje">Kontakt oss</span>
+    <h1>Skriv til oss</h1>
+    <p class="ingress">Har du funnet en feil, har du et forslag, eller lurer du på noe? Vi vil gjerne høre fra deg.</p>
+  </div>
+</div>
+
+<div class="ramme seksjon seksjon--tett">
+<div class="kontakt">
+  <div>
+    <noscript><p class="infoboks">Skjemaet trenger JavaScript.</p></noscript>
+    <form id="kontaktskjema" class="kort kort--flat kontakt__skjema" novalidate>
+      <fieldset class="felt kontakt__typer"><legend>Hva gjelder det? <span>(valgfritt)</span></legend>
+        <div class="km-typer">
+          <label><input type="radio" name="type" value="feil"><span>Feil eller mangel</span></label>
+          <label><input type="radio" name="type" value="forslag"><span>Forslag</span></label>
+          <label><input type="radio" name="type" value="sporsmal"><span>Spørsmål</span></label>
+          <label><input type="radio" name="type" value="ros"><span>Dette liker jeg</span></label>
+        </div>
+      </fieldset>
+      <div class="felt"><label for="k-tekst">Melding</label>
+        <textarea id="k-tekst" name="tekst" rows="8" maxlength="7500" required aria-describedby="k-tekst-hjelp k-tekst-feil"></textarea>
+        <p class="mikro" id="k-tekst-hjelp">Gjelder det et tall, så skriv gjerne hvilken skole og hva du mener er feil. Ikke skriv om enkeltelever.</p>
+        <p class="kontakt__feltfeil" id="k-tekst-feil" role="alert" hidden></p></div>
+      <div class="kontakt__to">
+        <div class="felt"><label for="k-navn">Navn <span>(valgfritt)</span></label><input type="text" id="k-navn" name="navn" maxlength="100" autocomplete="name"></div>
+        <div class="felt"><label for="k-epost">E-post <span>(hvis du vil ha svar)</span></label><input type="email" id="k-epost" name="epost" maxlength="200" autocomplete="email" aria-describedby="k-epost-feil">
+          <p class="kontakt__feltfeil" id="k-epost-feil" role="alert" hidden></p></div>
+      </div>
+      <div class="kontakt__skjult" aria-hidden="true"><label for="k-nettsted">La dette feltet stå tomt</label><input type="text" id="k-nettsted" name="nettsted" tabindex="-1" autocomplete="off"></div>
+      <div><button type="submit" class="knapp knapp--primar" id="k-send">Send melding</button></div>
+    </form>
+    <div id="k-svar" aria-live="polite"></div>
+  </div>
+  <aside class="kontakt__om">
+    <h2>Godt å vite</h2>
+    <ul class="punkter">
+      <li>Meldingen går på e-post til Akademiet, som eier norskeskoler.no.</li>
+      <li>Vi bruker e-postadressen din bare til å svare deg.</li>
+      <li>Tallene vises slik kilden har publisert dem. Er feilen i kilden, kan vi ikke rette tallet selv, men vi kan la være å vise det.</li>
+      <li>Gjelder det opptak, elevplass eller andre ting ved en skole, må du kontakte skolen.</li>
+    </ul>
+    <p><a class="pil" href="om-tallene.html">Les om tallene</a></p>
+  </aside>
+</div>
+</div>
+
+</main>
+<footer data-bunn></footer>
+<script src="assets/kjerne.js"></script>
+<script src="assets/kommentar-oppsett.js"></script>
+<script src="assets/melding.js"></script>
+<script src="assets/side-kontakt.js"></script>
+<script src="assets/kommentar.js"></script>
+</body>
+</html>

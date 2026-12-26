@@ -185,10 +185,13 @@ python3 -m http.server 8000 --directory nettside
 
 ## Kommentarer og feilmeldinger
 
-Hver del av en side som er merket med `data-km`, får en knapp, «Kommenter». Kommentarene lagres i nettleseren
-til den som skriver, og leveres slik `nettside/assets/kommentar-oppsett.js` sier: samlet i én e-post, eller
-rett inn i et skjema. «Kopier alle» virker uansett. Slik melder leserne feil i prøveversjonen. Navnet er frivillig.
-E-posten går til adressen i oppsettet og har emnet «[norskeskoler.no] Kommentarer og feilmeldinger».
+Kontaktsiden (`kontakt.html`) og kommentarpanelet sender meldinger med `nettside/assets/melding.js` til adressen `mottak` i
+`nettside/assets/kommentar-oppsett.js`. Mottaket er et lite WordPress-tillegg på norskeskoler.no, som sender hver melding på
+e-post til eieren og ikke lagrer noe. E-postadressen står bare i tillegget. Svarer ikke mottaket, får leseren beskjed om at
+meldingen ikke er sendt, og lenke til siden `reserve`.
+
+Hver del av en side som er merket med `data-km`, får en knapp, «Kommenter». Leseren kan sende med en gang, eller lagre flere
+kommentarer i nettleseren og sende dem samlet. Navn og e-post er frivillig.
 
 `versjon` i oppsettet (nå `prove-1`) er med i nøklene kommentarene lagres under. Når den endres, starter alle med en tom
 liste, og eldre kommentarer blir liggende urørt i nettleseren uten å bli vist. Bytt den bare når det er meningen.

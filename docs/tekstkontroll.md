@@ -624,3 +624,11 @@ Ingen nye kilder er lest. Skoleåret kommer fra datafilen.
 | Skolesiden og fylke | «Noen svært små programområder er ikke med i oversikten …» | Vurdert fra før. Fem skoler har elever på et program uten at området står i listen | belagt |
 | Programområder | «Programområdene skolen hadde elever på i skoleåret som står ved listen.» og «Listen viser hvor det gikk elever i det skoleåret. …» | Tallene er fra 2025-26. Den gamle teksten sa «nå» | rettet |
 | Søket | «Søket finner ikke fag eller utdanningsprogram. … Søk etter fylket, og velg utdanningsprogram på fylkessiden.» | Beskriver nettstedet | belagt |
+
+## 14. Opptellingen av Elevundersøkelsen (26.12.2026)
+
+| Sted | Ny tekst | Grunnlag | Dom |
+|---|---|---|---|
+| Kort oversikt, «Om tallene» | «Vi regner ikke ut et snitt, for det fraråder Utdanningsdirektoratet.» | «Om statistikken» for Elevundersøkelsen, sitert ordrett i B7 | belagt |
+| Kort oversikt | «… temaer over landet», «omtrent som landet», «under landet» | Teller feltet `nv` i skolefilen, etter reglene i B5 | belagt |
+| «Om tallene» | «Temaene henger sammen. …» | Følger av at de samme elevene svarer på alle temaene | egen vurdering |

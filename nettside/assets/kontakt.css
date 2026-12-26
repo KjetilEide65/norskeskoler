@@ -1,0 +1,23 @@
+/* Kontaktsiden. Bygger på stil.css. */
+.kontakt { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px; align-items: start; }
+@media (max-width: 860px) { .kontakt { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.kontakt__skjema { display: grid; gap: 22px; padding: clamp(18px, 3vw, 32px); }
+.kontakt__skjema[hidden] { display: none; }
+.kontakt .felt label, .kontakt legend { font-size: 1rem; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--blekk); margin-bottom: 8px; padding: 0; }
+.kontakt .felt label span, .kontakt legend span { font-weight: 400; color: var(--blekk-2); }
+.kontakt .felt .km-typer label { font-size: inherit; margin: 0; }
+.kontakt .felt .km-typer label span { font-weight: 550; color: inherit; font-size: .95rem; }
+.kontakt .km-typer input:checked + span { color: #fff; }
+.kontakt fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.kontakt .felt input, .kontakt .felt textarea { font-size: 1rem; }
+.kontakt .felt [aria-invalid="true"] { border-color: #8A1C1C; box-shadow: 0 0 0 1px #8A1C1C; }
+.kontakt textarea { min-height: 190px; }
+.kontakt .mikro { margin-top: 6px; }
+.kontakt__to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 22px; }
+.kontakt__feltfeil { margin-top: 6px; color: #8A1C1C; font-weight: 600; font-size: .92rem; }
+.kontakt__skjult { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.kontakt__om h2 { font-size: 1.25rem; }
+.kontakt__om .punkter { margin: 14px 0 18px; display: grid; gap: 10px; }
+.kontakt__takk, .kontakt__feil { background: var(--flate); border: 1px solid var(--linje); border-left: 4px solid var(--merke); border-radius: var(--r-m); padding: 22px 24px; display: grid; gap: 12px; }
+.kontakt__feil { border-left-color: #8A1C1C; margin-top: 18px; }
+.kontakt__takk h2:focus { outline: none; }

@@ -1,29 +1,25 @@
 /* Kommentarer og feilmeldinger i prøveversjonen. Ikke en del av designet.
-   Hver seksjon som er merket med data-km får en «Kommenter»-knapp. Kommentarene lagres i nettleseren
-   til den som skriver, og leveres slik kommentar-oppsett.js sier: til et skjema, eller samlet som e-post.
+   Hver seksjon som er merket med data-km får en «Kommenter»-knapp. Leseren kan sende med en gang, eller lagre flere kommentarer i
+   nettleseren og sende dem samlet. melding.js sender dem til mottaket i kommentar-oppsett.js.
 
    Regler som skal holde:
-   - Ingen kommentar merkes som sendt uten at den var med i det som ble sendt, og uten at brukeren har bekreftet.
+   - En kommentar merkes som sendt bare når mottaket har svart at den er sendt.
    - Tekst som står i feltet, tas vare på: den lagres som utkast mens man skriver, og tas med når man sender.
-   - Navnet er frivillig. Mangler det, står det «ikke oppgitt» i e-posten.
-   - Lagringsnøklene har versjonen fra kommentar-oppsett.js i seg. Kommentarer fra en annen versjon blandes derfor aldri inn,
-     men de ligger urørt i nettleseren.
-   - E-postlenken kuttes aldri. Blir den for lang, kopieres kommentarene, og brukeren limer dem inn. */
+   - Navn og e-post er frivillig.
+   - Lagringsnøklene har versjonen fra kommentar-oppsett.js i seg. Kommentarer fra en annen versjon blandes derfor aldri inn. */
 (function () {
   "use strict";
-  const O = Object.assign({ versjon: "prove-1", levering: "epost", epost: { til: "" }, skjema: { url: "", felt: {} } }, window.KOMMENTAR_OPPSETT || {});
+  const O = Object.assign({ versjon: "prove-1" }, window.KOMMENTAR_OPPSETT || {}), N = window.NSMelding;
   const ROT = "ns-" + O.versjon + "-", UTKASTROT = ROT + "utkast:";
-  const NOKKEL = ROT + "kommentarer", NAVN = ROT + "navn", UTKAST = UTKASTROT + (document.body.dataset.side || "ukjent"), APEN = ROT + "panel";
-  const MAKS_LENKE = 1900; // lengste e-postlenke vi stoler på at alle e-postprogrammer tar imot (målt etter koding)
+  const NOKKEL = ROT + "kommentarer", NAVN = ROT + "navn", EPOST = ROT + "epost", UTKAST = UTKASTROT + (document.body.dataset.side || "ukjent"), APEN = ROT + "panel";
+  const MAKS_TEKST = 7500; // mer enn dette deles på flere meldinger. Mottaket tar imot høyst 8000 tegn
   const BRED = 1100;       // fra denne bredden skyves siden til side i stedet for å dekkes av panelet
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const side = document.body.dataset.side || "ukjent";
-  const SIDENAVN = { forside: "Forside", skole: "Skoleside", kommune: "Kommuneside", fylke: "Fylkesside", lister: "Lister", sammenlign: "Sammenlign", omtallene: "Om tallene" };
-  const TYPER = { feil: "Feil eller mangel", forslag: "Forslag", sporsmal: "Spørsmål", ros: "Dette liker jeg" };
-  const skjemaKlart = O.levering === "skjema" && O.skjema && O.skjema.url;
-  const til = (O.epost && O.epost.til) || "";
+  const SIDENAVN = { forside: "Forside", skole: "Skoleside", kommune: "Kommuneside", fylke: "Fylkesside", lister: "Lister", sammenlign: "Sammenlign", omtallene: "Om tallene", kontakt: "Kontakt oss" };
+  const TYPER = N.TYPER;
 
   /* ---------- Lagring, med kontroll av at det faktisk ble lagret ---------- */
   let minne = null, lagringOk = true;
@@ -32,7 +28,7 @@
   function les(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function skriv(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { lagringOk = false; } }
 
-  let panel, valgt = "", redigerer = null, venter = null, angre = null;
+  let panel, valgt = "", redigerer = null, sender = false, angre = null;
   const felt = (id) => $("#" + id, panel);
 
   function seksjoner() { return $$("[data-km]").map((el) => ({ id: el.dataset.km, tittel: el.dataset.kmTittel || el.dataset.km, el })); }
@@ -98,34 +94,33 @@
       '<div class="km-kropp">' +
       '<p class="km-varsel" id="km-lagringsfeil" role="alert" hidden>Nettleseren din lar oss ikke lagre kommentarer. Send eller kopier dem før du går videre, ellers kan de forsvinne.</p>' +
       '<form class="km-skjema" novalidate>' +
-      '<div class="felt"><label for="km-navn">Navnet ditt (frivillig)</label><input type="text" id="km-navn" autocomplete="name"></div>' +
+      '<div class="felt"><label for="km-navn">Navnet ditt (frivillig)</label><input type="text" id="km-navn" autocomplete="name" maxlength="100"></div>' +
       '<div class="felt"><label for="km-seksjon">Hva gjelder det?</label><select id="km-seksjon"></select><p class="mikro" id="km-laast" hidden></p></div>' +
       '<div class="felt"><span class="etikett">Hva slags kommentar er det? (frivillig)</span><div class="km-typer">' + Object.keys(TYPER).map((k) => '<label><input type="radio" name="km-type" value="' + k + '"><span>' + TYPER[k] + "</span></label>").join("") + "</div></div>" +
-      '<div class="felt"><label for="km-tekst">Kommentar</label><textarea id="km-tekst" required aria-describedby="km-teksthjelp" placeholder="Hva er feil, eller hva kan bli bedre?"></textarea><p class="mikro" id="km-teksthjelp">Ikke skriv om enkeltelever eller andre personer.</p></div>' +
-      '<div class="rad" style="--gap:8px"><button class="knapp knapp--primar knapp--liten" type="submit" id="km-lagre">Lagre kommentar</button><button class="knapp knapp--tekst knapp--liten" type="button" id="km-avbryt" hidden>Avbryt</button></div>' +
+      '<div class="felt"><label for="km-tekst">Kommentar</label><textarea id="km-tekst" required maxlength="5000" aria-describedby="km-teksthjelp" placeholder="Hva er feil, eller hva kan bli bedre?"></textarea><p class="mikro" id="km-teksthjelp">Ikke skriv om enkeltelever eller andre personer.</p></div>' +
+      '<div class="felt"><label for="km-epost">E-post (hvis du vil ha svar)</label><input type="email" id="km-epost" autocomplete="email" maxlength="200"></div>' +
+      '<div class="rad" style="--gap:8px"><button class="knapp knapp--primar knapp--liten" type="submit" id="km-lagre">Send</button><button class="knapp knapp--sekundar knapp--liten" type="button" id="km-flere">Lagre og skriv flere</button><button class="knapp knapp--tekst knapp--liten" type="button" id="km-avbryt" hidden>Avbryt</button></div>' +
       '<p class="km-melding" id="km-skjemamelding" role="status" aria-live="polite"></p><p class="mikro" id="km-andreutkast" hidden></p></form>' +
-      '<div><h3 style="font-size:.95rem;margin-bottom:10px">Dine kommentarer <span class="mikro" id="km-teller"></span></h3><ul class="km-liste"></ul><p class="mikro" id="km-tom">Du har ikke skrevet noen kommentarer ennå. Trykk «Kommenter» på en del av siden, eller skriv om hele siden her. Ingenting sendes før du selv trykker Send.</p></div>' +
+      '<div><h3 style="font-size:.95rem;margin-bottom:10px">Dine kommentarer <span class="mikro" id="km-teller"></span></h3><ul class="km-liste"></ul><p class="mikro" id="km-tom">Du har ikke skrevet noen kommentarer ennå. Trykk «Kommenter» på en del av siden, eller skriv om hele siden her. Ingenting sendes før du trykker Send.</p></div>' +
       "</div>" +
       '<div class="km-fot" id="km-fot" hidden>' +
       '<div id="km-vanlig"><p class="liten" id="km-hvordan"></p><div class="rad"><button class="knapp knapp--primar knapp--liten" type="button" id="km-send"></button><button class="knapp knapp--sekundar knapp--liten" type="button" id="km-kopier">Kopier alle</button></div>' +
       '<p class="mikro" id="km-utvei" hidden></p></div>' +
-      '<div id="km-bekreft" hidden><p class="liten" id="km-bekrefttekst"></p><div class="rad"><button class="knapp knapp--primar knapp--liten" type="button" id="km-ja">Ja, den er sendt</button><button class="knapp knapp--sekundar knapp--liten" type="button" id="km-nei">Nei, ikke ennå</button></div><p class="mikro" id="km-bekrefthjelp"></p></div>' +
       '<textarea id="km-reserve" class="km-reserve" readonly hidden aria-label="Kommentarene dine som tekst. Merk alt og kopier."></textarea>' +
       '<p class="km-melding" id="km-fotmelding" role="status" aria-live="polite"></p></div>';
     document.body.appendChild(panel);
 
     $("[data-km-lukk]", panel).addEventListener("click", () => lukk(true));
-    $(".km-skjema", panel).addEventListener("submit", (e) => { e.preventDefault(); lagreKommentar(); });
+    $(".km-skjema", panel).addEventListener("submit", (e) => { e.preventDefault(); if (redigerer) lagreKommentar(); else if (!felt("km-tekst").value.trim()) lagreKommentar(); else send(); });
+    felt("km-flere").addEventListener("click", () => { if (lagreKommentar()) felt("km-tekst").focus(); });
     felt("km-avbryt").addEventListener("click", () => { redigerer = null; felt("km-tekst").value = ""; velgType(""); lagreUtkast(); tegnPanel(); });
     felt("km-seksjon").addEventListener("change", (e) => { valgt = e.target.value; lagreUtkast(); marker(true); });
     felt("km-tekst").addEventListener("input", lagreUtkast);
     $$('input[name="km-type"]', panel).forEach((r) => r.addEventListener("change", lagreUtkast));
     felt("km-navn").addEventListener("change", () => skriv(NAVN, felt("km-navn").value.trim()));
-    felt("km-kopier").addEventListener("click", () => { taMedUlagret(); const alle = hent(); kopier(somTekst(alle), "Kopiert" + (til ? ". Lim inn i en e-post til " + til + "." : ". Lim inn i en e-post eller melding.")); tegnPanel(); });
+    felt("km-epost").addEventListener("change", () => skriv(EPOST, felt("km-epost").value.trim()));
+    felt("km-kopier").addEventListener("click", () => { taMedUlagret(); kopier(somTekst(hent()), "Kopiert."); tegnPanel(); });
     felt("km-send").addEventListener("click", send);
-    felt("km-ja").addEventListener("click", () => bekreft(true));
-    felt("km-nei").addEventListener("click", () => bekreft(false));
-    felt("km-utvei").addEventListener("click", (e) => { if (e.target.closest("[data-kopier-adresse]")) kopier(til, "Adressen er kopiert."); });
     felt("km-fotmelding").addEventListener("click", (e) => { if (e.target.closest("[data-angre]") && angre) { const alle = hent(); alle.splice(Math.min(angre.plass, alle.length), 0, angre.k); lagre(alle); angre = null; felt("km-fotmelding").textContent = ""; tegnPanel(); merk(); } });
     $(".km-liste", panel).addEventListener("click", (e) => {
       const b = e.target.closest("button[data-id]"); if (!b) return;
@@ -174,12 +169,13 @@
   function tegnPanel() {
     const alle = hent(), usendt = alle.filter((k) => !k.sendt);
     if (!felt("km-navn").value) felt("km-navn").value = les(NAVN);
+    if (!felt("km-epost").value) felt("km-epost").value = les(EPOST);
     const red = redigerer && alle.find((x) => x.id === redigerer);
     const annenSide = red && red.side !== side;
     felt("km-seksjon").innerHTML = '<option value="">Hele siden: ' + esc(SIDENAVN[side] || side) + "</option>" + seksjoner().map((s) => '<option value="' + esc(s.id) + '"' + (s.id === valgt ? " selected" : "") + ">" + esc(s.tittel) + "</option>").join("");
     felt("km-seksjon").hidden = !!annenSide; felt("km-laast").hidden = !annenSide;
     if (annenSide) felt("km-laast").textContent = (SIDENAVN[red.side] || red.side) + (red.seksjonstittel ? " › " + red.seksjonstittel : "") + " (kommentaren hører til en annen side)";
-    felt("km-lagre").textContent = redigerer ? "Lagre endringen" : skjemaKlart ? "Send kommentar" : "Lagre kommentar";
+    felt("km-lagre").textContent = redigerer ? "Lagre endringen" : "Send"; felt("km-flere").hidden = !!redigerer;
     felt("km-avbryt").hidden = !redigerer;
     felt("km-teller").textContent = alle.length ? "(" + alle.length + ")" : "";
     felt("km-tom").hidden = alle.length > 0;
@@ -191,17 +187,10 @@
       "<p>" + (TYPER[k.type] ? "<b>" + esc(TYPER[k.type]) + ":</b> " : "") + esc(k.tekst) + '</p><div class="km-handl"><button type="button" data-h="endre" data-id="' + k.id + '">Endre</button><button type="button" data-h="slett" data-id="' + k.id + '">Slett</button>' + (k.sendt ? '<button type="button" data-h="usendt" data-id="' + k.id + '">Send på nytt</button>' : "") + "</div></li>").join("");
     // Bunnfeltet vises bare når det finnes noe å sende eller kopiere.
     felt("km-fot").hidden = alle.length === 0 && !felt("km-fotmelding").textContent;
-    felt("km-vanlig").hidden = !!venter; felt("km-bekreft").hidden = !venter;
-    const send = felt("km-send"), hvordan = felt("km-hvordan"), utvei = felt("km-utvei");
-    if (skjemaKlart) {
-      hvordan.textContent = usendt.length ? usendt.length + " kommentar" + (usendt.length > 1 ? "er" : "") + " er ikke sendt ennå." : "Alle kommentarene dine er sendt. Takk!";
-      send.hidden = usendt.length === 0; send.textContent = "Send " + usendt.length + " på nytt"; utvei.hidden = true;
-    } else {
-      hvordan.textContent = usendt.length ? "Når du er ferdig, sender du kommentarene samlet som én e-post" + (til ? " til " + til + "." : ".") : "Alle kommentarene dine er merket som sendt. Takk!";
-      send.hidden = usendt.length === 0; send.textContent = "Send på e-post (" + usendt.length + ")";
-      utvei.hidden = usendt.length === 0 || !til;
-      utvei.innerHTML = "Åpner ikke e-posten seg? Trykk «Kopier alle» og lim inn i en e-post til " + esc(til) + '. <button type="button" class="km-lenke" data-kopier-adresse>Kopier adressen</button>';
-    }
+    const send = felt("km-send"), n = usendt.length;
+    felt("km-hvordan").textContent = n ? (n === 1 ? "Én kommentar er" : n + " kommentarer er") + " lagret her, men ikke sendt." : "Alle kommentarene dine er sendt. Takk!";
+    send.hidden = !n; send.textContent = sender ? "Sender …" : n === 1 ? "Send kommentaren" : "Send alle (" + n + ")";
+    send.disabled = felt("km-lagre").disabled = sender;
     felt("km-kopier").hidden = alle.length === 0;
     marker(false);
   }
@@ -241,8 +230,8 @@
     if (!ok) { tegnPanel(); melding("km-skjemamelding", "Kommentaren kunne ikke lagres i nettleseren. Teksten står fortsatt i feltet. Bruk «Kopier alle» eller send den nå.", true); merk(); return true; }
     redigerer = null; felt("km-tekst").value = ""; skriv(UTKAST, "");
     velgType("");
-    if (skjemaKlart) sendSkjema([k]).then((sendt) => { tegnPanel(); merk(); melding("km-skjemamelding", sendt ? "Takk! Kommentaren er sendt." : "Kommentaren er lagret her, men ble ikke sendt. Prøv «Send på nytt» nederst.", !sendt); });
-    else { tegnPanel(); merk(); if (!stille) { melding("km-skjemamelding", "Kommentaren er lagret, men ikke sendt. Trykk «" + felt("km-send").textContent + "» under for å sende den til oss."); felt("km-send").scrollIntoView({ block: "nearest" }); } }
+    tegnPanel(); merk();
+    if (!stille) melding("km-skjemamelding", "Kommentaren er lagret, men ikke sendt.");
     return true;
   }
   /* Tar med tekst som står i feltet uten å være lagret. */
@@ -251,18 +240,15 @@
   /* Navnet som står i feltet nå. Er det tatt bort, brukes ikke et navn fra eldre kommentarer. */
   const avsender = () => felt("km-navn").value.trim();
   function somTekst(liste) {
-    return "Kommentarer og feilmeldinger til norskeskoler.no (" + O.versjon + ")\nFra: " + (avsender() || "ikke oppgitt") + "\n\n" +
+    return "Kommentarer og feilmeldinger (" + O.versjon + ")\n\n" +
       liste.map((k, i) => (i + 1) + ". [" + (SIDENAVN[k.side] || k.side) + (k.seksjonstittel ? " › " + k.seksjonstittel : "") + "]" + (TYPER[k.type] ? " " + TYPER[k.type] : "") + (k.endret ? " (endret, erstatter tidligere versjon)" : "") + "\n" + k.tekst + "\n(" + k.url + ")").join("\n\n") + "\n";
   }
 
-  function sendSkjema(liste) {
-    const f = O.skjema.felt || {};
-    return Promise.all(liste.map((k) => {
-      const data = new URLSearchParams();
-      const sett = (navn, verdi) => { if (navn) data.append(navn, verdi || ""); };
-      sett(f.navn, k.navn); sett(f.side, SIDENAVN[k.side] || k.side); sett(f.seksjon, k.seksjonstittel || "Hele siden"); sett(f.type, TYPER[k.type] || k.type); sett(f.tekst, k.tekst); sett(f.lenke, k.url); sett(f.versjon, k.versjon);
-      return fetch(O.skjema.url, { method: "POST", mode: "no-cors", body: data }).then(() => { k.sendt = true; return true; }).catch(() => false);
-    })).then((svar) => { const alle = hent(); liste.forEach((k) => { const x = alle.find((y) => y.id === k.id); if (x) x.sendt = k.sendt; }); lagre(alle); return svar.every(Boolean); });
+  /* Deler kommentarene i meldinger som mottaket tar imot. En kommentar deles aldri i to. */
+  function bunker(liste) {
+    const ut = [];
+    liste.forEach((k) => { const b = ut[ut.length - 1]; if (b && somTekst(b.concat(k)).length <= MAKS_TEKST) b.push(k); else ut.push([k]); });
+    return ut;
   }
 
   /* Kopierer i samme brukerhandling. Går det ikke, vises teksten slik at den kan merkes og kopieres for hånd. */
@@ -277,31 +263,32 @@
     return ok;
   }
 
+  /* Sender alt som ikke er sendt, også teksten som står i feltet. Stopper ved første feil, så ingenting merkes som sendt uten å være det. */
   function send() {
+    if (sender) return;
+    const epost = felt("km-epost").value.trim(), utvei = felt("km-utvei");
+    if (!N.gyldigEpost(epost)) { melding("km-skjemamelding", "E-postadressen ser ikke riktig ut.", true); felt("km-epost").focus(); return; }
+    skriv(EPOST, epost);
     if (!taMedUlagret()) return;
-    const alle = hent(), usendt = alle.filter((k) => !k.sendt);
+    const usendt = hent().filter((k) => !k.sendt);
     if (!usendt.length) return;
-    if (skjemaKlart) { sendSkjema(usendt).then((ok) => { tegnPanel(); merk(); melding("km-fotmelding", ok ? "Alt er sendt. Takk!" : "Noe ble ikke sendt. Sjekk nettforbindelsen og prøv igjen.", !ok); }); return; }
-    const navn = avsender(), emne = "[norskeskoler.no] Kommentarer og feilmeldinger" + (navn ? " fra " + navn : "");
-    const tekst = somTekst(usendt), hode = "mailto:" + encodeURIComponent(til) + "?subject=" + encodeURIComponent(emne) + "&body=";
-    let lenke = hode + encodeURIComponent(tekst), limInn = false;
-    if (lenke.length > MAKS_LENKE) {
-      // For langt til å fylles inn automatisk: kopier alt, og be brukeren lime inn. Ingenting kuttes.
-      limInn = true; kopier(tekst, "");
-      lenke = hode + encodeURIComponent("Kommentarene mine er kopiert. Jeg limer dem inn her:\n\n");
-    }
-    const a = document.createElement("a"); a.href = lenke; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove();
-    venter = { ider: usendt.map((k) => k.id), limInn: limInn };
-    felt("km-bekrefttekst").textContent = limInn
-      ? "Kommentarene er kopiert, og en e-post er åpnet. Lim dem inn i e-posten (Ctrl+V, eller hold fingeren i tekstfeltet og velg Lim inn) og trykk Send. Ble e-posten sendt?"
-      : "En e-post med " + (usendt.length === 1 ? "kommentaren din" : "alle " + usendt.length + " kommentarene") + " er åpnet i e-postprogrammet ditt. Trykk Send der. Ble e-posten sendt?";
-    felt("km-bekrefthjelp").textContent = til ? "Åpnet det seg ingen e-post? Svar nei, trykk «Kopier alle» og lim inn i en e-post til " + til + "." : "Åpnet det seg ingen e-post? Svar nei og bruk «Kopier alle».";
-    tegnPanel(); felt("km-ja").focus();
-  }
-  function bekreft(sendt) {
-    if (venter && sendt) { const alle = hent(); alle.forEach((k) => { if (venter.ider.includes(k.id)) { k.sendt = true; k.endret = false; } }); lagre(alle); }
-    venter = null; tegnPanel(); merk();
-    melding("km-fotmelding", sendt ? "Takk for innspillene!" : "Kommentarene står fortsatt som ikke sendt.");
+    sender = true; utvei.hidden = true; tegnPanel();
+    bunker(usendt).reduce((foer, b) => foer.then((feil) => {
+      if (feil) return feil;
+      const en = b.length === 1 ? b[0] : null;
+      return N.send({ tekst: somTekst(b), navn: avsender(), epost: epost, type: en ? en.type : "", gjelder: en ? (SIDENAVN[en.side] || en.side) + (en.seksjonstittel ? ", " + en.seksjonstittel : "") : b.length + " kommentarer", side: en ? en.url : "" }).then((svar) => {
+        if (!svar.sendt) return svar.feil;
+        const alle = hent(); alle.forEach((k) => { if (b.some((x) => x.id === k.id && x.tekst === k.tekst)) { k.sendt = true; k.endret = false; } }); lagre(alle);
+        return "";
+      });
+    }), Promise.resolve("")).then((feil) => {
+      sender = false; tegnPanel(); merk();
+      melding("km-skjemamelding", feil ? "" : "Takk! Kommentaren er sendt.");
+      melding("km-fotmelding", feil ? feil + " Kommentarene ligger fortsatt her. Prøv igjen om litt." : "", !!feil);
+      utvei.hidden = !feil || !N.reserve;
+      if (feil && N.reserve) utvei.innerHTML = 'Hjelper ikke det, kan du trykke «Kopier alle» og lime inn i <a href="' + esc(N.reserve) + '" target="_blank" rel="noopener">skjemaet på dagens norskeskoler.no</a>.';
+      if (feil) felt("km-fotmelding").scrollIntoView({ block: "nearest" });
+    });
   }
 
   function start() {

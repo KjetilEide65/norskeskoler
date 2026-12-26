@@ -1,18 +1,11 @@
-/* Oppsett for kommentarer og feilmeldinger i prøveversjonen.
+/* Oppsett for kontaktskjemaet og kommentarene.
 
-   versjon:             står i e-posten og i nøklene kommentarene lagres under i nettleseren. En ny versjon starter med tom liste.
-
-   levering: "epost"  – kommentarene samles i nettleseren og sendes som én e-post når man er ferdig.
-                        Står epost.til tom, må avsenderen selv skrive inn mottakeren.
-   levering: "skjema" – hver kommentar sendes rett til et Google-skjema (svarene havner i et regneark).
-                        Fyll inn skjema.url (slutter på /formResponse) og feltnavnene (entry.123456).
-*/
+   versjon:  står i nøklene kommentarene lagres under i nettleseren. En ny versjon starter med tom liste.
+   mottak:   adressen som tar imot meldingene. Det er WordPress-tillegget «Norske skoler – kontaktskjema» på norskeskoler.no,
+             som sender hver melding på e-post til eieren. E-postadressen står bare i tillegget, aldri på nettstedet.
+   reserve:  siden leseren får lenke til når mottaket ikke svarer. */
 window.KOMMENTAR_OPPSETT = {
   versjon: "prove-1",
-  levering: "epost",
-  epost: { til: "post@norskeskoler.no" },
-  skjema: {
-    url: "",
-    felt: { navn: "", side: "", seksjon: "", type: "", tekst: "", lenke: "", versjon: "" }
-  }
+  mottak: "https://www.norskeskoler.no/wp-json/norskeskoler/v1/melding",
+  reserve: "https://www.norskeskoler.no/kontakt-oss/"
 };

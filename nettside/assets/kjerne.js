@@ -324,7 +324,7 @@
         '<div class="bunn__om"><a class="logo logo--liten" href="index.html">' + LOGO + "<span>Norske skoler</span></a>" +
         '<p class="bunn__eier" data-eiertekst>' + esc(BUNNTEKST) + "</p></div>" +
         '<nav aria-label="Lenker i bunnen"><ul>' + NS.MENY.map((m) => '<li><a href="' + m[1] + '">' + (m[0] === "forside" ? "Finn skole" : m[2]) + "</a></li>").join("") + "</ul></nav></div>" +
-        '<div class="bunn__under"><span>Inneholder data under NLOD, tilgjengeliggjort på data.udir.no</span><span>Gjennomføring i videregående: Statistisk sentralbyrå (CC BY 4.0)</span><span>Kommuneinndeling: © Kartverket (CC BY 4.0)</span><a href="om-tallene.html">Om tallene</a><a href="om-tallene.html#feil">Meld feil</a><a href="mailto:post@norskeskoler.no">post@norskeskoler.no</a></div></div>';
+        '<div class="bunn__under"><span>Inneholder data under NLOD, tilgjengeliggjort på data.udir.no</span><span>Gjennomføring i videregående: Statistisk sentralbyrå (CC BY 4.0)</span><span>Kommuneinndeling: © Kartverket (CC BY 4.0)</span><a href="om-tallene.html">Om tallene</a><a href="kontakt.html">Kontakt oss</a></div></div>';
     }
     const hoved = $("main");
     if (hoved && !hoved.hasAttribute("tabindex")) hoved.setAttribute("tabindex", "-1");

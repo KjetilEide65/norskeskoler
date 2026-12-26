@@ -29,6 +29,7 @@
   const enKommune = () => !!F && (F.kommuner || []).length === 1;
   /* Skoleårene («2023-24») holdes samlet på én linje. Tar vanlig tekst og gir HTML. */
   const medAar = (t) => esc(t).replace(/\d{4}-\d{2}/g, (m) => '<span class="ubrutt">' + m + "</span>");
+  const liten = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : "");
   const punktliste = (l) => '<ul class="punkter liten">' + l.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>";
 
   /* Enkeltspørsmålene i Elevundersøkelsen og tallet de inngår i. Overgang til påbygg står sammen med overgang til bedrift. */
@@ -144,6 +145,33 @@
   /* Har ingen av radene et ord om forskjellen fra landet, tas den kolonnen bort. */
   const mottabell = (etikett, kropp) => NS.tabellramme('<table role="table" class="tabell tabell--tett mottabell' + (/mottabell__ord">[^<]/.test(kropp) ? "" : " mottabell--uten") + '"><caption class="sr">' + esc(etikett) + "</caption>" + MOTHODE + kropp + "</table>", etikett);
 
+  /* Opptellingen av Elevundersøkelsen: hvor mange temaer som ligger over, omtrent som og under landet. Den teller bare ordene som
+     allerede står ved hvert tall. Ingenting legges sammen til et snitt, for det fraråder Utdanningsdirektoratet.
+     Enkeltspørsmålene er ikke med, fordi de inngår i temaene. Støtte hjemmefra er ikke med, fordi den ikke handler om skolen. */
+  const TEMA = ["trivsel", "stotte_laerer", "mestring", "motivasjon", "mobbing", "faglig_utfordring", "vurdering_for_laering", "laeringskultur", "elevdemokrati", "felles_regler", "veiledning_ungdomsskolen"];
+  function opptelling(g) {
+    const vis = ((M.ind["eu.trivsel"] || {}).vis || {})[g], t = vis && vis.hoved && vis.hoved[0];
+    if (!t || !S.tall["eu.trivsel|" + t]) return "";
+    const ut = { over: [], som: [], under: [], uten: [] };
+    TEMA.forEach((x) => {
+      const i = "eu." + x, d = M.ind[i], post = S.tall[NS.nokkel(i, t)];
+      if (!d || !d.vis || !d.vis[g] || NS.sistePeriode(NS.nokkel(i, t)) !== NS.sistePeriode("eu.trivsel|" + t)) return;
+      const nv = post && post.nv, lav = d.lavBedre === true;    // mobbing: lavere enn landet teller som over
+      ut[nv === "som" ? "som" : nv === "over" ? (lav ? "under" : "over") : nv === "under" ? (lav ? "over" : "under") : "uten"].push(lav ? "lite mobbing" : liten(d.kort));
+    });
+    const antall = ut.over.length + ut.som.length + ut.under.length, tittel = "Elevundersøkelsen, " + NS.variantnavn(t) + ", " + NS.sistePeriode("eu.trivsel|" + t);
+    /* Mobbing heter «lite mobbing» bare når den teller som over. */
+    const navn = (l, ord) => l.map((x) => (x === "lite mobbing" && ord !== "over" ? "mobbing" : x));
+    if (!antall) return '<div class="opptelling"><p class="opptelling__tittel">' + medAar(tittel) + "</p><p>Vi kan ikke telle opp temaene, fordi tallene er skjermet, bygger på få svar eller ikke er publisert. Det sier ikke noe om skolen.</p></div>";
+    const del = (n, ord) => "<li><b>" + n + "</b> " + ord + "</li>";
+    const linje = (navnet, l) => (l.length ? "<div><dt>" + navnet + "</dt><dd>" + esc(NS.storForbokstav(og(l))) + "</dd></div>" : "");
+    return '<div class="opptelling" data-opptelling="' + g + '"><p class="opptelling__tittel">' + medAar(tittel) + '</p><ul class="opptelling__tall">' +
+      del(ut.over.length, ut.over.length === 1 ? "tema over landet" : "temaer over landet") + del(ut.som.length, "omtrent som landet") + del(ut.under.length, "under landet") + "</ul>" +
+      '<details class="mer"><summary>Vis temaene</summary><dl class="opptelling__tema">' + linje("Over landet", navn(ut.over, "over")) + linje("Omtrent som landet", navn(ut.som)) + linje("Under landet", navn(ut.under)) + linje("Ikke talt med", navn(ut.uten)) + "</dl>" +
+      '<p class="cellenote">Vi teller ordene som står ved hvert tema. Vi regner ikke ut et snitt, for det fraråder Utdanningsdirektoratet. Færre mobbede enn i landet teller som over, og flere teller som under.' +
+      (ut.uten.length ? " Temaer uten ord er skjermet, bygger på få svar eller mangler tall." : "") + "</p></details></div>";
+  }
+
   function oversiktSeksjon() {
     const grupper = oversiktgrupper();
     if (!grupper.length) return "";
@@ -158,7 +186,7 @@
           return motlandet(x, '<a href="#' + kortId(x) + '">' + esc((NS.ind(x) || {}).kort || x) + "</a>", [hele, NS.sistePeriode(x)].filter(Boolean).join(", "), {}, "");
         }).join("") + "</tbody>";
       }).join("");
-      return "<div>" + (flere ? "<h3>" + esc(navn) + "</h3>" : "") + mottabell(etikett, kropp) + "</div>";
+      return "<div>" + (flere ? "<h3>" + esc(navn) + "</h3>" : "") + opptelling(g) + mottabell(etikett, kropp) + "</div>";
     };
     return '<section id="oversikt" class="oversikt" data-km="oversikt" data-km-tittel="Kort oversikt"><h2>Kort oversikt</h2>' +
       "<p>Hovedtallene for skolen ved siden av landet. <strong>Tallene er ikke justert for hvem som går på skolen.</strong> Trykk på en rad for å se kommunen, fylket og tidligere år." +

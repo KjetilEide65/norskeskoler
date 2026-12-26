@@ -32,6 +32,7 @@ Alle sidene har samme skall. Kopier `nettside/kommune.html` og bytt tittel, `dat
 <script src="assets/kjerne.js"></script>
 <script src="assets/side-omraade.js"></script>
 <script src="assets/kommentar-oppsett.js"></script>
+<script src="assets/melding.js"></script>
 <script src="assets/kommentar.js"></script>
 </body>
 </html>
@@ -347,6 +348,8 @@ Rekkefølgen er hodet, «Skolens bidrag», «Kort oversikt», «Tallene hver for
 - Hovedtall uten tall for skolen er samlet etter grunnen (`tomliste`), med én linje per tall som kan åpnes. Et hovedtall som hører under et annet uten tall, får sin egen linje.
 - Når fritatt eller ikke deltatt ikke vises, står grunnen én gang under de to linjene.
 - Fylker med bare én kommune (Oslo) vises ikke ved siden av kommunen, fordi tallene er de samme.
+
+**Opptellingen av Elevundersøkelsen** (`opptelling(g)` i `side-skole.js`, `.opptelling`) står over tabellen i «Kort oversikt», én per gruppe. Den teller `nv` for temaene i `TEMA` på hovedtrinnet, og snur ordet når `lavBedre` er sann. Mangler alle ordene, sier den at temaene ikke kan telles.
 
 **Fag og SFO ved skolen (eller Programområder ved skolen) og Elever og lærere** er de to delene av `om` i `meta.deler`. Den første er en ren faktaliste over SFO, fag og programområder.
 For fag skrives «har elever i år», for programområder «hadde elever», med året. Skriv aldri at skolen tilbyr eller ikke har et fag. Pris og timer i SFO står alltid sammen, med «meldt inn av skolen».
