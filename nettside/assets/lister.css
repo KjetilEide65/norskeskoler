@@ -31,6 +31,8 @@
 /* Selve listen */
 .liste__telling { max-width: 54em; margin-top: 8px; }
 .liste__tabell > h3 + .liste__telling { margin-top: 14px; }
+.liste__senk { margin-top: 10px; }
+.liste__senk + .liste__telling { margin-top: 10px; }
 .liste__telling + .liste__telling { margin-top: 6px; color: var(--blekk-2); }
 .liste__tabell .tabellrulle { margin-top: 18px; }
 .liste__tabell .infoboks { margin-top: 18px; max-width: 52em; }
