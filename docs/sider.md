@@ -300,8 +300,6 @@ og `--stor`; `.merknader` (listen med merker på et tall).
 - `lister.html` uten tall i adressen åpner alfabetisk. Velger leseren et tall, står det høyeste først, eller det laveste
   først for tall med `lavBedre`. Adressen får `sort=alfa|ned|opp` når rekkefølgen er en annen enn den.
 - Har skolene samme tall, står den med flest elever eller svar bak tallet først, så alfabetisk.
-- Listene viser til vanlig skoler med minst 50 bak tallet (`STANDARD` i `side-lister.js`). Leseren kan senke grensen til 20 (`MIN`).
-  Adressen får `min=` når grensen er en annen enn 50. Knappen `data-senk` viser hvor mange skoler som kommer med på 20.
 - Tall uten antall (lærertetthet) krever minst 20 elever ved skolen. Skoletabellene for kommune og fylke følger samme regel.
 - Eierens skoler merkes på raden (feltet `egne` i listefilen) med `NS.egentekst()`. Skoletabellene for kommune og fylke bruker `egen`
   og samme tekst.

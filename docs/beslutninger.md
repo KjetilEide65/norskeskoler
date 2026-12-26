@@ -91,7 +91,7 @@ Samme regler på alle sider:
   - Nasjonale prøver: kildens egen usikkerhet. «Over» eller «under» når landstallet ligger utenfor skolens intervall.
   - Mobbing: eksakt binomisk prøving mot **landets** andel, tosidig på 5 prosent nivå. Prøvingen spør hvor sannsynlig skolens utfall, eller et som ligger lenger ut på samme side, ville vært med landets andel, og ganger svaret med to. «Over» eller «under» når det er høyst 5 prosent **og** forskjellen er minst 2 prosentpoeng. Antall svar er en tilnærmet nevner.
   - Sluttet og overganger har ikke nivåord. Tallene er ikke justert for hvem som går på skolen eller hvilke utdanningsprogram den har, og de merkes «ikke justert for hvem som går på skolen».
-  - Minste antall: nivåord, plass på fordelingsstreken og plass i rekkefølgen i skoletabellene for kommune og fylke krever minst 20 elever eller svar bak tallet. Listene har en egen grense, se punkt 8. Tallet vises likevel på skolesiden, med antallet ved siden av og teksten «få elever, tallet svinger mye fra år til år». Teksten brukes bare når antallet er elever eller svar, ikke når det er lærere.
+  - Minste antall: nivåord, plass på fordelingsstreken og plass i sorterte lister krever minst 20 elever eller svar bak tallet. Tallet vises likevel på skolesiden, med antallet ved siden av og teksten «få elever, tallet svinger mye fra år til år». Teksten brukes bare når antallet er elever eller svar, ikke når det er lærere.
   - Svarte under 50 prosent av elevene på trinnet på Elevundersøkelsen, settes ikke noe nivåord ved tallene derfra, heller ikke mobbing. De som svarte, kan skille seg fra resten på en måte usikkerheten ikke dekker.
   - Tall uten kjent usikkerhet (grunnskolepoeng, karakterer, fravær, lærertetthet): ikke noe nivåord, bare tallene og fordelingen.
   - For tall der lavt er bra (mobbing) sier teksten «lavere enn landet», ikke «under».
@@ -162,7 +162,7 @@ Enkeltspørsmålene i Elevundersøkelsen følger de samme reglene som de andre s
 - **Forside:** søk etter skole og kommune, kort om hva siden er, innganger til lister og kommuner.
 - **Skoleside:** som beskrevet over, pluss skoler i nærheten (høyst 50 km unna i luftlinje; listen kan være tom) og skoler av samme type og størrelse.
 - **Kommuneside og fylkeside:** kildens tall for området, og tabell over skolene med de viktigste tallene side om side.
-- **Lister:** velg gruppe, tall, område og eierform. Sortert på siste år, med antall elever eller svar, og filter på minste antall. **(eier, 26.12.2026)** Standardgrensen er 50 elever eller svar bak tallet. Leseren kan senke den til 20, og en knapp over listen sier hvor mange skoler som da kommer med. Tall uten antall krever minst 20 elever ved skolen. Over en sortert liste står det at små skoler oftere havner øverst og nederst. Skjermede skoler telles, men navngis ikke. Ingen plasskolonne.
+- **Lister:** velg gruppe, tall, område og eierform. Sortert på siste år, med antall elever eller svar, og filter på minste antall. **(eier, 26.12.2026)** Standardgrensen er 20 elever eller svar bak tallet. 50 ble prøvd og valgt bort: da forsvinner nesten tre av fire barneskoler fra listen over trivsel, og to eksamenslister blir tomme. Over en sortert liste står det at små skoler oftere havner øverst og nederst. Skjermede skoler telles, men navngis ikke. Ingen plasskolonne.
 - **Sammenlign:** inntil fire skoler side om side.
 - **Om tallene:** kilder, lisenser, metode, forbehold, hva som mangler og hvorfor, hvem som står bak, hvordan feil meldes.
 - Høringssidene «Om forslaget» og «Dataforslag» tas ut.

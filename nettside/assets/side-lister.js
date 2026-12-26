@@ -9,8 +9,8 @@
    - Ingen kolonne for plass og ingen nummerering. Har skolene samme tall, står den med flest elever eller svar bak
      tallet først, så alfabetisk. Da avgjør ikke forbokstaven i navnet hvem som står øverst.
    - Skoler med skjermet tall, uten tall eller med færre enn minste antall bak tallet navngis ikke. De telles over tabellen.
-   - Minste antall er 50 til vanlig (bestemt av eieren). Leseren kan heve det, eller senke det til 20, aldri lavere.
-     For tall som vises uten antall (lærertetthet), gjelder en grense på 20 elevtallet ved skolen.
+   - Minste antall er 20. Det kan heves, men ikke senkes. For tall som vises uten antall (lærertetthet), gjelder
+     grensen på 20 elevtallet ved skolen.
    - Eierens egne skoler merkes på raden (feltet «egne» i listefilen), men følger de samme reglene som alle andre.
    - SFO, fag, programområder og mestringsnivå har ingen lister.
    - Nettleseren regner ikke ut tall. Den velger ut, sorterer og teller rader.
@@ -19,8 +19,7 @@
   "use strict";
   const NS = window.NS, esc = NS.esc;
   const GRUPPER = ["b", "u", "vgs"];
-  const MIN = 20;                           // laveste grense leseren kan velge for antallet bak tallet
-  const STANDARD = 50;                      // grensen når leseren ikke har valgt
+  const MIN = 20;                           // minste antall bak tallet for å stå i en sortert liste
   const MINVALG = [20, 30, 50, 100, 200];
   const FORSTE = 50, STEG = 100;            // rader som vises først, og hvor mange «Vis flere» legger til
   const alfabet = new Intl.Collator("nb");
@@ -31,7 +30,7 @@
   let utvalg = null;                        // resultatet av del(): skolene i listen og tellingen av dem som står utenfor
   let vist = FORSTE, lopenr = 0;
   let ukjent = [];                          // valg i adressen som ikke ble kjent igjen
-  const st = { gruppe: "b", tall: null, fylke: "", kommune: "", eier: "", min: STANDARD, sort: "alfa" };
+  const st = { gruppe: "b", tall: null, fylke: "", kommune: "", eier: "", min: MIN, sort: "alfa" };
   const onsket = { tall: null, fylke: null, kommune: null, sort: null };
   const SORT = ["alfa", "ned", "opp"];
   /* Rekkefølgen når leseren velger et tall: høyest først, eller lavest først når lavt er best. */
@@ -61,7 +60,7 @@
     if (st.tall) p.push("tall=" + encodeURIComponent(st.tall));
     if (st.kommune) p.push("kommune=" + st.kommune); else if (st.fylke) p.push("fylke=" + st.fylke);
     if (st.eier) p.push("eier=" + (st.eier === "P" ? "privat" : "offentlig"));
-    if (st.min !== STANDARD) p.push("min=" + st.min);
+    if (st.min !== MIN) p.push("min=" + st.min);
     if (st.tall && st.sort !== tallsort(st.tall)) p.push("sort=" + st.sort);
     try { history.replaceState(null, "", "?" + p.join("&")); } catch (e) { /* adressen kan ikke endres her, listen virker likevel */ }
   }
@@ -105,14 +104,14 @@
   /* Deler skolene i gruppen, området og eierformen i dem som står i listen, og dem som bare telles. */
   function del() {
     const i = liste.kolonner.indexOf(st.tall), grense = harAntall();
-    const ut = { med: [], alle: 0, s: 0, ip: 0, g: 0, u: 0, x: 0, under: 0, mellom: 0 };   // mellom: de av «under» som kommer med på laveste grense
+    const ut = { med: [], alle: 0, s: 0, ip: 0, g: 0, u: 0, x: 0, under: 0 };
     liste.skoler.forEach((r) => {
       if (st.eier && r[3] !== st.eier) return;
       if (st.kommune ? r[2] !== st.kommune : st.fylke ? (KOMMUNE[r[2]] || {}).fylke !== st.fylke : false) return;
       ut.alle++;
       const c = r[5][i], n = r[6][i], kode = NS.cellekode(c);
       if (kode !== "tall") { ut[kode === "null" ? "ip" : kode]++; return; }
-      if (grense ? NS.erTall(n) && n < st.min : NS.erTall(r[4]) && r[4] < MIN) { ut.under++; if (grense && n >= MIN) ut.mellom++; return; }
+      if (grense ? NS.erTall(n) && n < st.min : NS.erTall(r[4]) && r[4] < MIN) { ut.under++; return; }
       ut.med.push(r);
     });
     const alfa = (a, b) => alfabet.compare(a[1], b[1]) || (a[0] < b[0] ? -1 : 1);
@@ -145,7 +144,7 @@
       '<section class="liste__les" data-km="lister-om" data-km-tittel="Om listene"><h2>Om listene</h2><ul class="punkter">' +
       "<li>Hver liste viser ett tall for siste publiserte år. Ikke alle tall er fra samme år.</li>" +
       "<li>Listene har ingen kolonne for plass, og vi lager ingen samlet rangering. Har skolene samme tall, står den med flest elever eller svar bak tallet først.</li>" +
-      "<li>Der antallet bak tallet er kjent, viser listen til vanlig skoler med minst " + STANDARD + " elever eller svar bak. Tall fra få elever svinger mye fra år til år. Du kan heve grensen, eller senke den til " + MIN + ". For tall uten antall må skolen ha minst " + MIN + " elever.</li>" +
+      "<li>Der antallet bak tallet er kjent, må minst " + MIN + " elever eller svar stå bak for at skolen skal stå i listen. Du kan heve grensen, men ikke senke den. For tall uten antall må skolen ha minst " + MIN + " elever.</li>" +
       "<li>Skoler med skjermet tall og skoler uten tall er talt opp over tabellen, men ikke navngitt. «Skjermet» betyr at Utdanningsdirektoratet ikke viser tallet av hensyn til personvern. Et skjermet tall sier ikke noe om skolen.</li>" +
       "<li>Akademiet, som eier nettstedet, driver selv skoler. De er merket i listene, og står der etter de samme reglene som alle andre.</li>" +
       "<li>Skolens bidrag, mestringsnivå, fag, programområder og SFO har ingen lister. De står på siden til hver skole.</li></ul>" +
@@ -175,7 +174,7 @@
   }
   function fyllMin() {
     const valg = MINVALG.indexOf(st.min) < 0 ? MINVALG.concat([st.min]).sort((a, b) => a - b) : MINVALG;
-    el("l-min").innerHTML = valg.map((v) => '<option value="' + v + '">' + v + (v === STANDARD ? " (standard)" : "") + "</option>").join("");
+    el("l-min").innerHTML = valg.map((v) => '<option value="' + v + '">' + v + (v === MIN ? " (standard)" : "") + "</option>").join("");
   }
   /* Feltene viser det som er valgt. */
   function synk() {
@@ -274,8 +273,6 @@
     const justert = ["miljo", "resultat", "naervaer"].indexOf(def.del) >= 0 ? "Tallene henger også sammen med hvem som går på skolen, og er ikke justert for det. " : "";
     let h = "<h3>Skolene i listen</h3>" + '<p class="liste__telling">' + esc(hode) +
       (utenfor ? " " + esc(utenfor) + (n ? (antallUtenfor === 1 ? " Den står ikke i listen." : " De står ikke i listen.") : "") : "") + "</p>";
-    if (d.mellom) h += '<p class="liste__senk"><button type="button" class="knapp knapp--sekundar knapp--liten" data-senk>' +
-      (d.mellom === 1 ? "Vis også skolen" : "Vis også " + tall0(d.mellom) + " skoler") + " med " + MIN + "–" + (st.min - 1) + " " + esc(bakTallet()) + "</button></p>";
     if (n) {
       const variant = NS.del(st.tall)[1];
       const omrekken = (n > 1 ? (alfa ? "Listen står alfabetisk. " : "Listen er sortert med " + sortert + ". Har skolene samme tall, står den med flest " + (harAntall() ? bakTallet() : "elever") + " først. Små skoler havner oftere øverst og nederst, fordi få elever gir større utslag. ") : "") + justert;
@@ -345,7 +342,6 @@
   function koble() {
     rot.addEventListener("click", (e) => {
       const t = e.target.closest ? e.target : null; if (!t) return;
-      if (t.closest("[data-senk]")) { ukjent = []; st.min = MIN; oppdater(); el("l-min").focus(); return; }
       const g = t.closest("[data-gruppe]");
       if (g) { if (g.dataset.gruppe !== st.gruppe || !liste) { ukjent = []; st.gruppe = g.dataset.gruppe; hentGruppe(st.tall); } return; }
       if (t.closest("[data-igjen]")) { hentGruppe(st.tall); return; }
@@ -364,7 +360,7 @@
         if (st.kommune && FYLKE[KOMMUNE[st.kommune].fylke] && st.fylke !== KOMMUNE[st.kommune].fylke) { st.fylke = KOMMUNE[st.kommune].fylke; fyllKommuner(); }
       }
       else if (t.id === "l-eier") st.eier = t.value === "O" || t.value === "P" ? t.value : "";
-      else if (t.id === "l-min") st.min = Math.max(MIN, Number(t.value) || STANDARD);
+      else if (t.id === "l-min") st.min = Math.max(MIN, Number(t.value) || MIN);
       else if (t.id === "l-sort") st.sort = SORT.indexOf(t.value) >= 0 ? t.value : "alfa";
       else return;
       oppdater();
