@@ -9,7 +9,7 @@
 window.KOMMENTAR_OPPSETT = {
   versjon: "utkast-1",
   levering: "epost",
-  epost: { til: "kjetil.eide@akademiet.no" },
+  epost: { til: "post@norskeskoler.no" },
   skjema: {
     url: "",
     felt: { navn: "", side: "", seksjon: "", type: "", tekst: "", lenke: "", versjon: "" }
