@@ -4,7 +4,7 @@ Et nettsted med offentlige tall om norske grunnskoler og videregående skoler, f
 Nettstedet eies av Akademiet, som selv driver private skoler. Det står nederst på alle sider, og Akademiets
 skoler vises med de samme tallene og de samme reglene som alle andre.
 
-Dette er en **prøveversjon**. Tallene ble hentet fra offentlige kilder 25.12.2026 og kan inneholde feil.
+Dette er en **prøveversjon**. Tallene ble hentet fra offentlige kilder 25. og 26.12.2026 og kan inneholde feil.
 Sidene ber søkemotorer om ikke å vise dem (`noindex, nofollow`).
 
 **Høringsutkastet er erstattet.** Den forrige versjonen i dette repoet var et klikkbart utkast der alle
@@ -28,18 +28,20 @@ datafilene (`oppsett/oppdiktet.json`).
 |---|---|---|---|
 | Nasjonalt skoleregister (NSR) | Utdanningsdirektoratet | Hvilke skoler som finnes, navn, sted, eier | NLOD |
 | Elevundersøkelsen, eksporttjenesten | Utdanningsdirektoratet | Trivsel og læringsmiljø | NLOD |
-| Statistikkbanken | Utdanningsdirektoratet | Elevtall, nasjonale prøver, karakterer, fravær, gjennomføring, lærere og skolebidrag | NLOD |
+| Statistikkbanken | Utdanningsdirektoratet | Elevtall, nasjonale prøver, karakterer, fravær, overganger, fag, SFO, lærere og skolebidrag | NLOD |
+| Tabell 14867 | Statistisk sentralbyrå | Gjennomføring i videregående, for fylker og landet | CC BY 4.0 |
 | Kommuneinndelingen | Kartverket | Kommuner og fylker | CC BY 4.0 |
 | Kommunehistorikk og KOSTRA-grupper (NXR) | Utdanningsdirektoratet | Hvilke kommuner som regnes som sammenlignbare | NLOD |
 
 Skolebidraget er beregnet av Statistisk sentralbyrå og publisert av Utdanningsdirektoratet.
 
-Kildehenvisningene står nederst på alle sider: «Inneholder data under NLOD, tilgjengeliggjort på data.udir.no»
-og «Kommuneinndeling: © Kartverket». Utdanningsdirektoratets navn og logo brukes ikke til å anbefale
+Kildehenvisningene står nederst på alle sider: «Inneholder data under NLOD, tilgjengeliggjort på data.udir.no»,
+«Gjennomføring i videregående: Statistisk sentralbyrå (CC BY 4.0)» og «Kommuneinndeling: © Kartverket (CC BY 4.0)».
+På fylkessidene står kilde, lenke og lisens også ved tallene fra Statistisk sentralbyrå. Utdanningsdirektoratets navn og logo brukes ikke til å anbefale
 nettstedet. Siden «Om tallene» (`nettside/om-tallene.html`) forklarer kildene, metoden og forbeholdene for
 leserne.
 
-Tallene fra statistikkbanken er hentet i ett uttrekk 25.12.2026. Fast, automatisk henting er ikke avtalt.
+Tallene fra statistikkbanken er hentet i to uttrekk, 25.12.2026 og 26.12.2026. Fast, automatisk henting er ikke avtalt.
 Ikke kjør hentingen på nytt uten at eieren har sagt ja.
 
 ## Mappene
@@ -49,7 +51,7 @@ Ikke kjør hentingen på nytt uten at eieren har sagt ja.
 | `hent/` | Programmene som henter rådata fra kildene | ja |
 | `raadata/` | Svarene fra kildene, lagret urørt, med manifest | **nei** |
 | `bygg/` | Programmene som leser rådata og bygger datafilene | ja |
-| `mellomlager/` | Det leserne skriver: tall, avviste linjer, kataloger og rapporter | **nei** |
+| `mellomlager/` og `mellomlager_*/` | Det leserne skriver: tall, avviste linjer, kataloger og rapporter | **nei** |
 | `oppsett/` | Hvilke tall som vises og hvordan de forklares, eierens skoler, unntak | ja |
 | `kontroll/` | Kontroller og tester, med fasit og testdata | ja |
 | `nettside/` | Selve nettstedet. `nettside/data/` er de bygde datafilene | ja |
@@ -83,9 +85,11 @@ python3 -I hent/hent_kommuner.py               # kommuner og fylker (Kartverket)
 python3 -I hent/hent_elevundersokelsen.py      # Elevundersøkelsen
 python3 -I hent/hent_sb_grunnskole.py --hent   # statistikkbanken, grunnskole
 python3 -I hent/hent_sb_videregaende.py --hent # statistikkbanken, videregående
+python3 -I hent/hent_sb_tillegg.py --hent --fase hoved   # statistikkbanken, det andre uttrekket (se øverst i filen)
+python3 -I hent/hent_ssb.py                    # Statistisk sentralbyrå, tabell 14867
 ```
 
-Uten `--hent` gjør de to siste ingen nettkall. `hent_sb_grunnskole.py` viser da planen og kontrollerer det som
+Uten `--hent` gjør de tre programmene for statistikkbanken ingen nettkall. `hent_sb_grunnskole.py` viser da planen og kontrollerer det som
 er lagret. `hent_sb_videregaende.py --plan` og `--kontroller` gjør det samme for videregående.
 `hent_elevundersokelsen.py --kontroll` teller rader i det som er lagret, uten nettkall.
 `hent/hent_geonorge_skoler.py` finnes, men filene derfra brukes ikke i bygget.
@@ -99,6 +103,9 @@ python3 -I bygg/les_register.py
 python3 -I bygg/les_eu.py
 python3 -I bygg/les_sb_grunnskole.py
 python3 -I bygg/les_sb_videregaende.py
+python3 -I bygg/les_sb_tillegg.py       # til mellomlager_tillegg/
+python3 -I bygg/les_eu_sporsmal.py      # til mellomlager_sporsmal/
+python3 -I bygg/les_ssb.py              # til mellomlager_ssb/. Trenger registeret
 ```
 
 ### 3. Bygge (`bygg/bygg_data.py`)
@@ -110,6 +117,8 @@ python3 -I bygg/bygg_data.py
 Leser `mellomlager/`, `oppsett/` og manifestene i `raadata/`. Skriver `nettside/data/` etter
 `docs/datakontrakt.md`, og rapporten `mellomlager/rapport/bygg.md`. Like inndata gir like filer.
 Bygget må kjøres på nytt hver gang noe i `oppsett/` er endret, også når bare en tekst er rettet.
+Bygget stopper på en tekst som ikke er vurdert. Les den, og før den inn i `oppsett/tekster.json` slik det står
+øverst i filen.
 
 ### 4. Kontrollere (`kontroll/`)
 
@@ -125,6 +134,9 @@ python3 -I kontroll/test_udircsv.py
 python3 -I kontroll/test_mellom.py
 python3 -I kontroll/test_register.py
 python3 -I kontroll/test_les_eu.py
+python3 -I kontroll/test_les_eu_sporsmal.py
+python3 -I kontroll/test_les_sb_tillegg.py
+python3 -I kontroll/test_les_ssb.py
 python3 -I kontroll/test_bygg_data.py
 ```
 
@@ -141,6 +153,14 @@ fra andre nettsteder. Skriftene ligger i `nettside/assets/fonter/`.
 | Lister | `nettside/lister.html` | `assets/side-lister.js` |
 | Sammenligning | `nettside/sammenlign.html` | `assets/side-sammenlign.js` |
 | Om tallene | `nettside/om-tallene.html` | `assets/side-om.js` |
+
+Hva som vises hvor:
+
+- **Skolesiden:** skolens bidrag, kort oversikt, alle tallene hver for seg, mestringsnivå, fag, programområder og SFO.
+- **Kommunesiden:** tallene for kommunen, fylket og landet, og skolene i kommunen. Ikke mestringsnivå og ikke gjennomføring.
+- **Fylkessiden:** det samme for fylket, og i tillegg mestringsnivå og hvor mange som fullførte videregående.
+- **Lister:** ett tall om gangen. Eierens skoler er merket på raden. Ingen lister over skolens bidrag, mestringsnivå, fag eller SFO.
+- **Sammenligning:** hovedtallene for inntil fire skoler.
 
 `assets/kjerne.js` bygger rammen (merket for prøveversjon, menyen, søket og bunnen), henter datafilene og
 har fellesdelene sidene bruker. `assets/stil.css` er designet. Nettleseren regner ikke ut og avrunder ikke
@@ -163,12 +183,15 @@ python3 -m http.server 8000 --directory nettside
 - Se i nettleserens nettverksfane at ingenting hentes fra andre nettsteder.
 - Prøv en skoleside med et organisasjonsnummer som ikke finnes. Siden skal gi en vennlig melding med søk.
 
-## Kommentarfunksjonen
+## Kommentarer og feilmeldinger
 
 Hver del av en side som er merket med `data-km`, får en knapp, «Kommenter». Kommentarene lagres i nettleseren
 til den som skriver, og leveres slik `nettside/assets/kommentar-oppsett.js` sier: samlet i én e-post, eller
-rett inn i et skjema. «Kopier alle» virker uansett. Slik melder leserne feil i prøveversjonen.
-`kommentar.js` og `kommentar-oppsett.js` er de samme filene som i høringsutkastet og skal stå uendret.
+rett inn i et skjema. «Kopier alle» virker uansett. Slik melder leserne feil i prøveversjonen. Navnet er frivillig.
+E-posten går til adressen i oppsettet og har emnet «[norskeskoler.no] Kommentarer og feilmeldinger».
+
+`versjon` i oppsettet (nå `prove-1`) er med i nøklene kommentarene lagres under. Når den endres, starter alle med en tom
+liste, og eldre kommentarer blir liggende urørt i nettleseren uten å bli vist. Bytt den bare når det er meningen.
 
 ## Publisering
 

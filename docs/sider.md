@@ -47,8 +47,8 @@ Alle sidene har samme skall. Kopier `nettside/kommune.html` og bytt tittel, `dat
 | `sammenlign.html` | `sammenlign` | `side-sammenlign.js` | `#sammenlign` |
 | `om-tallene.html` | `omtallene` | `side-om.js` | `#om-tallene` |
 
-`data-side` styrer hvilket menypunkt som er merket, og er siden kommentarene lagres på. `fylke` er ikke
-kjent for `kommentar.js` (filen skal ikke endres), så kommentarer derfra får sidenavnet «fylke» i klartekst.
+`data-side` styrer hvilket menypunkt som er merket, og er siden kommentarene lagres på. Navnene
+leseren ser i kommentarene, står i `SIDENAVN` i `kommentar.js`. En ny side må legges til der.
 
 Kommune- og fylkessiden deler skript (`side-omraade.js`) og leser `data-side` for å vite hvilken side det er.
 De laster også `omraade.css`. Listene og sammenligningen laster `lister.css`, og «Om tallene» laster `om.css`.
@@ -84,9 +84,10 @@ Et sideskript ser slik ut:
 
 ### Kommentarfunksjonen
 
-`assets/kommentar.js` og `assets/kommentar-oppsett.js` lastes uendret på alle sider. Merk hver hoveddel med
+`assets/kommentar.js` og `assets/kommentar-oppsett.js` lastes på alle sider. `versjon` i oppsettet er med i lagringsnøklene
+(`ns-prove-1-…`), og en ny versjon starter med tom liste. Navnet er frivillig. Merk hver hoveddel med
 `data-km="<side>-<del>"` og `data-km-tittel="<tittel leseren kjenner igjen>"`. Elementet får da en knapp
-«Kommenter». Kall `NS.tegnet()` hver gang du har satt inn nye deler etter første tegning.
+«Kommenter». Ligger den oppå en lenke, et felt eller en overskrift, flyttes den til et annet hjørne, og til slutt til en egen linje nederst i delen (`.km-egen`). Kall `NS.tegnet()` hver gang du har satt inn nye deler etter første tegning.
 
 ## 2. Hente data
 
@@ -119,17 +120,22 @@ Nettleseren regner ikke ut tall og runder aldri. Den formaterer bare.
 | `NS.cellekode(c)` | celle | `"tall"`, `"s"`, `"u"`, `"g"`, `"x"` eller `"null"` |
 | `NS.celletekst(c, kort)` | celle, `true` for kortform | Teksten for en celle uten tall, fra `meta.celletekst`. Kortformene er «Skjermet», «Feil i kilden», «Har ikke trinnet», «Vises ikke» og «Ikke publisert» |
 | `NS.verdi(c, nokkel)` | celle, nøkkel | Tallet med indikatorens desimaler, og « %» når måleenheten er prosent. Tom tekst når cellen ikke er et tall |
-| `NS.enhet(nokkel)` | nøkkel | Måleenheten fra meta, eller tom tekst for prosent. Er tallet en median (forklaringen har «(medianen)»), blir det «dager, median» |
+| `NS.enhet(nokkel)` | nøkkel | Måleenheten fra meta, eller tom tekst for prosent. Er tallet en median (forklaringen har «(medianen)»), blir det «dager for eleven i midten» |
 | `NS.antallord(nokkel, n)` | nøkkel, antall | «svar», «elev»/«elever», «lærer»/«lærere» eller «i grunnlaget» |
 | `NS.antall(n, nokkel)` | antall, nøkkel | «189 svar», «229 elever». Tom tekst når `n` mangler |
 | `NS.faaord(nokkel)` | nøkkel | «få elever», «få svar» eller «få lærere», etter hva antallet teller |
 | `NS.faatekst(nokkel)` | nøkkel | «Få elever, tallet svinger mye fra år til år.» (eller «Få svar …», «Få lærere …») |
 | `NS.LAVBEDRE` | | Setningen som vises ved tall med `lavBedre` |
 | `NS.periodenote(nokkel, periode)` | nøkkel, periode | For overgangstallene: «Elevene fra 2024-25, status 1. oktober 2025». Tom tekst for andre tall |
-| `NS.visesikke(nokkel)` | nøkkel | Hvorfor et tall med cellen `"x"` ikke vises |
+| `NS.visesikke(nokkel, hvem)` | nøkkel, `"skole"` når cellen gjelder en skole | Hvorfor et tall med cellen `"x"` ikke vises. Grunnen hentes fra forbeholdene i `meta.json` (de som sier «vises ikke»), aldri fra en fast tekst. For en skole utelates forbeholdet som bare gjelder kommuner og fylker. Uten nøkkel gis en felles forklaring |
 | `NS.celle(rad, nokkel, valg)` | rad `[periode, celle, n]` eller `null`; `valg.kort`, `valg.n` | HTML for cellen. Tall får antallet ved siden av. Celler uten tall får teksten, aldri et antall |
-| `NS.cellenote(koder, nokkel)` | `{ s: 1, null: 1, … }`, og nøkkelen når alt gjelder ett tall | Avsnitt som forklarer kortformene som er brukt, eller tom tekst |
+| `NS.cellenote(koder, nokkel, hvem)` | `{ s: 1, null: 1, … }`, nøkkelen når alt gjelder ett tall, og `hvem` som i `NS.visesikke` | Avsnitt som forklarer kortformene som er brukt, eller tom tekst |
+| `NS.yrkstrek(rad, nokkel)`, `NS.YRKNOTE` | rad, nøkkel | Strek for tall om Vg2 yrkesfag når kilden ikke har tall for skolen, og forklaringen til den. Tom tekst for andre tall. Brukes i skoletabellene og sammenligningen |
+| `NS.egentekst()` | | «Eies av Akademiet, som også eier norskeskoler.no», til rader i lister og tabeller |
+| `NS.erEgen(orgnr)`, `NS.egenlinje(orgnr)` | ni sifre | Om skolen er en av eierens (`meta.eier.skoler`), og eierlinjen som liten tekst til listene over andre skoler. Tom tekst for andre skoler |
+| `NS.erFagord(tekst)`, `NS.FAGSVAR` | søketekst | Om søket gjelder et fag eller et utdanningsprogram, og svaret leseren da får |
 | `NS.dato(iso)` | `"2026-12-25"` | `"25.12.2026"` |
+| `NS.hentetdatoer(meta)` | `meta.json` | Datoene kildene er hentet: `"25. og 26.12.2026"` |
 | `NS.skoleaar(periode)` | `"2024+2025"` | `["2023-24", "2024-25"]` |
 | `NS.trinntekst(trinn)` | `["8","9","10"]`, `["vg1","vg2"]` | «8.–10. trinn», «Vg1–Vg2» |
 | `NS.stedsnavn(type, sted)` | `"kommune"` eller `"fylke"`, `{ nr, navn }` | «Oslo kommune», «Agder fylke». Svalbard (2100 og 21) står uten tillegg |
@@ -162,7 +168,7 @@ En nøkkel er `"<indikator>|<variant>"`, for eksempel `"eu.trivsel|10"`. Funksjo
 | `NS.rad(serie, periode)` | Raden `[periode, celle, n]` for perioden, eller `null` |
 | `NS.siste(post, nokkel)` | Raden for siste periode i `post.s` |
 | `NS.erInntak(nokkel)` | `true` når varianten viser hva elevene kunne da de begynte |
-| `NS.merketekster(nokkel)` | Tekstene for merkene på tallet (standpunkt, ikke justert, inntak). Tall for sluttet og overgang får «ikke justert» og `NS.PROGRAMMERKE` selv om oppsettet ikke har merket dem |
+| `NS.merketekster(nokkel)` | Tekstene for merkene på tallet (standpunkt, ikke justert, inntak). Samlede tall for sluttet og overgang får i tillegg `NS.PROGRAMMERKE`. Tallene for bare studieforberedende eller bare yrkesfag får det ikke |
 | `NS.tallnavn(nokkel, medHtml)` | Navnet på tallet: «Trivsel, 10. trinn». Varianten «alle» skrives ikke. `medHtml: true` gir HTML med varianten i en egen `span` |
 | `NS.nokler(gruppe, delId)` | `{ hoved: [nøkler], flere: [nøkler] }` for en gruppe (`b`, `u`, `vgs`, `gs`) i en del (`meta.deler[].id`), i rekkefølgen fra oppsettet. Uten `delId` gjelder alle delene. Indikatorer med rang `svarprosent`, `detalj`, `elevtall` og `program` er ikke med |
 
@@ -184,8 +190,8 @@ Et stort søkefelt i siden: skriv `<div data-sokplass="sokefelt"></div>`. Det by
 Søket viser steder som begynner med søketeksten først, så skoler, så andre steder. Rekkefølgen blant
 treffene: navnet begynner med søket og søket er et helt ord («ris» gir «Ris skole»), navnet begynner med
 søket («Risør»), alle søkeordene står først i et ord, og til slutt treff inne i ord, i kommunenavnet eller
-i organisasjonsnummeret. Gir søket ingen treff, prøves det på nytt uten ord som «skole» og «barneskole», og til slutt med
-én skrivefeil per ord (minst fire bokstaver). Da har listen `omtrent: true`, og søket sier at treffene ligner. Søket krever minst to tegn. Kommunen står ved skolenavnet. Tastatur: pil opp og
+i organisasjonsnummeret. Heter skolen noe annet i skoleregisteret (`registernavn` i `sok.json`), gir også det navnet treff, men listen viser navnet fra nettstedet. Gir søket ingen treff, prøves det på nytt uten ord som «skole» og «barneskole», og til slutt med
+én skrivefeil per ord (minst fire bokstaver). To nabobokstaver som er byttet om, regnes som én feil. Da har listen `omtrent: true`, og søket sier at treffene ligner. Søket krever minst to tegn. Kommunen står ved skolenavnet. Tastatur: pil opp og
 ned, Home, End, Enter og Escape.
 
 ## 6. Komponenter
@@ -205,11 +211,13 @@ som du selv setter inn i HTML.
 | `NS.domene(verdier, luft)` | tall | `[min, maks]` med luft. Gi samme domene til streker som skal kunne sammenlignes |
 | `NS.strekforklaring()` | | Forklaringen til strekene. Vis den én gang per del |
 | `NS.tidsserie(o)` | `{ nokkel, serier: [{ navn, s, ref, farge }], tittel, des, enhet, tabell, n }` | Lite linjediagram med tabell under. `ref: true` tegner serien stiplet og grå (landet). `tabell: false` dropper tabellen, `n: false` dropper antallene. Uten `nokkel` må `des` oppgis |
+| `NS.mestring(o)` | `{ nokkel, periode, rader: [{ navn, rad: [periode, fordeling, n] }] }` | Fordelingen på mestringsnivå: én stablet stripe per rad, rett under hverandre, og alle tallene i en tabell under. Farger: fem trinn av samme blåfarge (`.nivaa--1` til `.nivaa--5`), der 5. trinn bruker tre av dem. Rader uten fordeling tas ikke med. Tom tekst når ingen har det |
+| `NS.mestringhistorikk(nokkel, serie, navn)` | nøkkel, `s` fra datafilen, «skolen» eller navnet på fylket | Tabell med fordelingen år for år, med forbehold og kilde |
 | `NS.forklaringsboks(nokkel, valg)` | nøkkel, `valg.perioder` | Forklaring, hva antallet teller, forbehold, forbehold for enkeltår og kilde |
 | `NS.bidragmerke(status, stor)` | status fra en bidragspost | Merket «Over forventet», «Som forventet», «Under forventet», «Ikke beregnet» eller «Finnes ikke for denne skolen» |
-| `NS.BIDRAGHVA`, `NS.bidragforbehold(medKilde)` | `true` tar med kildelinjen | Hva skolebidraget er, og boksen «Slik skal skolebidraget leses». Samme tekst på alle sidene |
+| `NS.BIDRAGHVA`, `NS.BIDRAGIKKE`, `NS.bidragforbehold(medKilde)` | `true` tar med kildelinjen | Hva skolebidraget er, hva det ikke kan brukes til, og boksen «Slik skal skolebidraget leses». Samme tekst på alle sidene |
 | `NS.bidragsetning(status)` | status | Utdanningsdirektoratets formulering som setning |
-| `NS.bidraggrunnlag(post, valg)` | bidragspost, `valg.hvem` | Grunnlaget som løpende tekst. Poster uten `faktisk` og `forventet` (kommune, fylke, land) får de to setningene utelatt |
+| `NS.bidraggrunnlag(post, valg)` | bidragspost, `valg.hvem` | Grunnlaget i to avsnitt: resultatet, usikkerheten og hvorfor merket ble som det ble, og så kilde og periode i mindre skrift. Poster uten `faktisk` og `forventet` (kommune, fylke, land) får de to setningene utelatt |
 | `NS.bidragfigur(post)` | bidragspost | Liten figur av tallet og usikkerheten mot null |
 | `NS.bidragfordeling(rader, status)` | `[{ navn, f: [over, som, under, uten] }]`, skolens status | «Slik fordeler skolene seg». Med `status` pekes skolens gruppe ut, og et område med bare denne ene skolen får teksten «Denne skolen er den eneste her». Uten `status` pekes ingen ut |
 | `NS.bidraghistorikk(historikk, bildetekst)` | `[[periode, status, v, lav, hoy, n]]` | Tabell med utfall per periode, nyeste først |
@@ -274,7 +282,7 @@ og `--stor`; `.merknader` (listen med merker på et tall).
 `.sumrad`, `.detaljknapp` og `.detaljrad` (rad som åpnes), `small.radmerke` (merke under navnet i en rad),
 `.celle`, `.celle__v`, `.celle__n`, `.cellenote`.
 
-**Tall på skolesiden:** `.tallkort` med `__hode`, `__navn`, `__variant`, `__verdi`, `__om`, `__kropp`, `__sml`,
+**Tall på skolesiden:** `.mottabell` (skolen og landet side om side), `.under` (tall som hører under et annet), `.tomliste`, `.mestring`, `.tilbudsliste`, `.program`, `.bidraguten` (skoler uten skolebidrag), `.bidragrutenett`, `.tallkort` med `__hode`, `__navn`, `__variant`, `__verdi`, `__om`, `__kropp`, `__sml`,
 `__smaa`, `__faa`; `.tallkort--tom` (tall som ikke kan vises); `.smlrad` (raden mot kommune, fylke og land);
 `details.mer` og `.mer__inn` (åpnes for utvikling og forklaring); `details.flere` (flere tall).
 
@@ -293,10 +301,59 @@ og `--stor`; `.merknader` (listen med merker på et tall).
   først for tall med `lavBedre`. Adressen får `sort=alfa|ned|opp` når rekkefølgen er en annen enn den.
 - Har skolene samme tall, står den med flest elever eller svar bak tallet først, så alfabetisk.
 - Tall uten antall (lærertetthet) krever minst 20 elever ved skolen. Skoletabellene for kommune og fylke følger samme regel.
-- Siden merker eierens skoler når listefilen har feltet `egne` (liste med organisasjonsnumre). Feltet må legges til i
-  bygget og i datakontrakten punkt 8. Til da står det en setning om eierskapet over listen.
+- Eierens skoler merkes på raden (feltet `egne` i listefilen) med `NS.egentekst()`. Skoletabellene for kommune og fylke bruker `egen`
+  og samme tekst.
+- Skolens bidrag, mestringsnivå, fag, programområder og SFO har ingen lister.
 
-## 10. Krav alle sidene må holde
+**Kommune- og fylkessiden**
+
+- `utvikling(nokkel)` i `side-omraade.js` viser også tallene som hører under et annet (enkeltspørsmålene, og studieforberedende og yrkesfag
+  hver for seg). De står ikke i selve tabellen. På fylkessiden står mestringsnivå der for de nasjonale prøvene. Kommunen har det aldri.
+- «Fullført videregående» (Statistisk sentralbyrå) finnes bare på fylkessiden. `tekster` fra fylkesfilen, kilden, lenken og lisensen står alltid
+  ved tallene, og året skrives med `periodenavn`. Områder uten tall i siste årskull er bare med i «Vis tidligere årskull».
+- På smale skjermer er tabellen for hver gruppe og fordelingene lukket til leseren åpner dem.
+
+## 10. Skolesiden
+
+Rekkefølgen er hodet, «Skolens bidrag», «Kort oversikt», «Tallene hver for seg», «Skoler av samme type og størrelse»,
+«Skoler i nærheten» og «Slik leser du tallene». Alt lages i `side-skole.js`.
+
+**Skolens bidrag** (rekkefølgen er bestemt av eieren: det skal synes, og grunnlaget skal stå rett under)
+
+- Ett kort per trinngruppe med tall: merket, Udirs formulering og grunnlaget. Figur, andre skoler og tidligere perioder kan åpnes. Har skolen
+  bare én trinngruppe, står de åpent ved siden av på brede skjermer.
+- Skoler uten skolebidrag får samme korte tekst, uansett eier og skoleslag. Bare grunnen er ulik (`UTENGRUNN`).
+- Udirs samletall for private skoler ligger lukket, med «Dette er ikke skolens tall» først. Det får aldri merket fra `NS.bidragmerke`,
+  bare «over snittet i landet» og lignende i liten skrift.
+
+**Kort oversikt**
+
+- Innledningen sier at tallene ikke er justert for hvem som går på skolen. Hele raden kan trykkes på og går til tallet lenger ned.
+- Fire kolonner: tallet, skolen, landet og ordet for forskjellen. Hver rad har landets tall. Ordet står bare der usikkerheten er kjent.
+- Skoler med både barne- og ungdomstrinn får to tabeller. Tall for hele grunnskolen står i den første, aldri i en egen tabell.
+- Under 620 piksler blir hver rad et lite rutenett (`.mottabell`), med ordet på en egen linje.
+
+**Tallene hver for seg**
+
+- `undertall(nokkel)` gir tallene som hører under et annet: enkeltspørsmålene (listen `UNDER` øverst i filen), og studieforberedende og yrkesfag
+  hver for seg (`rolle` og `til` i `meta.json`). De delte tallene vises bare når skolen har begge delene. «Til påbygg» står under
+  «til opplæring i bedrift». Tall som står under et annet, gjentas ikke for seg selv.
+- Arbeidsro har eget kort. Svarprosenten står én gang over tallene fra Elevundersøkelsen.
+- Mestringsnivå står på kortet for prøven: skolen, og landet rett under. Fylket og tidligere år kan åpnes. Er fordelingen skjermet, står bare det.
+- Hovedtall uten tall for skolen er samlet etter grunnen (`tomliste`), med én linje per tall som kan åpnes. Et hovedtall som hører under et annet uten tall, får sin egen linje.
+- Når fritatt eller ikke deltatt ikke vises, står grunnen én gang under de to linjene.
+- Fylker med bare én kommune (Oslo) vises ikke ved siden av kommunen, fordi tallene er de samme.
+
+**Fag og SFO ved skolen (eller Programområder ved skolen) og Elever og lærere** er de to delene av `om` i `meta.deler`. Den første er en ren faktaliste over SFO, fag og programområder.
+Skriv «har elever i år» eller året, aldri at skolen tilbyr eller ikke har et fag. Pris og timer i SFO står alltid sammen, med «meldt inn av skolen».
+«Landet» ved SFO er vår beregning, og står aldri ved prisen for 1.–3. trinn. `sfoSjekk` ber leseren spørre skolen når prisen for 1.–3. trinn er svært lav, og når heltid og deltid
+har like mange timer. Programområdene står uten antall.
+
+**Smale skjermer** (under 620 piksler når siden tegnes, funksjonen `smal`): figurer, fordelinger, lange lister og forbeholdene om skolebidraget er lukket.
+Kortene viser bare kommunen, fylket og landet i raden, fordi skolens tall står rett over. Ris skole var 21 019 piksler høy på 390 pikslers bredde
+før omleggingen 26.12.2026, 16 732 etter, og 16 840 etter sluttrunden samme dag (mer tekst i grunnlaget). Skal noe nytt inn, må det ikke gjøre siden lengre enn før.
+
+## 11. Krav alle sidene må holde
 
 - Ingen plassnummer og ingen rangering. Lister kan sorteres på ett tall om gangen, uten kolonne for plass.
 - Antallet bak et tall vises sammen med tallet, og aldri når cellen ikke er et tall.

@@ -300,21 +300,21 @@ def lag_kobling(t, fylker, kommuner):
             setninger = []
             if type_ == "slaatt_sammen":
                 setninger.append(f"{navn[nr]} fantes ikke som fylke da elevene begynte på videregående. "
-                                 f"SSB har tall for hvert av de gamle fylkene: {_liste(d['navn'] for d in deler)}.")
+                                 f"Statistisk sentralbyrå har tall for hvert av de gamle fylkene: {_liste(d['navn'] for d in deler)}.")
             elif type_ == "gjenopprettet":
                 setninger.append(f"Tallet gjelder {navn[nr]} med grensene fylket hadde til og med 2019.")
             else:
                 gamle_deler = [d for d in deler if d["enhet"] != f"F{nr}"]
                 if gamle_deler:
-                    setninger.append(f"SSB har tall for {navn[nr]} fra kullet som begynte i {min(deler[0]['kull'])}. For tidligere kull "
-                                     f"har SSB tall for {_liste(d['navn'] for d in gamle_deler)} hver for seg.")
-            # Skrevet uten å si hvilket år SSB regner grensene fra, for det står ikke i tabellen.
+                    setninger.append(f"Statistisk sentralbyrå har tall for {navn[nr]} fra elevene som begynte i {min(deler[0]['kull'])}. For "
+                                     f"tidligere år er det egne tall for {_liste(d['navn'] for d in gamle_deler)}.")
+            # Kommunene som er med i flyttede_kommuner(), byttet fylke ved årsskiftet 2018/2019 eller 2019/2020.
             bit = [f"{_liste(k for k, f, til in flyttet if f in koder and til == ny)} ligger nå i {navn[ny]}"
                    for ny in sorted({til for _, f, til in flyttet if f in koder})]
             if inn:
                 bit.append(f"{_liste(inn)} har kommet til")
             if bit:
-                setninger.append("Grensene er litt endret siden: " + "; ".join(bit) + ".")
+                setninger.append("Noen kommuner har byttet fylke rundt 2019 og 2020: " + "; ".join(bit) + ".")
             ut.append({"nr": nr, "navn": navn[nr], "type": type_, "ssb": deler,
                        "flyttet_ut": ut_av, "flyttet_inn": inn, "tekst": " ".join(setninger)})
     return sorted(ut, key=lambda x: x["nr"])
@@ -392,8 +392,7 @@ def lag_visning(t, kobling, hentet):
         "indikatorer": {
             "vfullfort": {"kort": "Fullførte videregående",
                           "forklaring": "Hvor mange av hundre elever som fullførte og besto videregående. De som begynte på studieforberedende, "
-                                        "er fulgt i fem år. De som begynte på yrkesfag, er fulgt i seks år. Tallet gjelder alle skolene i "
-                                        "fylket samlet, ikke den enkelte skolen."},
+                                        "er fulgt i fem år. De som begynte på yrkesfag, er fulgt i seks år."},
             "vfullfort.normert": {"kort": "Fullførte på vanlig tid",
                                   "forklaring": "Hvor mange av hundre elever som fullførte og besto på den tiden opplæringen er lagt opp til å ta."},
             "vfullfort.senere": {"kort": "Fullførte, men brukte lengre tid",

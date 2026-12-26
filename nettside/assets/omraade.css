@@ -29,6 +29,18 @@
 .omr-tall details.flere { border-top: 0; padding-top: 6px; }
 .omr-note { margin-top: 12px; color: var(--blekk-2); font-size: .92rem; max-width: 52em; }
 
+/* Det som står i raden som åpnes: tall som hører under tallet, og mestringsnivå for fylket */
+.omr-under { margin-top: 0; margin-bottom: 18px; grid-column: 1 / -1; }
+.omr-tall .tabell .tabell th { min-width: 0; }
+.omr-tall .detaljrad .mer__bred { margin-bottom: 18px; }
+
+/* ---------- Fullført videregående (fylket) ---------- */
+.omr-tall .omr-kull { margin: 24px 0 10px; }
+/* På smale skjermer står bare områdene som har tall for årskullet. */
+@media (max-width: 620px) { .stabel-tabell.omr-gjennomforing > tbody > tr > td.omr-ingen, .omr-streknote { display: none; } }
+.omr-kilde { margin-top: 10px; font-size: .88rem; color: var(--blekk-2); max-width: 60em; }
+.omr-tall details.mer .tabellrulle + .cellenote + .punkter, .omr-tall details.mer .tabellrulle + .punkter { margin-top: 10px; }
+
 /* ---------- Fordelingen blant skolene i fylket ---------- */
 .omr-segment { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; margin-top: 16px; }
 .strekrutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 16px; margin-top: 16px; }

@@ -139,7 +139,8 @@ def lag_rapport(b):
         linjer.append("")
     linjer += ["## Grupper som ikke teller fordi skolen har for få elever der", "",
                f"En skole regnes ikke med i en gruppe når den har under {regler.MINSTE_I_GRUPPE} elever på gruppens trinn og de er "
-               f"under {regler.MINSTE_ANDEL_I_GRUPPE} prosent av skolens elever. Det gjelder {len(b.faa_i_gruppen)} skoler med side.", ""]
+               f"under {regler.MINSTE_ANDEL_I_GRUPPE} prosent av skolens elever. Det gjelder {len(b.faa_i_gruppen)} skoler med side. En "
+               "skole med skolebidrag i siste periode for trinnene beholder gruppen.", ""]
     if b.faa_i_gruppen:
         linjer += _tabell(("Orgnr", "Navn", "Gruppe som ikke teller", "Elever på gruppens trinn", "Elever i alt"),
                           [(o, b.sider[o]["navn"], GRUPPENAVN[g], n, alle) for o, g, n, alle in sorted(b.faa_i_gruppen)])
@@ -212,9 +213,28 @@ def lag_rapport(b):
 
     # ---------------------------------------------------------------- tall som ikke vises
     linjer += ["## Tall som ikke vises fordi de ville røpet et skjermet tall", "",
-               "Når nøyaktig én enhet i en kommune eller et fylke har skjermet tall for en nøkkel og periode, er områdets "
-               "tall minus de åpne skolene det skjermede tallet. Områdets celle settes da til «x». Enheter uten side telles "
-               "med. Er flere enheter skjermet, kan ingen av dem regnes ut, og kildens tall vises.", ""]
+               "Områdets celle settes til «x» når et skjermet skoletall ellers kunne regnes ut nøyaktig. Enheter uten side "
+               "telles med. Grunnene er: nøyaktig én enhet er skjermet (medianer er unntatt når området har mer enn én skole "
+               "med åpent tall), områdets andel er 0 eller 100, områdets antall minus de åpne enhetene er 0 eller alle, "
+               "eller to av de tre tallene samlet, studieforberedende og yrkesfag ga det tredje.", ""]
+    grunner = (("en", "Nøyaktig én enhet er skjermet"), ("ytter", "Andelen er 0 eller 100"), ("rest", "Resten er 0 eller alle"),
+               ("svar", "Et skjermet enkeltspørsmål ved en skole er nesten kjent"),
+               ("alene", "Siden viser bare én skole med tallet, og den er skjermet"),
+               ("smalt", "Snittet til en skjermet skole er nesten kjent"),
+               ("sammen", "En andel for fritatt eller ikke deltatt på trinnet er lukket"),
+               ("del", "To av tre ga det tredje"))
+    linjer += _tabell(("Grunn", "Celler for kommuner", "Celler for fylker"),
+                      [(navn, t(s["skjult_grunn"]["K"][kode]), t(s["skjult_grunn"]["F"][kode])) for kode, navn in grunner])
+    linjer.append("")
+    skoler_del = sorted(x for x in b.del_skjult if len(x[1]) == 9)
+    linjer.append(f"Et samlet tall for en skole settes til «x» når det er 0 eller 100 og en av delene er skjermet: {t(len(skoler_del))} "
+                  "celler. Det samme gjelder kommuner og fylker: " + t(len(b.del_skjult) - len(skoler_del)) + ".")
+    linjer.append("")
+    hvem = Counter("skoler" if len(x[1]) == 9 else "kommuner" if x[1][0] == "K" else "fylker" for x in b.sporsmaal_skjult)
+    linjer.append("Et tall i Elevundersøkelsen settes til «x» når det ligger så nær enden av skalaen at et skjermet enkeltspørsmål i det må "
+                  f"ligge i et område på høyst {str(regler.SMALT_OMRAADE).replace('.', ',')} poeng: {t(hvem['skoler'])} celler for skoler, "
+                  f"{t(hvem['kommuner'])} for kommuner og {t(hvem['fylker'])} for fylker.")
+    linjer.append("")
     familier = sorted(set(s["skjult_utledbar"]["K"]) | set(s["skjult_utledbar"]["F"]))
     linjer += _tabell(("Indikator", "Celler for kommuner", "Celler for fylker"),
                       [(i, t(s["skjult_utledbar"]["K"][i]), t(s["skjult_utledbar"]["F"][i])) for i in familier]
@@ -223,27 +243,21 @@ def lag_rapport(b):
     linjer.append(f"Av dem i siste periode: {t(s['skjult_utledbar_siste']['K'])} for kommuner og "
                   f"{t(s['skjult_utledbar_siste']['F'])} for fylker.")
     linjer.append("")
-    linjer.append("Fylkets celle settes også til «x» når nøyaktig én kommune i fylket har en celle som er skjermet, eller "
-                  f"skjult av denne grunnen, for nøkkelen og perioden: {t(sum(s['skjult_via_kommune'].values()))} celler"
-                  + (" (" + ", ".join(f"{i} {n}" for i, n in sorted(s["skjult_via_kommune"].items())) + ")"
-                     if s["skjult_via_kommune"] else "") + ".")
-    linjer.append("")
-    linjer.append("Ikke stengt, og godtatt i docs/beslutninger.md punkt 5: antall svar kan i noen få tilfeller anslås, for "
-                  "eksempel av landets tall minus de andre fylkene. Verdien bak et skjermet tall kan ikke regnes ut på den måten, "
-                  "fordi tallene er avrundet: avrundingen av landstallet alene gir en større feil for en enkelt skole enn avstanden "
-                  "mellom 10. og 90. prosentil blant skolene (målt i 158 tilfeller 26.12.2026). Bygget teller ikke disse veiene.")
+    linjer.append("Ikke stengt, og godtatt i docs/beslutninger.md punkt 5: verdien bak et skjermet tall kan i noen tilfeller "
+                  "anslås, for eksempel når en stor og en svært liten skole er skjermet i samme kommune. Den kan ikke regnes ut "
+                  "nøyaktig, fordi tallene er avrundet. Bygget teller ikke disse veiene.")
     linjer.append("")
     linjer.append("Svarprosenten settes til «x» når ingen av de andre tallene fra samme undersøkelse, trinn og periode står "
                   "åpent med antall, og minst ett av dem er skjermet. For en kommune eller et fylke settes den også til «x» når "
-                  "nøyaktig én skole med side har den som «x» "
+                  "nøyaktig én skole med side har den som «x», eller når den er 0 eller 100 og minst én skole har den som «x» "
                   f"({t(s['svar_skjult_en_skole']['K'])} celler for kommuner og {t(s['svar_skjult_en_skole']['F'])} for fylker). I alt "
                   f"{t(s['svar_skjult']['S'])} celler for skoler, {t(s['svar_skjult']['K'])} for kommuner og "
                   f"{t(s['svar_skjult']['F'])} for fylker.")
     linjer.append("")
     linjer += ["## Andeler som ikke vises fordi nevneren er under 5 personer", "",
                f"En andel i prosent settes til «x» når den er regnet av færre enn {regler.MINSTE_NEVNER} personer. Mobbetall er "
-               "unntatt og følger kilden. Oppgir kilden ikke nevneren (svarprosent, fritatt og ikke deltatt), brukes elevtallet "
-               "på trinnet samme skoleår. Er heller ikke det kjent, vises andelen.", ""]
+               "unntatt og følger kilden. Oppgir kilden ikke nevneren (svarprosent, fritatt og ikke deltatt), brukes det største av "
+               "elevtallet på trinnet samme skoleår og antallet som svarte eller deltok. Er begge ukjente, vises andelen.", ""]
     skjult = s["nevner_skjult"]
     linjer += _tabell(("Indikator", "Celler for skoler", "Celler for kommuner", "Celler for fylker"),
                       [(i, t(skjult["S"][i]), t(skjult["K"][i]), t(skjult["F"][i]))
@@ -281,6 +295,35 @@ def lag_rapport(b):
                   f"{t(len(s['bidrag_utenfor_gruppe']))}"
                   + (" (" + ", ".join(s["bidrag_utenfor_gruppe"]) + ")" if s["bidrag_utenfor_gruppe"] else "") + ".")
     linjer.append("")
+
+    linjer.append("Samletall for private skoler i et fylke som ikke tas med, fordi færre enn "
+                  f"{regler.MINSTE_PRIVATE} private skoler med trinnene har side der: "
+                  + (", ".join(f"{b.fylker[nr]['navn']} {trinn} ({n})" for nr, trinn, n in s["bidrag_priv_utelatt"]) or "ingen") + ".")
+    linjer.append("")
+
+    # ---------------------------------------------------------------- gjennomføring og navn
+    g = b.gjennomforing
+    linjer += ["## Gjennomføring fra Statistisk sentralbyrå", "",
+               f"{g.v['kildelinje']} Siste kull begynte høsten {g.siste}. Tallene står bare i fylkes- og landsfilene.", ""]
+    linjer += _tabell(("Fylke", "Områder i filen"), [(f"{nr} {post['navn']}", ", ".join(f"{d['navn']} ({d['kull'][0]}–{d['kull'][-1]})" for d in post["ssb"]))
+                                                     for nr, post in sorted(g.kobling.items())])
+    linjer += ["", "## Skoler som vises med et annet navn enn i registeret", "",
+               f"{len(b.tekster.visningsnavn)} skoler, fra «visningsnavn» i oppsett/tekster.json.", ""]
+    linjer += _tabell(("Orgnr", "Navn i registeret", "Navn på nettstedet", "Slag"),
+                      [(x["orgnr"], x["registernavn"], x["visningsnavn"], x.get("slag")) for x in b.tekster.visningsnavn])
+    linjer.append("")
+
+    # ---------------------------------------------------------------- mestringsnivå og tilbud
+    m = b.tilbud.stat
+    linjer += ["## Mestringsnivå, programområder, fag og SFO", "",
+               f"- Mestringsnivå: {t(m['hel'])} hele fordelinger for skoler vises. {t(m['skjermet'])} er skjermet, og av dem er {t(m['delvis'])} "
+               f"bare delvis skjermet i kilden og vises likevel som skjermet. {t(m['faa_deltok'])} vises ikke fordi færre enn 5 deltok. "
+               f"{t(m['fylke_skjult'])} fordelinger for fylker vises ikke fordi de ville røpet et skjermet skoletall.",
+               f"- Programområder {b.tilbud.omr_periode}: {t(m['omr'])} skoler. Områdene står uten antall.",
+               f"- Fag på 8.–10. trinn {b.tilbud.fag_periode}: {t(m['fag'])} skoler med minst én linje i kilden. Ved {t(m['fag_faa'])} "
+               f"skoler vises ikke fagene, fordi færre enn {regler.MINSTE_ELEVER_VIST} elever går på trinnene.",
+               f"- SFO {b.tilbud.sfo_periode}: {t(m['sfo'])} skoler med minst én linje i kilden. {t(m['sfo_feil'])} tall er åpenbart feil («u»), og "
+               f"{t(m['barn_faa'])} skoler har færre enn {regler.MINSTE_ELEVER_VIST} barn («x»).", ""]
 
     # ---------------------------------------------------------------- gamle numre
     linjer += ["## Gamle kommune- og fylkesnumre", "",

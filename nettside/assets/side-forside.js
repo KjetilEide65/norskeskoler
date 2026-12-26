@@ -6,7 +6,7 @@
   const sett = (navn, fn) => NS.$$('[data-f="' + navn + '"]').forEach(fn);
 
   NS.side(function (M) {
-    const a = M.antall || {}, dato = NS.dato(M.hentet);
+    const a = M.antall || {}, dato = NS.hentetdatoer(M);
     const tall = [
       [a.skoler, "skoler i alt"], [a.b, NS.gruppeflertall("b")], [a.u, NS.gruppeflertall("u")], [a.vgs, NS.gruppeflertall("vgs")],
       [a.kommuner, "kommuner"], [a.fylker, "fylker"]

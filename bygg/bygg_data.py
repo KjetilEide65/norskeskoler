@@ -8,7 +8,12 @@ Leser:
     mellomlager/tall/*.jsonl.gz      linjene (docs/mellomformat.md)
     mellomlager/katalog/*.json       hva hvert tall er, og hva det bygger på
     mellomlager/register/*.json      skoler, kommuner og fylker (formen står øverst i bygg/les_register.py)
+    mellomlager_tillegg/             tall/ og katalog/ fra Udirs andre uttrekk, i samme form (mapper ved siden av
+    mellomlager_sporsmal/            mellomlageret, se TILLEGG), de fire enkeltspørsmålene i Elevundersøkelsen, og
+    mellomlager_ssb/                 gjennomføring fra SSB, med visning/ssb.json (bygg/data_gjennomforing.py)
     oppsett/indikatorer.json         hvilke tall som vises hvor
+    oppsett/tilbud.json              programområder, fag, SFO, mestringsnivå og gjennomføring (bygg/data_tilbud.py)
+    oppsett/tekster.json             tekstene leserne ser, og visningsnavn på skoler (bygg/data_tekster.py)
     oppsett/eier.json, oppdiktet.json, utelat.json, ta_med.json
     raadata/*/manifest.jsonl         bare for datoen kildene ble hentet
 
@@ -42,11 +47,15 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from bygg import data_kontroll, data_rapport, mellom  # noqa: E402
+from bygg import data_gjennomforing, data_kontroll, data_rapport, data_tekster, data_tilbud, mellom  # noqa: E402
 from bygg import data_regler as regler  # noqa: E402
 
 ROT = Path(__file__).resolve().parent.parent
 
+# Mellomlagre ved siden av hovedmappen, med samme form. Navnene på indikatorene kolliderer ikke. Et nytt
+# uttrekk legges til her, og i kontroll/sjekk_data.py.
+TILLEGG = ("mellomlager_tillegg", "mellomlager_sporsmal", "mellomlager_ssb")
+SSB = "mellomlager_ssb"
 ELEVER_GS, ELEVER_VGS = "elever", "velever"
 PROGRAM = "velever.prog."
 PROGRAM_SAMLET = ("sfb", "yrk")           # samleposter, ikke egne utdanningsprogram
@@ -61,22 +70,39 @@ SVARPROSENT = "svarprosent"               # rollen i oppsettet for svarprosenten
 # tall, og perioden før hadde minst 20. Da har landstallet trolig kommet før skoletallene.
 DEKNING_MINST, DEKNING_ANDEL = 20, 0.5
 # Forbeholdene som forklarer cellen «x» i meta.json. Hvert er en regel som gjelder nøyaktig der cellene er «x»,
-# og tas bare med for indikatorer som har slike celler.
-FORBEHOLD_UTLEDBAR = ("Tallet for en kommune eller et fylke vises ikke når Utdanningsdirektoratet har skjermet det for "
-                      "nøyaktig én skole i området. Da kunne skolens tall blitt regnet ut av områdets tall og de andre "
-                      "skolenes. Skoler uten egen side her teller også med.")
-FORBEHOLD_VIA_KOMMUNE = ("Tallet for et fylke vises ikke når nøyaktig én kommune i fylket har et tall som er skjermet, eller "
-                         "som ikke vises fordi det ville røpet et skjermet tall. Da kunne kommunens tall blitt regnet ut.")
-FORBEHOLD_SVARPROSENT = ("Svarprosenten vises ikke når minst ett av de andre tallene fra undersøkelsen er skjermet for samme "
-                         "trinn og år, og ingen av dem vises med antall svar. For en kommune eller et fylke vises den heller "
-                         "ikke når den ikke vises for nøyaktig én av skolene i området.")
+# og tas bare med for indikatorer som har slike celler. Tekstene skal stå ordrett i «vurdert» i oppsett/tekster.json.
+FORBEHOLD_UTLEDBAR = "Tall for kommuner og fylker vises ikke når de kunne røpet et skjermet tall for en skole."
+FORBEHOLD_DEL = ("Tallet for hele trinnet vises ikke når det ville gjort det mulig å regne ut et skjermet tall for "
+                 "studieforberedende eller yrkesfag.")
+FORBEHOLD_UTLEDBAR_OG_DEL = ("Tall for kommuner, fylker og hele trinnet vises ikke når de kunne røpet et skjermet "
+                             "tall.")       # i stedet for de to over når begge gjelder
+FORBEHOLD_SPORSMAAL = ("Tallet vises ikke når det ville gjort det mulig å regne seg fram til et tall Utdanningsdirektoratet har skjermet "
+                       "for et av spørsmålene det bygger på.")
+FORBEHOLD_SVARPROSENT = ("Svarprosenten vises ikke når et annet tall fra undersøkelsen er skjermet eller vises ikke for samme "
+                         "trinn og år, og ingen av tallene vises med antall svar. For en kommune eller et fylke vises den heller "
+                         "ikke når den ville vist svarprosenten ved en skole som ikke viser sin.")
 FORBEHOLD_FAA_PERSONER = "Andelen vises ikke når den er regnet av færre enn 5 personer."
-FORBEHOLD_FAA_PAA_TRINNET = ("Andelen vises ikke når det var færre enn 5 elever på trinnet det skoleåret, etter elevtallet i "
-                             "statistikkbanken.")
-FORBEHOLD_MOBBING = ("Mobbetall for skoler, kommuner og fylker med bare én kommune vises ikke for skoleår før {fra}, fordi kilden "
-                     "skjermet dem på en annen måte.")
-FORBEHOLD_VIS_FRA = "Tall for skoler, kommuner og fylker med bare én kommune vises ikke for perioder før {fra}."
+FORBEHOLD_FAA_PAA_TRINNET = "Andelen vises ikke når den gjelder færre enn 5 elever på trinnet."
+# Studieforberedende og yrkesfag: den ene delen gjelder for få, og den andre og det samlede tallet ville gitt den.
+FORBEHOLD_ANDRE_DELEN = ("Kan ikke andelen for den ene av studieforberedende og yrkesfag vises, vises heller ikke den andre. "
+                         "Ellers kunne den regnes ut.")
+# Fritatt og ikke deltatt på nasjonale prøver, i stedet for teksten om færre enn 5 elever.
+FORBEHOLD_IKKE_DELTOK = ("Andelen vises ikke når den kunne røpet en skjermet andel for samme trinn. Den vises heller ikke når den "
+                         "gjelder færre enn 5 elever på trinnet.")
+FORBEHOLD_MOBBING = ("Mobbetall for skoler og kommuner vises ikke for skoleårene før {fra}, fordi Utdanningsdirektoratet skjermet dem "
+                     "på en annen måte. Det samme gjelder fylker med bare én kommune.")
+FORBEHOLD_VIS_FRA = "Tall for skoler og kommuner vises ikke for årene før {fra}. Det samme gjelder fylker med bare én kommune."
+EGNE_FORBEHOLD = [FORBEHOLD_UTLEDBAR, FORBEHOLD_DEL, FORBEHOLD_UTLEDBAR_OG_DEL, FORBEHOLD_SPORSMAAL, FORBEHOLD_SVARPROSENT,
+                  FORBEHOLD_FAA_PERSONER, FORBEHOLD_FAA_PAA_TRINNET, FORBEHOLD_ANDRE_DELEN, FORBEHOLD_IKKE_DELTOK, FORBEHOLD_MOBBING,
+                  FORBEHOLD_VIS_FRA]
 PROSENT = "prosent"                       # katalogens måleenhet for andeler
+MEDIAN = "median"                         # feltet «maal» i oppsettet for medianer
+_MEDIANNAVN = re.compile(r"median|midterste eleven", re.IGNORECASE)      # slik katalogen navngir dem
+# Delene et samlet tall består av: «til» og «rolle» i oppsettet, eller variantene vg1.SFB og vg1.YRK av vg1.
+DELROLLER = ("studieforberedende", "yrkesfag")
+DELVARIANTER = (".SFB", ".YRK")
+# Rollene for andelen fritatt og andelen som ikke deltok på en prøve. De vises bare sammen.
+IKKE_DELTOK = ("fritatt", "ikke_deltatt")
 BIDRAG, BIDRAG_FAKTISK, BIDRAG_FORVENTET = "bidrag", "bidrag.faktisk", "bidrag.forventet"
 BIDRAG_IND = (BIDRAG, BIDRAG_FAKTISK, BIDRAG_FORVENTET)
 BIDRAG_TRINN = ("1-4", "5-7", "8-10")
@@ -94,15 +120,22 @@ CELLETEKST = {
     "x": "Vises ikke",
     "null": "Ikke publisert",
 }
-# (id, navn, utgiver, mapper under raadata/ med manifest.jsonl)
+# (id, navn, utgiver, mapper under raadata/ med manifest.jsonl). SSB kommer i tillegg, fra visning/ssb.json.
 KILDER = (
     ("nsr", "Nasjonalt skoleregister", "Utdanningsdirektoratet", ("nsr",)),
     ("eu", "Elevundersøkelsen", "Utdanningsdirektoratet", ("eu",)),
     ("sb", "Udirs statistikkbank", "Utdanningsdirektoratet",
      ("statistikkbank/grunnskole", "statistikkbank/videregaende")),
+    ("sb_tillegg", "Udirs statistikkbank: tall delt på yrkesfag og studieforberedende, programområder, fag, SFO og mestringsnivå",
+     "Utdanningsdirektoratet", ("statistikkbank2",)),
     ("kommuner", "Kommuneinndelingen", "Kartverket, med historikk og KOSTRA-grupper fra Utdanningsdirektoratets NXR",
      ("kommuner",)),
 )
+# Lisensene kildene selv oppgir (docs/tekstkontroll.md): (navn, lenke).
+NLOD = ("Norsk lisens for offentlige data (NLOD)", "https://data.norge.no/nlod/no/2.0")
+LISENS = {"nsr": NLOD, "eu": NLOD, "sb": NLOD, "sb_tillegg": NLOD,
+          "kommuner": ("CC BY 4.0, © Kartverket. Opplysningene fra Utdanningsdirektoratet: NLOD",
+                       "https://creativecommons.org/licenses/by/4.0/deed.no")}
 _ORGNR = re.compile(r"\d{9}")
 _NI_SIFFER = re.compile(r"(?<!\d)\d{9}(?!\d)")
 _TIDSSTEMPEL = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
@@ -118,10 +151,12 @@ class Byggstopp(Exception):
 class Nokkel:
     """Ett tall nettstedet viser: en indikator og en variant, med det bygget trenger om den."""
     __slots__ = ("ind", "variant", "id", "par", "gruppe", "visgruppe", "visrolle", "des", "nivaa", "trinn",
-                 "perioder", "siste", "elevtrinn", "vis_fra", "svarprosent", "andel", "nevnerpar", "teller_elever")
+                 "perioder", "siste", "elevtrinn", "vis_fra", "svarprosent", "andel", "nevnerpar", "teller_elever",
+                 "prosent", "median", "svarpar", "deler", "utfall", "sporsmaal", "antall_sporsmaal", "samlet", "andre_del", "svarprosentpar",
+                 "sammen", "skala")
 
     def __init__(self, ind, variant, visgruppe, visrolle, des, nivaa, vis_fra=None, svarprosent=False, andel=False,
-                 n_betyr=None):
+                 n_betyr=None, prosent=False, median=False):
         self.ind, self.variant = ind, variant
         self.id = f"{ind}|{variant}"
         self.par = (ind, variant)
@@ -137,8 +172,18 @@ class Nokkel:
         self.vis_fra = vis_fra
         self.svarprosent = svarprosent
         # En andel i prosent som ikke er et mobbetall, vises ikke når nevneren er under 5 personer. Oppgir kilden
-        # ikke nevneren (svarprosent, fritatt og ikke deltatt), brukes elevtallet på trinnet samme skoleår.
+        # ikke nevneren (svarprosent, fritatt og ikke deltatt), brukes det største av elevtallet på trinnet samme
+        # skoleår og antallet som svarte eller deltok (svarpar, som settes når alle nøklene er kjent).
         self.andel = andel
+        self.svarpar = []
+        self.prosent, self.median = prosent, median       # alle andeler i prosent, også mobbetall
+        self.deler = []               # nøklene for studieforberedende og yrkesfag når tallet er samlet for begge
+        self.utfall = []              # nøklene som summerer til tallet (regler.SUMGRUPPER)
+        self.sporsmaal, self.antall_sporsmaal = [], None      # enkeltspørsmålene vi viser, av dem tallet bygger på
+        self.samlet, self.andre_del = None, None   # det samlede tallet og den andre delen, for studieforberedende og yrkesfag
+        self.svarprosentpar = None    # svarprosenten i undersøkelsen for samme trinn
+        self.sammen = []              # de andre andelene for fritatt og ikke deltatt på samme trinn, i alle prøvene
+        self.skala = None             # posten i regler.SNITTSKALAER når tallet er et snitt på en skala med faste ender
         self.nevnerpar = None
         if andel and n_betyr is None and len(self.trinn) == 1:
             self.nevnerpar = (ELEVER_VGS if self.gruppe == "vgs" else ELEVER_GS, self.trinn[0])
@@ -163,6 +208,7 @@ def til_json(obj):
 class Bygg:
     def __init__(self, mellomlager, oppsett, raadata, logg=None):
         self.ml, self.oppsettmappe, self.raadata = Path(mellomlager), Path(oppsett), Path(raadata)
+        self.mellomlagre = [self.ml] + [self.ml.with_name(navn) for navn in TILLEGG if self.ml.with_name(navn).is_dir()]
         self._logg = logg
         self._start = time.monotonic()
         self.kontroller = []          # (kontroll, resultat, detaljer) til rapporten
@@ -178,6 +224,8 @@ class Bygg:
         self.oppsett = les_json(self.oppsettmappe / "indikatorer.json")
         self.eier = les_json(self.oppsettmappe / "eier.json")
         self.oppdiktet = les_json(self.oppsettmappe / "oppdiktet.json")
+        self.tilbudsoppsett = les_json(self.oppsettmappe / "tilbud.json")
+        self.tekster = data_tekster.Tekster(les_json(self.oppsettmappe / "tekster.json"))
         self.utelat = les_json(self.oppsettmappe / "utelat.json").get("enheter", {})
         self.ta_med = les_json(self.oppsettmappe / "ta_med.json").get("enheter", {})
         begge = sorted(set(self.utelat) & set(self.ta_med))
@@ -190,7 +238,7 @@ class Bygg:
 
         self.katalog = {}
         self.katalogtekster = []
-        katalogfiler = sorted((self.ml / "katalog").glob("*.json"))
+        katalogfiler = [sti for rot in self.mellomlagre for sti in sorted((rot / "katalog").glob("*.json"))]
         if not katalogfiler:
             raise Byggstopp(f"ingen kataloger i {self.ml / 'katalog'}")
         for sti in katalogfiler:
@@ -223,6 +271,9 @@ class Bygg:
             if post["nivaa"] not in (None, "snitt", "intervall", "andel"):
                 raise Byggstopp(f"indikatoren {ind} har ukjent nivåregel: {post['nivaa']!r}")
             self.ind[ind] = post
+            if post.get("maal") not in (None, MEDIAN) or (post.get("maal") == MEDIAN) != bool(_MEDIANNAVN.search(kat["navn"])):
+                raise Byggstopp(f"indikatoren {ind} heter «{kat['navn']}» i katalogen, men har «maal» {post.get('maal')!r} i "
+                                "oppsettet. Medianer, og bare de, skal ha «median»")
             vis_fra = post.get("visFra")
             mobbetall = any(MOBBING_MONSTER.search(tekst or "") for tekst in (ind, kat["navn"], post.get("kort")))
             if mobbetall:
@@ -248,12 +299,14 @@ class Bygg:
                         try:
                             nk = Nokkel(ind, variant, visgruppe, rolle, kat["desimaler"], post["nivaa"],
                                         vis_fra=vis_fra, svarprosent=post.get("rolle") == SVARPROSENT,
-                                        andel=kat["maaleenhet"] == PROSENT and not mobbetall, n_betyr=kat["n_betyr"])
+                                        andel=kat["maaleenhet"] == PROSENT and not mobbetall, n_betyr=kat["n_betyr"],
+                                        prosent=kat["maaleenhet"] == PROSENT, median=post.get("maal") == MEDIAN)
                         except regler.Regelfeil as feil:
                             raise Byggstopp(f"{ind}: {feil}") from None
                         if not (nk.gruppe == visgruppe or (visgruppe == "gs" and nk.gruppe in ("b", "u"))):
                             raise Byggstopp(f"{nk.id} står under gruppen {visgruppe} i oppsettet, men varianten "
                                             f"hører til gruppen {nk.gruppe}")
+                        nk.skala = regler.SNITTSKALAER.get(kat["maaleenhet"])
                         self.nokkel[nk.par] = nk
                         self.nokler.append(nk)
         for ind in BIDRAG_IND:
@@ -271,6 +324,11 @@ class Bygg:
         self.svarnokler = [nk for nk in self.nokler if nk.svarprosent]
         self.svar_andre = {nk.par: [nk2 for nk2 in self.nokler if nk2.variant == nk.variant and not nk2.svarprosent
                                     and nk2.ind.split(".")[0] == nk.ind.split(".")[0]] for nk in self.svarnokler}
+        for svar in self.svarnokler:
+            for nk in self.nokler:
+                if nk.ind.split(".")[0] == svar.ind.split(".")[0] and nk.variant.split(".")[0] == svar.variant and nk is not svar:
+                    nk.svarprosentpar = svar.par
+        self._koble_nokler()
         # Elevtallene avgjør grupper og størrelse, og leses også om de ikke skulle stå i oppsettet.
         self.lesepar = set(self.nokkel)
         self.lesepar.add((ELEVER_GS, "alle"))
@@ -278,6 +336,58 @@ class Bygg:
         self.lesepar.update((ELEVER_GS, t) for t in regler.B_TRINN + regler.U_TRINN)
         self.lesepar.update((ELEVER_VGS, t) for t in regler.VGS_TRINN)
         self.lesepar.update((PROGRAM + p, "alle") for p in PROGRAM_SAMLET)
+        # Programmene i oppsettets rekkefølge, og programområder, fag, SFO og mestringsnivå.
+        self.programrekke = [ind[len(PROGRAM):] for ind in self.ind if ind.startswith(PROGRAM)]
+        self.tilbud = data_tilbud.Tilbud(self, self.tilbudsoppsett)
+        self.gjennomforing = data_gjennomforing.Gjennomforing(
+            self, self.tilbudsoppsett.get("gjennomforing"), les_json(self.ml.with_name(SSB) / "visning" / "ssb.json"))
+        self.ekstrapar = self.tilbud.lesepar() | self.gjennomforing.lesepar()
+        dobbelt = sorted(f"{i}|{v}" for i, v in self.ekstrapar & self.lesepar)
+        if dobbelt:
+            raise Byggstopp(f"tall som står i både indikatorer.json og tilbud.json: {', '.join(dobbelt)}")
+
+    def _koble_nokler(self):
+        """Kobler nøklene som henger sammen: antallet som svarte bak en andel uten nevner, og de to delene bak et
+        samlet tall for videregående."""
+        for nk in self.nokler:
+            if nk.nevnerpar is not None:
+                til = self.ind[nk.ind].get("til")
+                nk.svarpar = [nk2.par for nk2 in self.svar_andre[nk.par]] if nk.svarprosent else \
+                    [(til, nk.variant)] if (til, nk.variant) in self.nokkel else []
+        roller = {}
+        for ind, post in self.ind.items():
+            if post.get("rolle") in DELROLLER:
+                roller.setdefault(post.get("til"), {})[post["rolle"]] = ind
+        for samlet, deler in roller.items():
+            if samlet not in self.ind or sorted(deler) != sorted(DELROLLER):
+                raise Byggstopp(f"tallene delt på studieforberedende og yrkesfag under {samlet!r} i oppsettet er ikke ett for hver")
+        for nk in self.nokler:
+            if nk.ind in roller:
+                par = [(roller[nk.ind][rolle], nk.variant) for rolle in DELROLLER]
+            else:
+                par = [(nk.ind, nk.variant + d) for d in DELVARIANTER]
+            nk.deler = [self.nokkel[x] for x in par if x in self.nokkel]
+            if len(nk.deler) not in (0, 2):
+                raise Byggstopp(f"{nk.id} har bare den ene av de to delene i oppsettet")
+            if nk.deler and not nk.median:
+                for del_, andre in zip(nk.deler, reversed(nk.deler)):
+                    del_.samlet, del_.andre_del = nk, andre
+            utfall = [(ind, nk.variant) for ind in regler.SUMGRUPPER.get(nk.ind, ())]
+            nk.utfall = [self.nokkel[x] for x in utfall] if utfall and all(x in self.nokkel for x in utfall) else []
+        ikke_deltok = [nk for nk in self.nokler if self.ind[nk.ind].get("rolle") in IKKE_DELTOK]
+        for nk in ikke_deltok:
+            nk.sammen = [nk2 for nk2 in ikke_deltok if nk2 is not nk and nk2.variant == nk.variant]
+        # Enkeltspørsmålene som inngår i et annet tall: «inngaarI» i oppsettet er [tallet, hvor mange spørsmål det har].
+        for ind, post in self.ind.items():
+            if post.get("inngaarI") is None:
+                continue
+            til, antall = post["inngaarI"]
+            for nk in [nk for nk in self.nokler if nk.ind == ind]:
+                hoved = self.nokkel.get((til, nk.variant))
+                if hoved is None or type(antall) is not int or hoved.antall_sporsmaal not in (None, antall) or antall < 2:
+                    raise Byggstopp(f"{nk.id}: «inngaarI» i oppsettet er {post['inngaarI']!r}, og passer ikke med de andre tallene")
+                hoved.sporsmaal.append(nk)
+                hoved.antall_sporsmaal = antall
 
     def les_register(self):
         reg = les_json(self.ml / "register" / "skoler.json")
@@ -293,6 +403,7 @@ class Bygg:
         for liste in ("utenfor", "ikke_aktive"):
             for s in reg.get(liste, []):
                 self._krev(s, ("orgnr",), f"en enhet under «{liste}» i register/skoler.json")
+        self._sett_visningsnavn()
         for k in kom["kommuner"]:
             self._krev(k, ("nr", "navn", "fylke"), "en kommune i register/kommuner.json")
         for f in fyl["fylker"]:
@@ -343,6 +454,17 @@ class Bygg:
             if f in felt and (not isinstance(post[f], str) or not post[f]):
                 raise Byggstopp(f"{hva} har ikke tekst i feltet {f}: {post[f]!r}")
 
+    def _sett_visningsnavn(self):
+        """Navnene i «visningsnavn» i oppsett/tekster.json i stedet for avkortede og doble navn i registeret. Registernavnet
+        følger med i «registernavn», og eierens mønster holdes alltid mot det."""
+        skoler = {s["orgnr"]: s for s in self.reg_skoler}
+        for post in self.tekster.visningsnavn:
+            s = skoler.get(post["orgnr"])
+            if s is None or s["navn"] != post["registernavn"]:
+                raise Byggstopp(f"visningsnavnet «{post['visningsnavn']}» i oppsett/tekster.json er laget for {post['orgnr']} "
+                                f"«{post['registernavn']}», men registeret har " + (f"«{s['navn']}»" if s else "ikke skolen"))
+            s["registernavn"], s["navn"] = s["navn"], post["visningsnavn"]
+
     @staticmethod
     def _forgjengere(gamle, dagens):
         ut = {}
@@ -357,8 +479,9 @@ class Bygg:
         self.tall = {}                                  # (ind, variant) -> enhet -> periode -> pakket linje
         self.utv = {"off": {}, "priv": {}}              # det samme for utvalgene kilden deler på eierform
         self.bidrag = {"alle": {}, "off": {}, "priv": {}}
-        lesepar, pakk = self.lesepar, regler.pakk_linje
-        filer = mellom.tallfiler(self.ml)
+        self.ekstra = {}                                # det samme for tallene i tilbud.json, uten kommunene
+        lesepar, ekstrapar, pakk = self.lesepar, self.ekstrapar, regler.pakk_linje
+        filer = [sti for rot in self.mellomlagre for sti in mellom.tallfiler(rot)]
         if not filer:
             raise Byggstopp(f"ingen tallfiler i {self.ml / 'tall'}")
         lest = brukt = 0
@@ -373,6 +496,8 @@ class Bygg:
                         maal = self.bidrag[utvalg]
                     elif par in lesepar:
                         maal = self.tall if utvalg == "alle" else self.utv[utvalg]
+                    elif par in ekstrapar and utvalg == "alle" and linje["enhet"][0] != "K":
+                        maal = self.ekstra
                     else:
                         continue
                     perioder = maal.setdefault(par, {}).setdefault(linje["enhet"], {})
@@ -414,6 +539,8 @@ class Bygg:
             raise Byggstopp("landet mangler skolebidrag for offentlige skoler i trinngruppen " + ", ".join(uten)
                             + ". Da ville alle skoler fått «ikke beregnet». En fil mangler trolig i mellomlageret, eller "
                             "indikatoren har fått nytt navn")
+        self.tilbud.forbered()
+        self.gjennomforing.forbered()
         self.gs_siste = self._siste_elevtall(ELEVER_GS)
         self.vgs_siste = self._siste_elevtall(ELEVER_VGS)
 
@@ -563,7 +690,7 @@ class Bygg:
             vgs = self.elevtall(orgnr, self.vgs_siste, "vgs")
             per_gruppe = {"b": sum(gs[t] for t in regler.B_TRINN) if gs else 0,
                           "u": sum(gs[t] for t in regler.U_TRINN) if gs else 0, "vgs": vgs["alle"] if vgs else 0}
-            fra_elevtall = regler.grupper_av_elevtall(per_gruppe)
+            fra_elevtall = regler.grupper_av_elevtall(per_gruppe, self.grupper_med_bidrag(orgnr))
             fra_tall = [g for g in regler.GRUPPER if g in tallgrupper.get(orgnr, ())]
             grupper = fra_elevtall or fra_tall
 
@@ -653,8 +780,13 @@ class Bygg:
             raise Byggstopp("ingen skoler får side")
         self.medlemmer = {g: [o for o in self.sider if g in self.grupper[o]] for g in regler.GRUPPER}
         self.medlemmer["gs"] = [o for o in self.sider if self.har_gs(o)]
-        self.egne = sorted(o for o, s in self.sider.items() if self.eiermonster.search(s["navn"]))
+        self.egne = sorted(o for o, s in self.sider.items() if self.eiermonster.search(regler.registernavn(s)))
         self.egne_sett = frozenset(self.egne)
+        # Et visningsnavn skal ikke gjøre at to skoler i samme kommune heter det samme.
+        like = Counter((s["kommune"], s["navn"].casefold()) for s in self.sider.values())
+        doble = sorted(o for o, s in self.sider.items() if s.get("registernavn") and like[(s["kommune"], s["navn"].casefold())] > 1)
+        if doble:
+            raise Byggstopp("visningsnavnet i oppsett/tekster.json er likt navnet på en annen skole i kommunen: " + ", ".join(doble))
         self.alle_sider = list(self.sider)
         # Elevtallet per trinn skal summere til skolens elevtall, ellers kan gruppene være feil.
         avvik = []
@@ -669,6 +801,15 @@ class Bygg:
         if avvik:
             raise Byggstopp("elevtallet per trinn summerer ikke til skolens elevtall: " + ", ".join(avvik[:20]))
         self.logg(f"{len(self.sider)} skoler får side, {len(self.uten_side)} aktive enheter får ikke")
+
+    def grupper_med_bidrag(self, orgnr):
+        """Gruppene der skolen har et publisert skolebidrag i siste periode for en av gruppens trinngrupper."""
+        ut = set()
+        for trinn in BIDRAG_TRINN:
+            t = self.bidrag["alle"].get((BIDRAG, trinn), {}).get(orgnr, {}).get(self.bidragsiste[trinn])
+            if t is not None and t[0] == "t":
+                ut.add(regler.GRUPPE_FOR_TRINNGRUPPE[trinn])
+        return ut
 
     def har_gs(self, orgnr):
         g = self.grupper[orgnr]
@@ -691,27 +832,87 @@ class Bygg:
             return False
         return enhet[0] != "F" or enhet[1:] in self.fylker_med_en_kommune
 
-    def elever_paa_trinnet(self, par, enhet, periode):
-        """Elevtallet på ett trinn for en skole, en kommune eller et fylke, eller None når det ikke er et tall.
+    def linjer_for(self, par, enhet):
+        """Linjene for en skole, en kommune eller et fylke. For kommuner og fylker følger linjer under et gammelt
+        nummer med, som for de andre tallene."""
+        if enhet[0] not in "KF":
+            return self.tall.get(par, {}).get(enhet, {})
+        nokkel = (par, enhet)
+        if nokkel not in self._omraadehusk:
+            self._omraadehusk[nokkel] = self.omraadelinjer(self.tall, par, enhet[0], enhet[1:], tell=False)
+        return self._omraadehusk[nokkel]
 
-        For kommuner og fylker følger linjer under et gammelt nummer med, som for de andre tallene."""
-        if enhet[0] in "KF":
-            nokkel = (par, enhet)
-            if nokkel not in self._elevlinjer:
-                self._elevlinjer[nokkel] = self.omraadelinjer(self.tall, par, enhet[0], enhet[1:], tell=False)
-            linjer = self._elevlinjer[nokkel]
-        else:
-            linjer = self.tall.get(par, {}).get(enhet, {})
-        t = linjer.get(periode)
-        return t[1] if t is not None and t[0] == "t" else None
+    def elever_paa_trinnet(self, par, enhet, periode):
+        """Elevtallet på ett trinn for en skole, en kommune eller et fylke, eller None når det ikke er kjent.
+
+        Kilden skriver ikke 0 i grunnskolen. Har enheten elevtall for året, er en tom eller manglende linje 0."""
+        t = self.linjer_for(par, enhet).get(periode)
+        if t is not None and t[0] == "t":
+            return t[1]
+        if t is None or t[0] == "o":
+            alle = self.linjer_for((par[0], "alle"), enhet).get(periode)
+            if alle is not None and alle[0] == "t":
+                return 0
+        return None
+
+    def nevner(self, nk, enhet, periode, n):
+        """Nevneren for en andel. n er antallet kilden oppgir. Mangler det, er nevneren det største av elevtallet på
+        trinnet samme skoleår og antallet som svarte på undersøkelsen eller deltok på prøven. None når begge er
+        ukjente. Antallet bak et skjermet tall er aldri lest inn, og brukes derfor ikke."""
+        if n is not None or nk.nevnerpar is None:
+            return n
+        kjente = [self.elever_paa_trinnet(nk.nevnerpar, enhet, periode)]
+        for par in nk.svarpar:
+            t = self.linjer_for(par, enhet).get(periode)
+            if t is not None and t[0] == "t":
+                kjente.append(t[2])
+        return max((x for x in kjente if x is not None), default=None)
 
     def for_liten_nevner(self, nk, enhet, periode, n):
         """Sann når en andel er regnet av færre enn 5 personer. Er nevneren ukjent, vises tallet."""
         if not nk.andel or enhet[0] == "I":
             return False
-        if n is None and nk.nevnerpar is not None:
-            n = self.elever_paa_trinnet(nk.nevnerpar, enhet, periode) or None      # 0 elever er ingen nevner
+        n = self.nevner(nk, enhet, periode, n)
         return n is not None and n < regler.MINSTE_NEVNER
+
+    def roper_en_del(self, nk, enhet, periode, v):
+        """Sann når et samlet tall på 0 eller 100 prosent ville vist det skjermede tallet for studieforberedende
+        eller yrkesfag: da har begge delene den samme andelen."""
+        if not nk.prosent or not nk.deler or enhet[0] == "I" or not regler.er_ytterandel(v):
+            return False
+        return any(self.linjer_for(del_.par, enhet).get(periode, _INGEN)[0] == "s" for del_ in nk.deler)
+
+    def roper_den_andre_delen(self, nk, enhet, periode):
+        """Sann når tallet er studieforberedende eller yrkesfag, det samlede tallet står åpent, og den andre delen ikke
+        vises fordi den gjelder for få personer. De to åpne ville gitt den."""
+        if nk.andre_del is None or enhet[0] == "I":
+            return False
+        samlet, andre = (self.linjer_for(x.par, enhet).get(periode, _INGEN) for x in (nk.samlet, nk.andre_del))
+        return samlet[0] == "t" and andre[0] == "t" and self.for_liten_nevner(nk.andre_del, enhet, periode, andre[2])
+
+    def roper_ikke_deltok(self, nk, enhet, periode):
+        """Sann når tallet er andelen fritatt eller ikke deltatt, og en av de andre andelene for samme trinn og år er
+        skjermet. Antallet som deltok står åpent, så én åpen andel gir antall elever i alt, og dermed den skjermede.
+        Antall elever i alt er det samme i alle prøvene, så regelen gjelder på tvers av dem."""
+        return enhet[0] != "I" and any(self.linjer_for(nk2.par, enhet).get(periode, _INGEN)[0] == "s" for nk2 in nk.sammen)
+
+    def lukket_for_leseren(self, nk, enhet, periode, t):
+        """Sann når enhetens tall er skjermet, eller ikke vises fordi det ville røpet et annet skjermet tall."""
+        return t[0] == "s" or (t[0] == "t" and (self.roper_en_del(nk, enhet, periode, regler.avrund(t[1], nk.des))
+                                                or self.roper_ikke_deltok(nk, enhet, periode)))
+
+    def roper_et_sporsmaal(self, nk, enhet, periode, v):
+        """Sann når et åpent tall ligger så nær enden av skalaen at et av enkeltspørsmålene i det er nesten kjent, selv
+        om Utdanningsdirektoratet har skjermet det."""
+        if not nk.sporsmaal or enhet[0] == "I":
+            return False
+        skjermet, aapne = self._svarene(nk, enhet, periode)
+        return skjermet and regler.roper_et_svar(v, nk.antall_sporsmaal, aapne)
+
+    def _svarene(self, nk, enhet, periode):
+        """(minst ett enkeltspørsmål i tallet er skjermet, de åpne enkeltspørsmålene) for en enhet."""
+        linjer = [self.linjer_for(spm.par, enhet).get(periode, _INGEN) for spm in nk.sporsmaal]
+        return any(t[0] == "s" for t in linjer), [regler.avrund(t[1], nk.des) for t in linjer if t[0] == "t"]
 
     def lag_trinnbevis(self):
         """For hver skole med side og periode: trinnene et tall eller et skjermet tall i kilden gjelder.
@@ -743,6 +944,18 @@ class Bygg:
         if c is not None and not ingen_elever:
             if regler.er_tall(c) and self.for_liten_nevner(nk, enhet, periode, n):
                 self.nevner_skjult.add(nk.par)
+                return "x", None
+            if regler.er_tall(c) and self.roper_den_andre_delen(nk, enhet, periode):
+                self.andre_del_skjult.add((nk.ind, enhet, nk.variant, periode))
+                return "x", None
+            if regler.er_tall(c) and self.roper_ikke_deltok(nk, enhet, periode):
+                self.ikke_deltok_skjult.add((nk.ind, enhet, nk.variant, periode))
+                return "x", None
+            if regler.er_tall(c) and self.roper_en_del(nk, enhet, periode, c):
+                self.del_skjult.add((nk.ind, enhet, nk.variant, periode))
+                return "x", None
+            if regler.er_tall(c) and self.roper_et_sporsmaal(nk, enhet, periode, c):
+                self.sporsmaal_skjult.add((nk.ind, enhet, nk.variant, periode))
                 return "x", None
             return c, n
         # Herfra har kilden ikke noe tall: linjen mangler, er tom, eller er ugyldig med råverdi 0.
@@ -808,47 +1021,174 @@ class Bygg:
     # ------------------------------------------------------------ tall som ville røpet et skjermet tall
 
     def lag_skjermingsoversikt(self):
-        """For hver nøkkel, hvert område og hver periode: hvor mange enheter som har et skjermet tall.
+        """For hver nøkkel, hvert område og hver periode med et skjermet tall: hvor mange enheter som har det,
+        hvor mange som har åpent tall, tallene og antallene bak dem, og hva leseren ser av skolene med side.
 
         Alle enheter registeret plasserer i området, telles, også de uten side: tallet deres ligger i
         områdets tall. En skjermet enhet registeret ikke kan plassere, telles ikke, og da skjules heller for
-        mye enn for lite.
+        mye enn for lite. Et tall som ikke vises for en skole fordi det røper et annet skjermet tall
+        (lukket_for_leseren), teller som skjermet.
         """
-        self.skjermet_i = {}          # par -> {(bokstav, nr): {periode: antall enheter}}
+        # par -> {(bokstav, nr): {periode: [skjermede, skjermede som vises, åpne, (tall, antall) for de åpne,
+        #   skoler med side som står som skjermet, skoler med side der tallet vises, de skjermede enhetene]}}
+        self.skjermet_i = {}
         for nk in self.nokler:
+            enheter = [(enhet, linjer, self.enhet_kommune[enhet]) for enhet, linjer in self.tall.get(nk.par, {}).items()
+                       if len(enhet) == 9 and enhet in self.enhet_kommune]
             ut = {}
-            for enhet, linjer in self.tall.get(nk.par, {}).items():
-                if len(enhet) != 9:
-                    continue
-                knr = self.enhet_kommune.get(enhet)
-                if knr is None:
-                    continue
-                omraader = (("K", knr), ("F", self.kommuner[knr]["fylke"]))
+            for enhet, linjer, knr in enheter:
                 for p, t in linjer.items():
-                    # Mobbetall fra årene skolene ikke viser, kan ikke trekkes fra noe.
-                    if t[0] == "s" and (nk.vis_fra is None or p >= nk.vis_fra):
-                        for omraade in omraader:
-                            teller = ut.setdefault(omraade, Counter())
-                            teller[p] += 1
+                    if self.lukket_for_leseren(nk, enhet, p, t):
+                        vises = nk.vis_fra is None or p >= nk.vis_fra
+                        for omraade in (("K", knr), ("F", self.kommuner[knr]["fylke"])):
+                            teller = ut.setdefault(omraade, {}).setdefault(p, [0, 0, 0, [], 0, 0, []])
+                            teller[0] += 1
+                            # Mobbetall fra årene skolene ikke viser, kan ikke trekkes fra noe.
+                            teller[1] += vises
+                            teller[4] += vises and t[0] == "s" and self.vises_paa_side(nk, enhet)
+                            teller[6].append(enhet)
+            if ut:
+                for enhet, linjer, knr in enheter:
+                    for omraade in (("K", knr), ("F", self.kommuner[knr]["fylke"])):
+                        for p, teller in ut.get(omraade, {}).items():
+                            t = linjer.get(p)
+                            if t is not None and t[0] == "t" and not self.lukket_for_leseren(nk, enhet, p, t):
+                                teller[2] += 1
+                                teller[3].append((t[1], t[2]))
+                                teller[5] += self.vises_paa_side(nk, enhet) and regler.er_tall(self.rad(nk, enhet, linjer, p, True)[0])
             self.skjermet_i[nk.par] = ut
+        # Skolene der tallet ikke vises fordi et skjermet enkeltspørsmål da er nesten kjent, per område. Det gjelder
+        # bare enheter som selv har tallet åpent i kilden, så de er ikke med i tellingen over.
+        self.svarskoler = {}          # (par, bokstav, nr, periode) -> [enheter]
+        for nk in self.nokler:
+            if nk.sporsmaal:
+                for enhet, linjer in self.tall.get(nk.par, {}).items():
+                    if len(enhet) == 9 and enhet in self.enhet_kommune:
+                        knr = self.enhet_kommune[enhet]
+                        for p, t in linjer.items():
+                            if t[0] == "t" and self.roper_et_sporsmaal(nk, enhet, p, regler.avrund(t[1], nk.des)):
+                                for omr in (("K", knr), ("F", self.kommuner[knr]["fylke"])):
+                                    self.svarskoler.setdefault((nk.par, *omr, p), []).append(enhet)
+
+    def vises_paa_side(self, nk, enhet):
+        """Sann når enheten har side, og tallet hører til en av gruppene dens."""
+        return enhet in self.sider and self.i_gruppe(enhet, nk.gruppe)
+
+    def flest_bak(self, nk, enhet, periode):
+        """Hvor mange som høyst kan stå bak enhetens tall: elevtallet på trinnet. None når det ikke er kjent."""
+        if len(nk.trinn) != 1:
+            return None
+        return self.elever_paa_trinnet((ELEVER_VGS if nk.gruppe == "vgs" else ELEVER_GS, nk.trinn[0]), enhet, periode)
+
+    def roper_en_svarskole(self, nk, bokstav, nr, periode, linje):
+        """Sann når områdets tall og de åpne skolene gir den ene skolen som ikke viser sitt, så nøyaktig at det
+        skjermede enkeltspørsmålet er nesten kjent likevel. Er flere skoler lukket, kan ingen av dem regnes ut."""
+        lukket = self.svarskoler.get((nk.par, bokstav, nr, periode), ())
+        if len(lukket) != 1 or linje[2] is None:
+            return False
+        aapne = []
+        for enhet, linjer in self.tall[nk.par].items():
+            knr = self.enhet_kommune.get(enhet)
+            if knr is None or enhet == lukket[0] or nr != (knr if bokstav == "K" else self.kommuner[knr]["fylke"]):
+                continue
+            t = linjer.get(periode, _INGEN)
+            if t[0] == "s" or (t[0] == "t" and t[2] is None):
+                return False
+            if t[0] == "t":
+                aapne.append((t[1], t[2]))
+        return regler.omraadet_roper_et_svar(linje[1], linje[2], aapne, nk.antall_sporsmaal, self._svarene(nk, lukket[0], periode)[1])
+
+    def roper_en_skole(self, nk, periode, teller, linje):
+        """Hvorfor områdets tall ville latt leseren regne ut et skjermet skoletall, eller None (beslutningene
+        punkt 5). teller er posten fra lag_skjermingsoversikt, linje er områdets egen linje.
+
+          «en»     nøyaktig én enhet er skjermet: områdets tall minus de åpne er tallet dens. En median kan
+                   ikke regnes tilbake på den måten når området har mer enn én skole med åpent tall.
+          «ytter»  områdets andel er 0 eller 100: da har alle enhetene det, også de skjermede.
+          «rest»   områdets antall minus de åpne enhetene er 0, eller alle som er igjen.
+          «alene»  siden viser bare én skole med tallet, og den er skjermet: leseren ville tatt områdets tall for skolens.
+          «smalt»  snittet til en skjermet skole må ligge innenfor et smalt område (regler.omraadet_roper_et_snitt).
+        """
+        skjermede, synlige, aapne, andeler, skjermet_med_side, aapen_med_side, enheter = teller
+        if synlige == 1 and not (nk.median and aapne > 1):
+            return "en"
+        if nk.prosent and skjermede and regler.er_ytterandel(regler.avrund(linje[1], nk.des)):
+            return "ytter"
+        if nk.prosent and synlige and regler.rest_er_ytterandel(linje[1], linje[2], andeler):
+            return "rest"
+        if nk.svarprosent:
+            return None
+        if skjermet_med_side == 1 and aapen_med_side == 0:
+            return "alene"
+        if nk.skala and synlige and regler.omraadet_roper_et_snitt(regler.avrund(linje[1], nk.des), linje[2], andeler,
+                                                                   [self.flest_bak(nk, e, periode) for e in enheter], nk.skala):
+            return "smalt"
+        return None
 
     def skjul_utledbare(self, nk, bokstav, nr, serie, skjulte):
-        """Setter «x» i områdets serie der tallet ville latt leseren regne ut et skjermet skoletall.
-
-        Når nøyaktig én enhet i kommunen eller fylket har skjermet tall for nøkkelen og perioden, er
-        områdets tall minus de åpne skolene nettopp det skjermede tallet (docs/beslutninger.md punkt 5).
-        Er flere skjermet, med eller uten side, kan ingen av dem regnes ut, og kildens tall vises.
-        """
-        tellere = self.skjermet_i[nk.par].get((bokstav, nr))
-        if not tellere:
+        """Setter «x» i områdets serie der tallet ville latt leseren regne ut et skjermet skoletall."""
+        tellere = self.skjermet_i[nk.par].get((bokstav, nr), {})
+        if not tellere and not nk.sporsmaal:
             return
+        linjer = self.linjer_for(nk.par, bokstav + nr)
         for rad in serie:
-            if tellere.get(rad[0]) == 1 and regler.er_tall(rad[1]):
-                rad[1], rad[2] = "x", None
-                skjulte.add((nk.id, rad[0]))
-                self.stat["skjult_utledbar"][bokstav][nk.ind] += 1
-                if rad[0] == nk.siste:
-                    self.stat["skjult_utledbar_siste"][bokstav] += 1
+            if regler.er_tall(rad[1]):
+                grunn = self.roper_en_skole(nk, rad[0], tellere[rad[0]], linjer[rad[0]]) if rad[0] in tellere else None
+                if grunn is None and nk.sporsmaal and self.roper_en_svarskole(nk, bokstav, nr, rad[0], linjer[rad[0]]):
+                    grunn = "svar"
+                if grunn:
+                    self._skjul(nk, bokstav, rad, skjulte, grunn)
+
+    def _skjul(self, nk, bokstav, rad, skjulte, grunn):
+        rad[1], rad[2] = "x", None
+        skjulte.add((nk.id, rad[0]))
+        self.stat["skjult_utledbar"][bokstav][nk.ind] += 1
+        self.stat["skjult_grunn"][bokstav][grunn] += 1
+        if rad[0] == nk.siste:
+            self.stat["skjult_utledbar_siste"][bokstav] += 1
+
+    def skjul_del(self, bokstav, tall, skjulte):
+        """Lukker ett tall til når nøyaktig ett av tre er lukket: det samlede, studieforberedende og yrkesfag.
+
+        To åpne av de tre gir det tredje. Er en del lukket, lukkes det samlede tallet. Er det samlede lukket,
+        lukkes den minste delen. Medianer kan ikke regnes ut slik. Det samme gjelder utfallene som summerer
+        til «ikke videre til et høyere nivå»: er nøyaktig ett lukket, lukkes det minste av de andre.
+        """
+        for nk in self.nokler:
+            if len(nk.deler) != 2 or nk.median or nk.id not in tall:
+                continue
+            tre = [(nk2, {r[0]: r for r in tall[nk2.id]["s"]} if nk2.id in tall else {}) for nk2 in [nk] + nk.deler]
+            for p in tre[0][1]:
+                rader = [(nk2, r[p]) for nk2, r in tre if p in r]
+                lukket = [nk2 for nk2, r in rader if r[1] == "s" or (nk2.id, p) in skjulte]
+                aapne = [(nk2, r) for nk2, r in rader if regler.er_tall(r[1])]
+                if len(lukket) == 1 and aapne:
+                    if lukket[0] is nk:
+                        nk2, rad = min(aapne, key=lambda x: (x[1][2] is None, x[1][2] or 0, x[0].id))
+                    else:
+                        nk2, rad = next(((k, r) for k, r in aapne if k is nk), (None, None))
+                        if nk2 is None:
+                            continue          # det samlede tallet er ikke publisert: ingenting å regne ut av
+                    self._skjul(nk2, bokstav, rad, skjulte, "del")
+        for nk in self.nokler:
+            if not nk.utfall or nk.id not in tall:
+                continue
+            alle = [(nk2, {r[0]: r for r in tall[nk2.id]["s"]} if nk2.id in tall else {}) for nk2 in [nk] + nk.utfall]
+            for p in alle[0][1]:
+                rader = [(nk2, r[p]) for nk2, r in alle if p in r]
+                aapne = [(nk2, r) for nk2, r in rader if regler.er_tall(r[1]) and nk2 is not nk]
+                if sum(1 for nk2, r in rader if r[1] == "s" or (nk2.id, p) in skjulte) == 1 and len(aapne) >= 2:
+                    nk2, rad = min(aapne, key=lambda x: (x[1][1], x[0].id))
+                    self._skjul(nk2, bokstav, rad, skjulte, "del")
+
+    def skjul_ikke_deltok(self, bokstav, tall, skjulte):
+        """Lukker alle andelene for fritatt og ikke deltatt på et trinn når en av dem er lukket for området."""
+        for nk in self.nokler:
+            if not nk.sammen or nk.id not in tall:
+                continue
+            for rad in tall[nk.id]["s"]:
+                if regler.er_tall(rad[1]) and any((nk2.id, rad[0]) in skjulte for nk2 in nk.sammen):
+                    self._skjul(nk, bokstav, rad, skjulte, "sammen")
 
     @staticmethod
     def _svar_roper(andre):
@@ -891,7 +1231,8 @@ class Bygg:
     def skjul_svarprosent_omraade(self, bokstav, nr, tall, skjulte):
         """Områdets svarprosent er «x» når den ville røpet antallet bak områdets egne skjermede tall, og når
         nøyaktig én skole i området har skjult svarprosent. Da ga områdets svarprosent, elevtallene og de
-        andre skolenes svarprosent antall svar på den ene skolen."""
+        andre skolenes svarprosent antall svar på den ene skolen. Er områdets svarprosent 0 eller 100, har
+        alle skolene det, også de som ikke viser den: da er den «x» når minst én skole ikke viser sin."""
         for nk in self.svarnokler:
             post = tall.get(nk.id)
             if not post:
@@ -902,7 +1243,8 @@ class Bygg:
                     continue
                 celler = [(r[1], r[2], (nid, rad[0]) in skjulte) for nid, rader in andre
                           for r in (rader.get(rad[0]),) if r is not None]
-                en_skole = self.svar_skjult_i.get((nk.par, bokstav, nr), {}).get(rad[0]) == 1
+                skjult_i = self.svar_skjult_i.get((nk.par, bokstav, nr), {}).get(rad[0], 0)
+                en_skole = skjult_i == 1 or (skjult_i > 1 and regler.er_ytterandel(rad[1]))
                 if self._svar_roper(celler) or en_skole:
                     rad[1], rad[2] = "x", None
                     self.stat["svar_skjult"][bokstav] += 1
@@ -1150,16 +1492,17 @@ class Bygg:
         self.stat.update(flyttet=Counter(), flyttet_over_tom=Counter(), ikke_flyttet_tall=Counter(),
                          ikke_flyttet_enheter=set(), celler=Counter(), nivaaord={}, faa=0, g_fra_tom=0, g_fra_null=0,
                          u_fra_null=0, utvidet_merknader=[], bidrag_utenfor_gruppe=[], privat_med_historikk=0,
-                         forbehold_utelatt=[], skjult_utledbar={"K": Counter(), "F": Counter()},
-                         skjult_utledbar_siste=Counter(), skjult_via_kommune=Counter(), svar_skjult=Counter(),
-                         svar_skjult_en_skole=Counter(), nevner_skjult={x: Counter() for x in "SKF"}, g_ikke_satt=0)
-        self._elevlinjer = {}         # (par, område) -> linjene for elevtallet på et trinn i området
+                         skjult_utledbar={"K": Counter(), "F": Counter()},
+                         skjult_grunn={"K": Counter(), "F": Counter()}, bidrag_priv_utelatt=[],
+                         skjult_utledbar_siste=Counter(), svar_skjult=Counter(),
+                         svar_skjult_en_skole=Counter(), andre_del_skjult=0, ikke_deltok_skjult=0, nevner_skjult={x: Counter() for x in "SKF"}, g_ikke_satt=0)
+        self._omraadehusk = {}        # (par, område) -> linjene for området
+        self.del_skjult = set()       # (ind, enhet, variant, periode) der et samlet tall er «x» fordi det røper en del
+        self.sporsmaal_skjult = set() # det samme der tallet røper svarene på et skjermet enkeltspørsmål
         self.nevner_skjult = set()    # (ind, variant) med celler som er «x» fordi nevneren er under 5
+        self.andre_del_skjult = set() # som del_skjult, for en del som er «x» fordi den andre gjelder for få
+        self.ikke_deltok_skjult = set()     # det samme for fritatt og ikke deltatt når en av dem er skjermet
         self._mengder = {}
-        self._lukket_k = {}           # kommunenr -> {(nøkkel, periode)} der kommunens celle er skjermet eller skjult
-        self.kommuner_i_fylke = {}
-        for knr in sorted(self.kommuner):
-            self.kommuner_i_fylke.setdefault(self.kommuner[knr]["fylke"], []).append(knr)
         self._siste = {}              # orgnr -> {nøkkel: raden for siste periode i skolefilen}
         self.lag_skjermingsoversikt()
         self.navnerekke = sorted(self.sider, key=lambda o: (regler.sorteringsnokkel(self.sider[o]["navn"]), o))
@@ -1204,6 +1547,7 @@ class Bygg:
         ut = {
             "orgnr": o,
             "navn": s["navn"],
+            "registernavn": s.get("registernavn"),
             "kommune": self._kommunepost(kommune["nr"]),
             "fylke": self._fylkepost(kommune["fylke"]),
             "eierform": s["eierform"],
@@ -1246,7 +1590,8 @@ class Bygg:
                 post["iv"] = ([regler.avrund(siste[3], 1), regler.avrund(siste[4], 1)]
                               if siste is not None and siste[0] == "t" and siste[3] is not None
                               and siste[4] is not None and not skjult else None)
-            nv = None if skjult else regler.nivaa(nk.nivaa, siste, land, nk.des)
+            faa_svarte = self.faa_svarte(nk, o, nk.siste)
+            nv = None if skjult or faa_svarte else regler.nivaa(nk.nivaa, siste, land, nk.des)
             post["nv"] = nv
             post["faa"] = not skjult and nk.teller_elever and regler.faa(siste)
             sid = self.like[o][nk.gruppe][0]
@@ -1255,7 +1600,9 @@ class Bygg:
             # Tellinger til rapporten
             celler = self.stat["celler"]
             for p, c, _ in serie:
-                if c == "x" and nk.andel and self.for_liten_nevner(nk, o, p, linjer[p][2] if linjer[p][0] == "t" else None):
+                self.stat["andre_del_skjult"] += (nk.ind, o, nk.variant, p) in self.andre_del_skjult
+                self.stat["ikke_deltok_skjult"] += (nk.ind, o, nk.variant, p) in self.ikke_deltok_skjult
+                if c == "x" and nk.andel and p in linjer and self.for_liten_nevner(nk, o, p, linjer[p][2] if linjer[p][0] == "t" else None):
                     self.stat["nevner_skjult"]["S"][nk.ind] += 1
                 if c == 0 and nk.elevtrinn and nk.ind in (ELEVER_GS, ELEVER_VGS):
                     self.stat["g_ikke_satt"] += 1
@@ -1270,6 +1617,8 @@ class Bygg:
             if post["faa"]:
                 self.stat["faa"] += 1
         ut["tall"] = tall
+        ut["mestring"] = self.tilbud.mestring_skole(o, tall)
+        ut["tilbud"] = self.tilbud.tilbud_skole(o)
         ut["naer"] = self.naer[o]
         self._siste[o] = {nid: post["s"][-1] for nid, post in tall.items()}
         # Posten skolen har i tabellene på kommune- og fylkessiden. «elever» er grunnskolens elevtall for
@@ -1284,6 +1633,12 @@ class Bygg:
         rad["t"] = {nk.id: self.siste_rad(nk, o) for nk in self.t_nokler(grupper)}
         self.skolerad[o] = rad
         return ut
+
+    def faa_svarte(self, nk, enhet, periode):
+        """Sann når under halvparten av elevene på trinnet svarte på undersøkelsen. De som svarte, kan da skille seg fra
+        resten på en måte usikkerheten vi regner med, ikke dekker, så tallet får ikke nivåord."""
+        t = self.linjer_for(nk.svarprosentpar, enhet).get(periode, _INGEN) if nk.svarprosentpar else _INGEN
+        return t[0] == "t" and regler.avrund(t[1], self.nokkel[nk.svarprosentpar].des) < regler.MINSTE_SVARPROSENT
 
     def siste_rad(self, nk, o):
         """Raden for siste periode, lik den som står i skolefilen når skolen har tallet der."""
@@ -1411,39 +1766,20 @@ class Bygg:
                 serie = self.serie(nk, enhet, linjer)
                 if bokstav != "I":
                     if nk.andel:
-                        self.stat["nevner_skjult"][bokstav][nk.ind] += sum(1 for rad in serie if rad[1] == "x")
+                        self.stat["nevner_skjult"][bokstav][nk.ind] += sum(
+                            1 for rad in serie if rad[1] == "x" and not any(
+                                (nk.ind, enhet, nk.variant, rad[0]) in sett
+                                for sett in (self.del_skjult, self.andre_del_skjult, self.ikke_deltok_skjult)))
+                    # Skjult fordi tallet ville røpet et skjermet tall for området selv: teller som lukket i reglene under.
+                    for sett in (self.del_skjult, self.sporsmaal_skjult, self.ikke_deltok_skjult):
+                        skjulte.update((nk.id, rad[0]) for rad in serie if (nk.ind, enhet, nk.variant, rad[0]) in sett)
                     self.skjul_utledbare(nk, bokstav, nr, serie, skjulte)
                 tall[nk.id] = {"s": serie}
-        if bokstav == "F":
-            self.skjul_via_kommune(nr, tall, skjulte)
         if bokstav != "I":
+            self.skjul_del(bokstav, tall, skjulte)
+            self.skjul_ikke_deltok(bokstav, tall, skjulte)
             self.skjul_svarprosent_omraade(bokstav, nr, tall, skjulte)
-        if bokstav == "K":
-            # Cellene som er lukket for kommunen: skjermet i kilden, eller skjult fordi en skoles skjermede tall
-            # kunne regnes ut. Fylket bruker dem i skjul_via_kommune. En celle som er «x» av en annen grunn (eldre
-            # mobbetall, få personer), skjuler ikke noe skjermet tall. Det gjør heller ikke svarprosenten.
-            self._lukket_k[nr] = skjulte | {(nid, rad[0]) for nid, post in tall.items() for rad in post["s"] if rad[1] == "s"}
         return tall
-
-    def skjul_via_kommune(self, nr, tall, skjulte):
-        """Setter «x» i fylkets serie der fylkets tall ville gitt tilbake en lukket kommunecelle.
-
-        Når nøyaktig én kommune i fylket har en celle som er skjermet eller skjult for nøkkelen og
-        perioden, er fylkets tall minus de andre kommunene nettopp den cellen. Er den skjult fordi et
-        skoletall kunne regnes ut, ville fylkets tall åpnet den veien igjen.
-        """
-        lukket = Counter()
-        for knr in self.kommuner_i_fylke.get(nr, ()):
-            lukket.update(self._lukket_k[knr])
-        for nk in self.nokler:
-            post = tall.get(nk.id)
-            if not post:
-                continue
-            for rad in post["s"]:
-                if lukket.get((nk.id, rad[0])) == 1 and regler.er_tall(rad[1]):
-                    rad[1], rad[2] = "x", None
-                    skjulte.add((nk.id, rad[0]))
-                    self.stat["skjult_via_kommune"][nk.ind] += 1
 
     def kommunefil(self, nr):
         k = self.kommuner[nr]
@@ -1469,13 +1805,23 @@ class Bygg:
                             for nk in self.nokler if nk.gruppe == gruppe}
         return ford
 
+    def nok_private(self, nr, trinn):
+        """Samletallet for private skoler i et fylke tas bare med når minst fem private skoler med trinnene har side
+        der. Ellers ville det nesten vært tallet for én skole, og Udir publiserer ikke det."""
+        antall = sum(1 for o in self.i_fylke.get(nr, []) if self.sider[o]["eierform"] == "P" and trinn in self.bstatus[o])
+        if antall >= regler.MINSTE_PRIVATE:
+            return True
+        if any(t[0] == "t" for t in self.omraadelinjer(self.bidrag["priv"], (BIDRAG, trinn), "F", nr, tell=False).values()):
+            self.stat["bidrag_priv_utelatt"].append((nr, trinn, antall))
+        return False
+
     def fylkefil(self, nr):
         f = self.fylker[nr]
         skoler = self.i_fylke.get(nr, [])
         kommuner = sorted((k for k in self.kommuner.values() if k["fylke"] == nr),
                           key=lambda k: (regler.sorteringsnokkel(k["navn"]), k["nr"]))
         bidrag = [p for p in (self.bidragpost_omraade("F", nr, utvalg, trinn)
-                              for trinn in BIDRAG_TRINN for utvalg in ("off", "priv")) if p]
+                              for trinn in BIDRAG_TRINN for utvalg in ("off", "priv") if utvalg == "off" or self.nok_private(nr, trinn)) if p]
         return {
             "nr": nr,
             "navn": f["navn"],
@@ -1483,6 +1829,8 @@ class Bygg:
             "kommuner": [{"nr": k["nr"], "navn": k["navn"], "skoler": len(self.i_kommune.get(k["nr"], []))}
                          for k in kommuner],
             "tall": self.omraadetall("F", nr),
+            "mestring": self.tilbud.mestring_omraade("F", nr),
+            "gjennomforing": self.gjennomforing.fylke(nr),
             "bidrag": bidrag,
             "bidragFordeling": self.bidragfordeling_omraade(("F", nr), skoler),
             "ford": self.fordelinger_omraade(("F", nr), skoler),
@@ -1502,6 +1850,9 @@ class Bygg:
         return {
             "tall": self.omraadetall("I", None),
             "utvalg": utvalg,
+            "mestring": self.tilbud.mestring_omraade("I", None),
+            "tilbud": self.tilbud.tilbud_land(),
+            "gjennomforing": self.gjennomforing.land(),
             "bidrag": bidrag,
             "bidragFordeling": self.bidragfordeling_omraade(("I",), self.alle_sider),
             "ford": self.fordelinger_omraade(("I",), self.alle_sider),
@@ -1525,7 +1876,8 @@ class Bygg:
             skoler.append([o, s["navn"], s["kommune"], s["eierform"], regler.avrund(st, 0) if st is not None else None,
                            [r[1] for r in rader], [r[2] for r in rader]])
         return {"gruppe": gruppe, "kolonner": [nk.id for nk in kolonner],
-                "periode": {nk.id: nk.siste for nk in kolonner}, "skoler": skoler}
+                "periode": {nk.id: nk.siste for nk in kolonner},
+                "egne": [o for o in self.egne if gruppe in self.grupper[o]], "skoler": skoler}
 
     def sokfil(self):
         kommuner = sorted(self.kommuner.values(), key=lambda k: (regler.sorteringsnokkel(k["navn"]), k["nr"]))
@@ -1534,18 +1886,20 @@ class Bygg:
                         self.sider[o]["eierform"]] for o in self.navnerekke],
             "kommuner": [[k["nr"], k["navn"], k["fylke"]] for k in kommuner],
             "fylker": [[nr, self.fylker[nr]["navn"]] for nr in sorted(self.fylker)],
+            "registernavn": {o: self.sider[o]["registernavn"] for o in sorted(self.sider) if self.sider[o].get("registernavn")},
         }
 
     # ------------------------------------------------------------ meta.json
 
     def kilder(self):
-        versjon = {"nsr": self.registerkilde.get("nyeste_endring_i_nsr"), "eu": None, "sb": None, "kommuner": None}
+        versjon = {"nsr": self.registerkilde.get("nyeste_endring_i_nsr"), "eu": None, "sb": None, "sb_tillegg": None,
+                   "kommuner": None}
         stempler = sorted({m for t in self.katalogtekster if "OppdatertDatoTid" in t for m in _TIDSSTEMPEL.findall(t)})
         if stempler:
             versjon["eu"] = stempler[-1]
         merker = sorted({m for t in self.katalogtekster for m in _VERSJONSMERKE.findall(t)})
         if merker:
-            versjon["sb"] = ", ".join(merker)
+            versjon["sb"] = versjon["sb_tillegg"] = ", ".join(merker)
         ut = []
         for kid, navn, utgiver, mapper in KILDER:
             datoer = []
@@ -1564,7 +1918,11 @@ class Bygg:
                     raise Byggstopp(f"{sti} er ikke gyldig JSON-linjer: {feil}") from None
             if not datoer:
                 raise Byggstopp(f"manifestene for kilden «{navn}» har ingen dato for henting")
-            ut.append({"id": kid, "navn": navn, "utgiver": utgiver, "hentet": max(datoer), "versjon": versjon[kid]})
+            ut.append({"id": kid, "navn": navn, "utgiver": utgiver, "hentet": max(datoer), "versjon": versjon[kid],
+                       "lisens": dict(zip(("navn", "lenke"), LISENS[kid]))})
+        g = self.gjennomforing
+        ut.append({"id": g.kilde["id"], "navn": g.kilde["navn"], "utgiver": g.kilde["utgiver"], "hentet": g.kilde["hentet"],
+                   "versjon": g.kilde["oppdatert"], "lisens": {"navn": g.lisens["navn"], "lenke": g.lisens["lenke"]}})
         return ut
 
     def metatekster_uten_katalog(self):
@@ -1575,8 +1933,9 @@ class Bygg:
         ut += [post[felt] for post in self.oppsett["grupper"].values() for felt in ("navn", "flertall")]
         ut += [post[felt] for post in self.oppsett["indikatorer"] for felt in ("kort", "forklaring")]
         ut += list(CELLETEKST.values()) + [felt for kilde in KILDER for felt in kilde[1:3]]
-        ut += [FORBEHOLD_UTLEDBAR, FORBEHOLD_VIA_KOMMUNE, FORBEHOLD_SVARPROSENT, FORBEHOLD_FAA_PERSONER,
-               FORBEHOLD_FAA_PAA_TRINNET, FORBEHOLD_MOBBING, FORBEHOLD_VIS_FRA]
+        for post in self.oppsett["indikatorer"]:
+            ut += post.get("forbehold", []) + [tekst for t in post.get("aarForbehold", {}).values() for tekst in t]
+        ut += EGNE_FORBEHOLD + self.tilbud.tekster() + self.gjennomforing.egne_tekster() + list(self.tekster.felles.values())
         return [tekst for tekst in ut if isinstance(tekst, str)]
 
     def _uten_enheter_uten_side(self, ind, tekster):
@@ -1601,17 +1960,54 @@ class Bygg:
         if ind in self.vis_fra and any(nk.perioder[0] < self.vis_fra[ind] for nk in self.nokler if nk.ind == ind):
             ut.append((FORBEHOLD_MOBBING if ind in self.mobbetall else FORBEHOLD_VIS_FRA).format(fra=self.vis_fra[ind]))
         skjulte_nevnere = [nk for nk in self.nokler if nk.ind == ind and nk.par in self.nevner_skjult]
+        ikke_deltok = any(i == ind for i, _, _, _ in self.ikke_deltok_skjult)
         if any(nk.nevnerpar is None for nk in skjulte_nevnere):
             ut.append(FORBEHOLD_FAA_PERSONER)
-        if any(nk.nevnerpar is not None for nk in skjulte_nevnere):
+        if any(nk.nevnerpar is not None for nk in skjulte_nevnere) and not ikke_deltok:
             ut.append(FORBEHOLD_FAA_PAA_TRINNET)
-        if self.stat["skjult_utledbar"]["K"][ind] or self.stat["skjult_utledbar"]["F"][ind]:
-            ut.append(FORBEHOLD_UTLEDBAR)
-        if self.stat["skjult_via_kommune"][ind]:
-            ut.append(FORBEHOLD_VIA_KOMMUNE)
+        if ikke_deltok:
+            ut.append(FORBEHOLD_IKKE_DELTOK)
+        if any(i == ind for i, _, _, _ in self.andre_del_skjult):
+            ut.append(FORBEHOLD_ANDRE_DELEN)
+        if any(i == ind for i, _, _, _ in self.sporsmaal_skjult):
+            ut.append(FORBEHOLD_SPORSMAAL)
+        utledbar = self.stat["skjult_utledbar"]["K"][ind] or self.stat["skjult_utledbar"]["F"][ind]
+        en_del = any(i == ind for i, _, _, _ in self.del_skjult)
+        if utledbar or en_del:
+            ut.append(FORBEHOLD_UTLEDBAR_OG_DEL if utledbar and en_del else FORBEHOLD_UTLEDBAR if utledbar else FORBEHOLD_DEL)
         if self.ind[ind].get("rolle") == SVARPROSENT and sum(self.stat["svar_skjult"].values()):
             ut.append(FORBEHOLD_SVARPROSENT)
         return ut
+
+    def les_tekster(self):
+        """Finner de ferdige tekstene for hvert tall, og stopper når en tekst ikke er vurdert (oppsett/tekster.json)."""
+        self.stat["forbehold_utelatt"] = []
+        t = self.tekster
+        self.ferdigtekst = {}
+        for i, post in self.ind.items():
+            kat = self.katalog[i]
+            # Oppsettets egne forbehold står i stedet for katalogens der de finnes.
+            aar = post.get("aarForbehold", kat["aar_forbehold"])
+            aar = {p: self._uten_enheter_uten_side(i, x if isinstance(x, list) else [x]) for p, x in aar.items()}
+            self.ferdigtekst[i] = t.for_indikator(i, {
+                "navn": kat["navn"], "forklaring": post["forklaring"], "nBetyr": kat["n_betyr"], "kilde": kat["kilde"]["rapport"],
+                "forbehold": self._uten_enheter_uten_side(i, post.get("forbehold", kat["forbehold"])), "aarForbehold": aar})
+        for i in self.gjennomforing.inder:
+            self.ferdigtekst[i] = t.for_indikator(i, self.gjennomforing.kildetekster(i))
+        bkat = self.katalog[BIDRAG]
+        self.ferdigtekst[BIDRAG] = t.for_indikator(BIDRAG, {
+            "navn": None, "forklaring": None, "nBetyr": None, "kilde": bkat["kilde"]["rapport"],
+            "forbehold": self._uten_enheter_uten_side(BIDRAG, bkat["forbehold"]), "aarForbehold": {}})
+        self.tilbud.les_tekster(t)
+        t.krev_vurdert("merker, ingresser og celler", [*self.oppsett["merker"].values(), *(d["ingress"] for d in self.oppsett["deler"]),
+                                                       *CELLETEKST.values()])
+        t.krev_vurdert("oppsett/tilbud.json", self.tilbud.egne_tekster() + self.gjennomforing.egne_tekster())
+        t.krev_vurdert("byggets egne forbehold", EGNE_FORBEHOLD)
+        t.stopp_ved_feil()
+        ubrukte = t.ubrukte()
+        self.kontroller.append(("Alle tekster ved tallene er vurdert i oppsett/tekster.json", "ok",
+                                f"{len(self.ferdigtekst)} tall, {len(t.brukt)} tekster. Rader som ingen tekst i kildene treffer lenger: "
+                                + ("; ".join(ubrukte[:10]) + (f" … og {len(ubrukte) - 10} til" if len(ubrukte) > 10 else "") or "ingen")))
 
     def metafil(self, versjon):
         kilder = self.kildeliste
@@ -1619,10 +2015,11 @@ class Bygg:
         for i, post in self.ind.items():
             kat = self.katalog[i]
             varianter = [nk for nk in self.nokler if nk.ind == i]
+            t = self.ferdigtekst[i]
             ind[i] = {
-                "navn": kat["navn"],
+                "navn": t["navn"],
                 "kort": post["kort"],
-                "forklaring": post["forklaring"],
+                "forklaring": t["forklaring"],
                 "enhet": kat["maaleenhet"],
                 "des": kat["desimaler"],
                 "lavBedre": kat["lavBedre"],
@@ -1634,22 +2031,22 @@ class Bygg:
                 "liste": post["liste"],
                 "merke": list(post.get("merke", [])),
                 "vis": post["vis"],
-                "kilde": kat["kilde"]["rapport"],
-                "nBetyr": kat["n_betyr"],
-                "forbehold": self._uten_enheter_uten_side(i, kat["forbehold"]) + self._egne_forbehold(i),
-                "aarForbehold": {p: t for p, t in ((p, self._uten_enheter_uten_side(i, t if isinstance(t, list) else [t]))
-                                                   for p, t in sorted(kat["aar_forbehold"].items())) if t},
+                "kilde": t["kilde"],
+                "nBetyr": t["nBetyr"],
+                "forbehold": self.tekster.sett_sammen(i, t["forbehold"], self._egne_forbehold(i)),
+                "aarForbehold": t["aarForbehold"],
                 "perioder": {nk.variant: list(nk.perioder) for nk in varianter},
                 "siste": {nk.variant: nk.siste for nk in varianter},
+                "land": {nk.variant: regler.avrund(self.tall[nk.par]["I"][nk.siste][1], nk.des) for nk in varianter},
             }
-        bkat = self.katalog[BIDRAG]
         ordinaere_kommuner = sum(1 for k in self.kommuner.values() if not k.get("merke"))
         ordinaere_fylker = sum(1 for f in self.fylker.values() if not f.get("merke"))
         return {
             "proveversjon": True,
             "hentet": max(k["hentet"] for k in kilder),
             "versjon": versjon,
-            "eier": {"navn": self.eier["navn"], "bunntekst": self.eier["bunntekst"], "skoletekst": self.eier["skoletekst"]},
+            "eier": {"navn": self.eier["navn"], "bunntekst": self.eier["bunntekst"], "skoletekst": self.eier["skoletekst"],
+                     "skoler": sorted(self.egne)},
             "kilder": kilder,
             "antall": {"skoler": len(self.sider), "b": len(self.medlemmer["b"]), "u": len(self.medlemmer["u"]),
                        "vgs": len(self.medlemmer["vgs"]), "kommuner": ordinaere_kommuner, "fylker": ordinaere_fylker},
@@ -1666,9 +2063,13 @@ class Bygg:
                 "perioder": {t: list(self.bidragperioder[t]) for t in BIDRAG_TRINN},
                 "siste": dict(self.bidragsiste),
                 "enhet": dict(BIDRAG_ENHET),
-                "kilde": bkat["kilde"]["rapport"],
-                "forbehold": self._uten_enheter_uten_side(BIDRAG, bkat["forbehold"]),
+                "kilde": self.ferdigtekst[BIDRAG]["kilde"],
+                "forbehold": self.ferdigtekst[BIDRAG]["forbehold"],
             },
+            "mestring": self.tilbud.meta_mestring(),
+            "tilbud": self.tilbud.meta_tilbud(),
+            "gjennomforing": self.gjennomforing.meta(self.ferdigtekst),
+            "fellesForbehold": dict(self.tekster.felles),
         }
 
     # ------------------------------------------------------------ hele bygget
@@ -1683,6 +2084,7 @@ class Bygg:
         self.kontroller_omraadekoder()
         self.avgjor_sider()
         self.kontroller_dekning()
+        self.les_tekster()
         self.kildeliste = self.kilder()
 
     def kjor(self):
@@ -1723,12 +2125,23 @@ class Bygg:
         self.kontroller.append(("Ingen andel er regnet av færre enn 5 personer", "ok",
                                 f"{sum(self.stat['nevner_skjult']['S'].values())} celler for skoler og "
                                 f"{sum(self.stat['nevner_skjult']['K'].values())} for kommuner vises ikke («x»)"))
-        self.kontroller.append(("Ingen skjermede skoletall kan regnes ut av kommunens eller fylkets tall og de andre skolene",
+        self.kontroller.append(("Ingen skjermede skoletall kan regnes ut nøyaktig av kommunens eller fylkets tall og de andre skolene",
                                 "ok", f"{t['omraadeceller']} celler i kommune- og fylkesfilene kontrollert mot skolefilene. "
                                 f"{sum(self.stat['skjult_utledbar']['K'].values())} celler for kommuner og "
-                                f"{sum(self.stat['skjult_utledbar']['F'].values())} for fylker vises ikke («x»), og "
-                                f"{sum(self.stat['skjult_via_kommune'].values())} celler til for fylker fordi de ville gitt "
-                                "tilbake en lukket kommunecelle"))
+                                f"{sum(self.stat['skjult_utledbar']['F'].values())} for fylker vises ikke («x»)"))
+        self.kontroller.append(("Fritatt og ikke deltatt på nasjonale prøver står bare når ingen av andelene for trinnet er skjermet, og "
+                                "studieforberedende og yrkesfag bare når ingen av dem gjelder for få", "ok",
+                                f"{self.stat['ikke_deltok_skjult']} og {self.stat['andre_del_skjult']} celler for skoler vises ikke («x») "
+                                "av disse grunnene"))
+        self.kontroller.append(("Ingen skjermede enkeltspørsmål er nesten kjent av tallet de inngår i", "ok",
+                                f"{t['sporsmaalsceller']} celler kontrollert. {len(self.sporsmaal_skjult)} vises ikke («x»): "
+                                + ", ".join(f"{n} for {navn}" for navn, n in sorted(Counter(
+                                    {"K": "kommuner", "F": "fylker"}.get(x[1][0], "skoler") for x in self.sporsmaal_skjult).items()))))
+        self.kontroller.append(("Aldri nøyaktig ett lukket av tre: samlet, studieforberedende og yrkesfag", "ok",
+                                f"{t['tredelte']} perioder kontrollert"))
+        self.kontroller.append(("Mestringsnivå vises bare som hel fordeling, og aldri for kommuner", "ok",
+                                f"{t['fordelinger']} fordelinger kontrollert. {self.tilbud.stat['skjermet']} for skoler er skjermet, "
+                                f"{self.tilbud.stat['delvis']} av dem bare delvis i kilden"))
         self.kontroller.append(("Svarprosenten vises ikke der den ville røpet antallet bak et skjermet tall, eller når trinnet "
                                 "hadde under 5 elever", "ok",
                                 f"{t['svarceller']} celler med svarprosent kontrollert. {self.stat['svar_skjult']['S']} celler "
@@ -1807,7 +2220,10 @@ def bygg(mellomlager=None, oppsett=None, ut=None, raadata=None, rapport=None, lo
     except Byggstopp as feil:
         print(f"STOPPET: {feil}", file=feil_ut)
         return 1
-    except (regler.Regelfeil, LookupError, TypeError, ValueError, AttributeError, ArithmeticError) as feil:
+    except regler.Regelfeil as feil:
+        print(f"STOPPET: {feil}. Ingenting er skrevet.", file=feil_ut)
+        return 1
+    except (LookupError, TypeError, ValueError, AttributeError, ArithmeticError) as feil:
         # En feil i inndata eller oppsett som ingen kontroll fanget. Ingenting er skrevet. Meldingen sier
         # hvor det stoppet, så feilen kan finnes uten feilsporing.
         sted = traceback.extract_tb(feil.__traceback__)[-1]

@@ -1,10 +1,10 @@
 {
- "_om": "Hvilke tall nettstedet viser, hvor og hvordan. Leses av bygg/bygg_data.py sammen med katalogene i mellomlager/katalog/. «kort» og «forklaring» er nettstedets egne tekster; navn, måleenhet, desimaler, kilde og forbehold kommer fra katalogen. «vis» sier for hver sammenligningsgruppe (b barnetrinn, u ungdomstrinn, vgs videregående, gs hele grunnskolen) hvilke varianter som er hovedtall, hvilke som kan åpnes, og hvilke som viser nivået da elevene begynte («inntak»). «nivaa» er regelen for «over, omtrent som eller under landet» i docs/beslutninger.md punkt 5: snitt, intervall, andel eller null. «liste» sier om tallet kan velges i listene. Indikatorer som ikke står her, vises ikke.",
+ "_om": "Hvilke tall nettstedet viser, hvor og hvordan. Leses av bygg/bygg_data.py sammen med katalogene i mellomlager/katalog/. «kort» og «forklaring» er nettstedets egne tekster; måleenhet og desimaler kommer fra katalogen. Hver tekst leserne ser, skal være vurdert i tekster.json, ellers stopper bygget. «vis» sier for hver sammenligningsgruppe (b barnetrinn, u ungdomstrinn, vgs videregående, gs hele grunnskolen) hvilke varianter som er hovedtall, hvilke som kan åpnes, og hvilke som viser nivået da elevene begynte («inntak»). «nivaa» er regelen for «over, omtrent som eller under landet» i docs/beslutninger.md punkt 5: snitt, intervall, andel eller null. «liste» sier om tallet kan velges i listene. «maal» er «median» når tallet er en median. «til» og «rolle» knytter et tall til tallet det vises under. «inngaarI» er [tallet, antall spørsmål] for et enkeltspørsmål i Elevundersøkelsen som også er med i et annet tall. «forbehold» og «aarForbehold» brukes bare der de skal stå i stedet for katalogens. Programområder, fag, SFO og mestringsnivå står i tilbud.json. Indikatorer som ikke står i noen av filene, vises ikke.",
  "deler": [
   {
    "id": "miljo",
    "navn": "Trivsel og læringsmiljø",
-   "ingress": "Elevenes egne svar i Elevundersøkelsen. De fleste tallene er gjennomsnitt på en skala fra 1 til 5, der høyere tall betyr mer positive svar. Mobbing og svarprosent står i prosent."
+   "ingress": "Elevenes egne svar i Elevundersøkelsen. De fleste tallene er gjennomsnitt på en skala fra 1 til 5, der høyere tall betyr mer positive svar. Mobbing og svarprosent står i prosent. Tallene er ikke justert for hvem som går på skolen."
   },
   {
    "id": "resultat",
@@ -122,25 +122,77 @@
    "laerere.studiepoeng.norsk.stp_0_29",
    "laerere.studiepoeng.norsk.stp_30_59",
    "laerere.uten_godkjent",
+   "vfravaer.sfb.totalt.dager_snitt",
+   "vfravaer.sfb.totalt.timer_snitt",
+   "vfravaer.sfb.vitnemaal.dager_snitt",
+   "vfravaer.sfb.vitnemaal.timer_snitt",
+   "vfravaer.yrk.totalt.dager_snitt",
+   "vfravaer.yrk.totalt.timer_snitt",
+   "vfravaer.yrk.vitnemaal.dager_snitt",
+   "vfravaer.yrk.vitnemaal.timer_snitt",
    "vovergang.ikke_progresjon.antall",
    "vovergang.omvalg.antall",
    "vovergang.progresjon.antall",
    "vovergang.repetisjon.antall",
+   "vovergang.sfb.ikke_progresjon",
+   "vovergang.sfb.ikke_progresjon.antall",
+   "vovergang.sfb.omvalg",
+   "vovergang.sfb.omvalg.antall",
+   "vovergang.sfb.progresjon.antall",
+   "vovergang.sfb.repetisjon",
+   "vovergang.sfb.repetisjon.antall",
+   "vovergang.sfb.til_alternativ",
+   "vovergang.sfb.til_alternativ.antall",
+   "vovergang.sfb.til_bedrift",
+   "vovergang.sfb.til_bedrift.antall",
+   "vovergang.sfb.til_paabygg",
+   "vovergang.sfb.til_paabygg.antall",
+   "vovergang.sfb.til_studieforberedende",
+   "vovergang.sfb.til_studieforberedende.antall",
+   "vovergang.sfb.til_yrkesfag",
+   "vovergang.sfb.til_yrkesfag.antall",
+   "vovergang.sfb.ukjent",
+   "vovergang.sfb.ukjent.antall",
+   "vovergang.sfb.ute",
+   "vovergang.sfb.ute.antall",
    "vovergang.til_alternativ.antall",
+   "vovergang.til_bedrift",
    "vovergang.til_bedrift.antall",
+   "vovergang.til_paabygg",
    "vovergang.til_paabygg.antall",
    "vovergang.til_studieforberedende.antall",
    "vovergang.til_yrkesfag.antall",
    "vovergang.ukjent.antall",
    "vovergang.ute.antall",
-   "vsluttet.antall"
+   "vovergang.yrk.ikke_progresjon",
+   "vovergang.yrk.ikke_progresjon.antall",
+   "vovergang.yrk.omvalg",
+   "vovergang.yrk.omvalg.antall",
+   "vovergang.yrk.progresjon.antall",
+   "vovergang.yrk.repetisjon",
+   "vovergang.yrk.repetisjon.antall",
+   "vovergang.yrk.til_alternativ",
+   "vovergang.yrk.til_alternativ.antall",
+   "vovergang.yrk.til_bedrift.antall",
+   "vovergang.yrk.til_paabygg.antall",
+   "vovergang.yrk.til_studieforberedende",
+   "vovergang.yrk.til_studieforberedende.antall",
+   "vovergang.yrk.til_yrkesfag",
+   "vovergang.yrk.til_yrkesfag.antall",
+   "vovergang.yrk.ukjent",
+   "vovergang.yrk.ukjent.antall",
+   "vovergang.yrk.ute",
+   "vovergang.yrk.ute.antall",
+   "vsluttet.antall",
+   "vsluttet.sfb.antall",
+   "vsluttet.yrk.antall"
   ]
  },
  "indikatorer": [
   {
    "ind": "eu.trivsel",
    "kort": "Trivsel",
-   "forklaring": "Hvor godt elevene sier at de trives på skolen.",
+   "forklaring": "Hvor godt elevene sier at de trives på skolen. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "hoved",
    "nivaa": "snitt",
@@ -184,7 +236,7 @@
   {
    "ind": "eu.stotte_laerer",
    "kort": "Støtte fra lærerne",
-   "forklaring": "Om elevene opplever at lærerne bryr seg om dem, har tro på dem og hjelper dem.",
+   "forklaring": "Om elevene opplever at lærerne bryr seg om dem, har tro på dem og hjelper dem. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "hoved",
    "nivaa": "snitt",
@@ -228,7 +280,7 @@
   {
    "ind": "eu.mestring",
    "kort": "Mestring",
-   "forklaring": "Om elevene klarer oppgaver og lekser på egen hånd, og forstår det læreren forklarer.",
+   "forklaring": "Om elevene klarer oppgaver og lekser på egen hånd, og forstår det læreren forklarer. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "hoved",
    "nivaa": "snitt",
@@ -272,11 +324,59 @@
   {
    "ind": "eu.motivasjon",
    "kort": "Motivasjon",
-   "forklaring": "Om elevene er interessert i å lære og liker skolearbeidet.",
+   "forklaring": "Om elevene er interessert i å lære og liker skolearbeidet. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "hoved",
    "nivaa": "snitt",
    "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.arbeidsro",
+   "kort": "Arbeidsro i timene",
+   "forklaring": "Hvor enige elevene er i at det er god arbeidsro i timene. Skalaen går fra 1 til 5, og høyt er best.",
+   "del": "miljo",
+   "rang": "hoved",
+   "nivaa": "snitt",
+   "liste": true,
+   "inngaarI": [
+    "eu.laeringskultur",
+    3
+   ],
    "vis": {
     "b": {
      "hoved": [
@@ -360,7 +460,7 @@
   {
    "ind": "eu.faglig_utfordring",
    "kort": "Faglig utfordring",
-   "forklaring": "Om elevene svarer at de får nok utfordringer på skolen.",
+   "forklaring": "Om elevene svarer at de får nok utfordringer på skolen. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -404,7 +504,7 @@
   {
    "ind": "eu.vurdering_for_laering",
    "kort": "Vurdering for læring",
-   "forklaring": "Om lærerne forklarer målene, gir tilbakemeldinger elevene kan bruke til å bli bedre, og lar elevene være med og vurdere arbeidet sitt.",
+   "forklaring": "Om lærerne forklarer målene, gir tilbakemeldinger elevene kan bruke til å bli bedre, og lar elevene være med og vurdere arbeidet sitt. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -448,11 +548,107 @@
   {
    "ind": "eu.laeringskultur",
    "kort": "Læringskultur",
-   "forklaring": "Om det er arbeidsro i timene, om klassen synes det er viktig å jobbe godt, og om lærerne synes det er greit at elevene gjør feil.",
+   "forklaring": "Om det er arbeidsro i timene, om klassen synes det er viktig å jobbe godt, og om lærerne synes det er greit at elevene gjør feil. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
    "liste": true,
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.laerer_bryr_seg",
+   "kort": "Lærerne bryr seg om elevene",
+   "forklaring": "Hvor mange av lærerne elevene opplever at bryr seg om dem, fra ingen til alle. Skalaen går fra 1 til 5, og høyt er best.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": false,
+   "inngaarI": [
+    "eu.stotte_laerer",
+    5
+   ],
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
+   "ind": "eu.laerer_hjelp",
+   "kort": "God hjelp av lærerne",
+   "forklaring": "Hvor mange av lærerne som gir god hjelp når elevene ikke forstår arbeidsoppgavene, fra ingen til alle. Skalaen går fra 1 til 5, og høyt er best.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": false,
+   "inngaarI": [
+    "eu.stotte_laerer",
+    5
+   ],
    "vis": {
     "b": {
      "hoved": [
@@ -492,7 +688,7 @@
   {
    "ind": "eu.elevdemokrati",
    "kort": "Elevdemokrati og medvirkning",
-   "forklaring": "Om elevene får være med og foreslå hvordan de skal arbeide og hvilke regler klassen skal ha, og om skolen hører på forslagene deres.",
+   "forklaring": "Om elevene får være med og foreslå hvordan de skal arbeide og hvilke regler klassen skal ha, og om skolen hører på forslagene deres. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -534,9 +730,57 @@
    }
   },
   {
+   "ind": "eu.elevforslag",
+   "kort": "Skolen hører på elevenes forslag",
+   "forklaring": "Hvor ofte elevene mener at skolen hører på forslagene deres, fra aldri til svært ofte eller alltid. Skalaen går fra 1 til 5, og høyt er best.",
+   "del": "miljo",
+   "rang": "flere",
+   "nivaa": "snitt",
+   "liste": false,
+   "inngaarI": [
+    "eu.elevdemokrati",
+    4
+   ],
+   "vis": {
+    "b": {
+     "hoved": [
+      "7"
+     ],
+     "flere": [
+      "5",
+      "6"
+     ]
+    },
+    "u": {
+     "hoved": [
+      "10"
+     ],
+     "flere": [
+      "8",
+      "9"
+     ]
+    },
+    "vgs": {
+     "hoved": [
+      "vg1"
+     ],
+     "flere": [
+      "vg2",
+      "vg3",
+      "vg1.SFB",
+      "vg1.YRK",
+      "vg2.SFB",
+      "vg2.YRK",
+      "vg3.SFB",
+      "vg3.YRK"
+     ]
+    }
+   }
+  },
+  {
    "ind": "eu.felles_regler",
    "kort": "Felles regler",
-   "forklaring": "Om elevene vet hvilke regler som gjelder, og om de voksne følger dem opp likt.",
+   "forklaring": "Om elevene vet hvilke regler som gjelder, og om de voksne følger dem opp likt. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -580,7 +824,7 @@
   {
    "ind": "eu.stotte_hjemmefra",
    "kort": "Støtte hjemmefra",
-   "forklaring": "Om elevene opplever at de hjemme viser interesse for skolearbeidet, hjelper med leksene og oppmuntrer dem. Spørsmålene handler om hjemmet, ikke om skolen.",
+   "forklaring": "Om elevene opplever at de hjemme viser interesse for skolearbeidet, hjelper med leksene og oppmuntrer dem. Spørsmålene handler om hjemmet, ikke om skolen. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -624,7 +868,7 @@
   {
    "ind": "eu.veiledning_ungdomsskolen",
    "kort": "Utdannings- og yrkesveiledning",
-   "forklaring": "Om elevene mener de har fått et godt grunnlag for å velge utdanning og yrke, så langt på ungdomsskolen.",
+   "forklaring": "Om elevene mener de har fått et godt grunnlag for å velge utdanning og yrke, så langt på ungdomsskolen. Skalaen går fra 1 til 5, og høyt er best.",
    "del": "miljo",
    "rang": "flere",
    "nivaa": "snitt",
@@ -682,7 +926,7 @@
   {
    "ind": "np.lesing",
    "kort": "Nasjonale prøver: lesing",
-   "forklaring": "Gjennomsnittlige skalapoeng for elevene som deltok på den nasjonale prøven i lesing. Prøven tas om høsten.",
+   "forklaring": "Hvor mange skalapoeng elevene fikk i snitt på den nasjonale prøven i lesing. Prøven tas om høsten.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": "intervall",
@@ -711,7 +955,7 @@
   {
    "ind": "np.lesing.fritatt",
    "kort": "Fritatt",
-   "forklaring": "Andelen elever som var fritatt fra prøven.",
+   "forklaring": "Andelen av elevene på trinnet som var fritatt fra prøven.",
    "del": "resultat",
    "rang": "detalj",
    "nivaa": null,
@@ -737,7 +981,7 @@
   {
    "ind": "np.lesing.ikke_deltatt",
    "kort": "Ikke deltatt",
-   "forklaring": "Andelen elever som ikke deltok på prøven.",
+   "forklaring": "Andelen av elevene på trinnet som ikke deltok på prøven.",
    "del": "resultat",
    "rang": "detalj",
    "nivaa": null,
@@ -763,7 +1007,7 @@
   {
    "ind": "np.regning",
    "kort": "Nasjonale prøver: regning",
-   "forklaring": "Gjennomsnittlige skalapoeng for elevene som deltok på den nasjonale prøven i regning. Prøven tas om høsten.",
+   "forklaring": "Hvor mange skalapoeng elevene fikk i snitt på den nasjonale prøven i regning. Prøven tas om høsten.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": "intervall",
@@ -792,7 +1036,7 @@
   {
    "ind": "np.regning.fritatt",
    "kort": "Fritatt",
-   "forklaring": "Andelen elever som var fritatt fra prøven.",
+   "forklaring": "Andelen av elevene på trinnet som var fritatt fra prøven.",
    "del": "resultat",
    "rang": "detalj",
    "nivaa": null,
@@ -818,7 +1062,7 @@
   {
    "ind": "np.regning.ikke_deltatt",
    "kort": "Ikke deltatt",
-   "forklaring": "Andelen elever som ikke deltok på prøven.",
+   "forklaring": "Andelen av elevene på trinnet som ikke deltok på prøven.",
    "del": "resultat",
    "rang": "detalj",
    "nivaa": null,
@@ -844,7 +1088,7 @@
   {
    "ind": "np.engelsk",
    "kort": "Nasjonale prøver: engelsk",
-   "forklaring": "Gjennomsnittlige skalapoeng for elevene som deltok på den nasjonale prøven i engelsk. Prøven tas om høsten.",
+   "forklaring": "Hvor mange skalapoeng elevene fikk i snitt på den nasjonale prøven i engelsk. Prøven tas om høsten.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": "intervall",
@@ -871,7 +1115,7 @@
   {
    "ind": "np.engelsk.fritatt",
    "kort": "Fritatt",
-   "forklaring": "Andelen elever som var fritatt fra prøven.",
+   "forklaring": "Andelen av elevene på trinnet som var fritatt fra prøven.",
    "del": "resultat",
    "rang": "detalj",
    "nivaa": null,
@@ -896,7 +1140,7 @@
   {
    "ind": "np.engelsk.ikke_deltatt",
    "kort": "Ikke deltatt",
-   "forklaring": "Andelen elever som ikke deltok på prøven.",
+   "forklaring": "Andelen av elevene på trinnet som ikke deltok på prøven.",
    "del": "resultat",
    "rang": "detalj",
    "nivaa": null,
@@ -921,7 +1165,7 @@
   {
    "ind": "gsp",
    "kort": "Grunnskolepoeng",
-   "forklaring": "Alle standpunkt- og eksamenskarakterene på vitnemålet legges sammen, deles på antall karakterer og ganges med ti.",
+   "forklaring": "Snittet av alle standpunkt- og eksamenskarakterene på vitnemålet, ganget med ti. Tallet er gjennomsnittet for elevene som gikk ut av 10. trinn det skoleåret.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -1064,7 +1308,7 @@
   {
    "ind": "vkar.nor1267.eksamen_skriftlig",
    "kort": "Norsk hovedmål, skriftlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i norsk hovedmål på Vg3. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -1084,7 +1328,7 @@
   {
    "ind": "vkar.eng1007.eksamen_skriftlig",
    "kort": "Engelsk, skriftlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i engelsk på Vg1. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -1104,7 +1348,7 @@
   {
    "ind": "vkar.mat1019.eksamen_skriftlig",
    "kort": "Matematikk 1P, skriftlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i matematikk 1P i videregående.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -1124,7 +1368,7 @@
   {
    "ind": "vkar.mat1021.eksamen_skriftlig",
    "kort": "Matematikk 1T, skriftlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i matematikk 1T i videregående.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -1144,7 +1388,7 @@
   {
    "ind": "vkar.mat1023.eksamen_skriftlig",
    "kort": "Matematikk 2P, skriftlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittskarakteren til skriftlig eksamen i matematikk 2P i videregående.",
    "del": "resultat",
    "rang": "hoved",
    "nivaa": null,
@@ -1164,7 +1408,7 @@
   {
    "ind": "vkar.eng1008.eksamen_muntlig",
    "kort": "Engelsk, muntlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittskarakteren til muntlig eksamen i engelsk på Vg1. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1184,7 +1428,7 @@
   {
    "ind": "vkar.his1010.eksamen_muntlig",
    "kort": "Historie, muntlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittskarakteren til muntlig eksamen i historie på Vg3. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1203,8 +1447,8 @@
   },
   {
    "ind": "vkar.nat1007.eksamen_muntlig",
-   "kort": "Naturfag, muntlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "kort": "Naturfag, muntlig-praktisk eksamen",
+   "forklaring": "Gjennomsnittskarakteren til muntlig-praktisk eksamen i naturfag på Vg1. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1223,8 +1467,8 @@
   },
   {
    "ind": "vkar.mat1020.eksamen_muntlig",
-   "kort": "Matematikk 1P, muntlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "kort": "Matematikk 1P, muntlig-praktisk eksamen",
+   "forklaring": "Gjennomsnittskarakteren til muntlig-praktisk eksamen i matematikk 1P i videregående.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1243,8 +1487,8 @@
   },
   {
    "ind": "vkar.mat1022.eksamen_muntlig",
-   "kort": "Matematikk 1T, muntlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "kort": "Matematikk 1T, muntlig-praktisk eksamen",
+   "forklaring": "Gjennomsnittskarakteren til muntlig-praktisk eksamen i matematikk 1T i videregående.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1263,8 +1507,8 @@
   },
   {
    "ind": "vkar.mat1024.eksamen_muntlig",
-   "kort": "Matematikk 2P, muntlig eksamen",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "kort": "Matematikk 2P, muntlig-praktisk eksamen",
+   "forklaring": "Gjennomsnittskarakteren til muntlig-praktisk eksamen i matematikk 2P i videregående.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1284,7 +1528,7 @@
   {
    "ind": "vkar.nor1267.standpunkt",
    "kort": "Norsk hovedmål skriftlig, standpunkt",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i norsk hovedmål skriftlig på Vg3. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1305,7 +1549,7 @@
   {
    "ind": "vkar.eng1007.standpunkt",
    "kort": "Engelsk, standpunkt",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i engelsk på Vg1. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1326,7 +1570,7 @@
   {
    "ind": "vkar.his1010.standpunkt",
    "kort": "Historie, standpunkt",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i historie på Vg3. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1347,7 +1591,7 @@
   {
    "ind": "vkar.nat1007.standpunkt",
    "kort": "Naturfag, standpunkt",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i naturfag på Vg1. Faget er et fellesfag på studieforberedende, så karakterene sier ikke noe om yrkesfag.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1368,7 +1612,7 @@
   {
    "ind": "vkar.mat1019.standpunkt",
    "kort": "Matematikk 1P, standpunkt",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i matematikk 1P i videregående.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1389,7 +1633,7 @@
   {
    "ind": "vkar.mat1021.standpunkt",
    "kort": "Matematikk 1T, standpunkt",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i matematikk 1T i videregående.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1410,7 +1654,7 @@
   {
    "ind": "vkar.mat1023.standpunkt",
    "kort": "Matematikk 2P, standpunkt",
-   "forklaring": "Gjennomsnittskarakteren for elevene som fikk karakter i faget ved skolen.",
+   "forklaring": "Gjennomsnittet av standpunktkarakterene i matematikk 2P i videregående.",
    "del": "resultat",
    "rang": "flere",
    "nivaa": null,
@@ -1443,7 +1687,8 @@
      ],
      "flere": []
     }
-   }
+   },
+   "maal": "median"
   },
   {
    "ind": "fravaer.timer",
@@ -1460,7 +1705,8 @@
      ],
      "flere": []
     }
-   }
+   },
+   "maal": "median"
   },
   {
    "ind": "fravaer.dager.snitt",
@@ -1499,42 +1745,7 @@
   {
    "ind": "vsluttet",
    "kort": "Sluttet i løpet av skoleåret",
-   "forklaring": "Andelen av elevene som sluttet på skolen i løpet av skoleåret.",
-   "del": "naervaer",
-   "rang": "hoved",
-   "nivaa": "andel",
-   "liste": true,
-   "vis": {
-    "vgs": {
-     "hoved": [
-      "alle"
-     ],
-     "flere": []
-    }
-   }
-  },
-  {
-   "ind": "vovergang.progresjon",
-   "kort": "Gikk videre til et høyere nivå",
-   "forklaring": "Andelen av elevene som 1. oktober året etter var på et høyere nivå, for eksempel gikk fra Vg1 til Vg2, eller fra Vg2 til Vg3 eller lære.",
-   "del": "naervaer",
-   "rang": "hoved",
-   "nivaa": "andel",
-   "liste": true,
-   "vis": {
-    "vgs": {
-     "hoved": [
-      "vg1",
-      "vg2"
-     ],
-     "flere": []
-    }
-   }
-  },
-  {
-   "ind": "vfravaer.vitnemaal.dager_median",
-   "kort": "Fravær i dager",
-   "forklaring": "Antall hele dager fravær den midterste eleven får ført på vitnemålet (medianen). Eleven kan kreve at inntil ti dager dokumentert fravær i året ikke føres.",
+   "forklaring": "Andelen av elevene som sluttet på skolen i løpet av skoleåret. Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "hoved",
    "nivaa": null,
@@ -1546,12 +1757,267 @@
      ],
      "flere": []
     }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vsluttet.sfb",
+   "kort": "Sluttet i løpet av skoleåret, studieforberedende",
+   "forklaring": "Andelen av elevene på studieforberedende som sluttet på skolen i løpet av skoleåret. Alle trinn er regnet samlet.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ],
+   "rolle": "studieforberedende",
+   "til": "vsluttet",
+   "forbehold": [
+    "Bygger andelen på få elever, endrer den seg mye med én elev. Se på antallet ved siden av."
+   ]
+  },
+  {
+   "ind": "vsluttet.yrk",
+   "kort": "Sluttet i løpet av skoleåret, yrkesfag",
+   "forklaring": "Andelen av elevene på yrkesfag som sluttet på skolen i løpet av skoleåret. Alle trinn er regnet samlet.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ],
+   "rolle": "yrkesfag",
+   "til": "vsluttet",
+   "forbehold": [
+    "Bygger andelen på få elever, endrer den seg mye med én elev. Se på antallet ved siden av."
+   ]
+  },
+  {
+   "ind": "vovergang.progresjon",
+   "kort": "Gikk videre til et høyere nivå",
+   "forklaring": "Andelen av elevene som hadde gått videre 1. oktober året etter, for eksempel fra Vg1 til Vg2, eller fra Vg2 til Vg3 eller lære.",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "vg1",
+      "vg2"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ]
+  },
+  {
+   "ind": "vovergang.sfb.progresjon",
+   "kort": "Gikk videre til et høyere nivå, studieforberedende",
+   "forklaring": "Andelen av elevene på studieforberedende som 1. oktober året etter var på et høyere nivå.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "vg1",
+      "vg2"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ],
+   "rolle": "studieforberedende",
+   "til": "vovergang.progresjon",
+   "forbehold": [
+    "Året er når elevene ble telt. 2025 gjelder elevene som gikk på trinnet 1. oktober 2024, og hvor de var 1. oktober 2025."
+   ]
+  },
+  {
+   "ind": "vovergang.yrk.progresjon",
+   "kort": "Gikk videre til et høyere nivå, yrkesfag",
+   "forklaring": "Andelen av elevene på yrkesfag som 1. oktober året etter var på et høyere nivå.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "vg1",
+      "vg2"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ],
+   "rolle": "yrkesfag",
+   "til": "vovergang.progresjon",
+   "forbehold": [
+    "Året er når elevene ble telt. 2025 gjelder elevene som gikk på trinnet 1. oktober 2024, og hvor de var 1. oktober 2025."
+   ]
+  },
+  {
+   "ind": "vovergang.yrk.til_bedrift",
+   "kort": "Fra Vg2 yrkesfag til opplæring i bedrift",
+   "forklaring": "Andelen av elevene på Vg2 yrkesfag som 1. oktober året etter var i opplæring i bedrift (lære).",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "vg2"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ],
+   "forbehold": [
+    "Året er når elevene ble telt. 2025 gjelder elevene som gikk på trinnet 1. oktober 2024, og hvor de var 1. oktober 2025.",
+    "Elevene kan også gå videre til påbygg eller til Vg3 i skole. En lav andel betyr derfor ikke alltid at elevene mangler læreplass."
+   ]
+  },
+  {
+   "ind": "vovergang.yrk.til_paabygg",
+   "kort": "Fra Vg2 yrkesfag til påbygg",
+   "forklaring": "Andelen av elevene på Vg2 yrkesfag som 1. oktober året etter gikk på påbygg.",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "vg2"
+     ],
+     "flere": []
+    }
+   },
+   "merke": [
+    "ujustert"
+   ],
+   "forbehold": [
+    "Året er når elevene ble telt. 2025 gjelder elevene som gikk på trinnet 1. oktober 2024, og hvor de var 1. oktober 2025."
+   ]
+  },
+  {
+   "ind": "vfravaer.vitnemaal.dager_median",
+   "kort": "Fravær i dager",
+   "forklaring": "Antall hele dager fravær den midterste eleven får ført på vitnemålet (medianen). Eleven kan kreve at inntil ti dager dokumentert fravær i året ikke føres. Alle trinn og utdanningsprogram er regnet samlet.",
+   "del": "naervaer",
+   "rang": "hoved",
+   "nivaa": null,
+   "liste": true,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "maal": "median"
+  },
+  {
+   "ind": "vfravaer.sfb.vitnemaal.dager_median",
+   "kort": "Fravær i dager, studieforberedende",
+   "forklaring": "Antall hele dager fravær den midterste eleven på studieforberedende får ført på vitnemålet (medianen). Eleven kan kreve at inntil ti dager dokumentert fravær i året ikke føres.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "studieforberedende",
+   "til": "vfravaer.vitnemaal.dager_median",
+   "maal": "median",
+   "forbehold": [
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med.",
+    "Landstallet har store hopp fra år til år. Sammenlign skoler innenfor samme år."
+   ],
+   "aarForbehold": {
+    "2020-21": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ],
+    "2021-22": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ]
+   }
+  },
+  {
+   "ind": "vfravaer.yrk.vitnemaal.dager_median",
+   "kort": "Fravær i dager, yrkesfag",
+   "forklaring": "Antall hele dager fravær den midterste eleven på yrkesfag får ført på vitnemålet (medianen). Eleven kan kreve at inntil ti dager dokumentert fravær i året ikke føres.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "yrkesfag",
+   "til": "vfravaer.vitnemaal.dager_median",
+   "maal": "median",
+   "forbehold": [
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med.",
+    "Landstallet har store hopp fra år til år. Sammenlign skoler innenfor samme år."
+   ],
+   "aarForbehold": {
+    "2020-21": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ],
+    "2021-22": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ]
    }
   },
   {
    "ind": "vfravaer.vitnemaal.timer_median",
    "kort": "Fravær i enkelttimer",
-   "forklaring": "Antall enkelttimer fravær den midterste eleven får ført på vitnemålet (medianen).",
+   "forklaring": "Antall enkelttimer fravær den midterste eleven får ført på vitnemålet (medianen). Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "hoved",
    "nivaa": null,
@@ -1563,12 +2029,77 @@
      ],
      "flere": []
     }
+   },
+   "maal": "median"
+  },
+  {
+   "ind": "vfravaer.sfb.vitnemaal.timer_median",
+   "kort": "Fravær i enkelttimer, studieforberedende",
+   "forklaring": "Antall enkelttimer fravær den midterste eleven på studieforberedende får ført på vitnemålet (medianen).",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "studieforberedende",
+   "til": "vfravaer.vitnemaal.timer_median",
+   "maal": "median",
+   "forbehold": [
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med.",
+    "Landstallet har store hopp fra år til år. Sammenlign skoler innenfor samme år."
+   ],
+   "aarForbehold": {
+    "2020-21": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ],
+    "2021-22": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ]
+   }
+  },
+  {
+   "ind": "vfravaer.yrk.vitnemaal.timer_median",
+   "kort": "Fravær i enkelttimer, yrkesfag",
+   "forklaring": "Antall enkelttimer fravær den midterste eleven på yrkesfag får ført på vitnemålet (medianen).",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "yrkesfag",
+   "til": "vfravaer.vitnemaal.timer_median",
+   "maal": "median",
+   "forbehold": [
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med.",
+    "Landstallet har store hopp fra år til år. Sammenlign skoler innenfor samme år."
+   ],
+   "aarForbehold": {
+    "2020-21": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ],
+    "2021-22": [
+     "Det var unntak fra fraværsreglene under koronapandemien. Utdanningsdirektoratet skriver at dette skoleåret ikke kan sammenlignes med de andre."
+    ]
    }
   },
   {
    "ind": "vfravaer.vitnemaal.dager_snitt",
    "kort": "Fravær i dager, gjennomsnitt",
-   "forklaring": "Gjennomsnittlig antall hele dager fravær per elev, av fraværet som føres på vitnemålet.",
+   "forklaring": "Gjennomsnittlig antall hele dager fravær per elev, av fraværet som føres på vitnemålet. Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1585,7 +2116,7 @@
   {
    "ind": "vfravaer.vitnemaal.timer_snitt",
    "kort": "Fravær i enkelttimer, gjennomsnitt",
-   "forklaring": "Gjennomsnittlig antall enkelttimer fravær per elev, av fraværet som føres på vitnemålet.",
+   "forklaring": "Gjennomsnittlig antall enkelttimer fravær per elev, av fraværet som føres på vitnemålet. Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1602,7 +2133,7 @@
   {
    "ind": "vfravaer.totalt.dager_median",
    "kort": "Totalt fravær i dager",
-   "forklaring": "Antall hele dager den midterste eleven var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
+   "forklaring": "Antall hele dager den midterste eleven var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med. Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1614,12 +2145,77 @@
      ],
      "flere": []
     }
+   },
+   "maal": "median"
+  },
+  {
+   "ind": "vfravaer.sfb.totalt.dager_median",
+   "kort": "Totalt fravær i dager, studieforberedende",
+   "forklaring": "Antall hele dager den midterste eleven på studieforberedende var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "studieforberedende",
+   "til": "vfravaer.totalt.dager_median",
+   "maal": "median",
+   "forbehold": [
+    "Bruk tallene fra 2024-25 og senere. Tallene for 2023-24 er ikke pålitelige.",
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med."
+   ],
+   "aarForbehold": {
+    "2022-23": [
+     "Kilden har ingen tall for totalt fravær dette året."
+    ],
+    "2023-24": [
+     "Dette er første år med totalt fravær, og tallene er ikke pålitelige. Ved noen skoler er totalt fravær lavere enn fraværet på vitnemålet, og det kan ikke stemme."
+    ]
+   }
+  },
+  {
+   "ind": "vfravaer.yrk.totalt.dager_median",
+   "kort": "Totalt fravær i dager, yrkesfag",
+   "forklaring": "Antall hele dager den midterste eleven på yrkesfag var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "yrkesfag",
+   "til": "vfravaer.totalt.dager_median",
+   "maal": "median",
+   "forbehold": [
+    "Bruk tallene fra 2024-25 og senere. Tallene for 2023-24 er ikke pålitelige.",
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med."
+   ],
+   "aarForbehold": {
+    "2022-23": [
+     "Kilden har ingen tall for totalt fravær dette året."
+    ],
+    "2023-24": [
+     "Dette er første år med totalt fravær, og tallene er ikke pålitelige. Ved noen skoler er totalt fravær lavere enn fraværet på vitnemålet, og det kan ikke stemme."
+    ]
    }
   },
   {
    "ind": "vfravaer.totalt.timer_median",
    "kort": "Totalt fravær i enkelttimer",
-   "forklaring": "Antall enkelttimer den midterste eleven var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
+   "forklaring": "Antall enkelttimer den midterste eleven var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med. Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1631,12 +2227,77 @@
      ],
      "flere": []
     }
+   },
+   "maal": "median"
+  },
+  {
+   "ind": "vfravaer.sfb.totalt.timer_median",
+   "kort": "Totalt fravær i enkelttimer, studieforberedende",
+   "forklaring": "Antall enkelttimer den midterste eleven på studieforberedende var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "studieforberedende",
+   "til": "vfravaer.totalt.timer_median",
+   "maal": "median",
+   "forbehold": [
+    "Bruk tallene fra 2024-25 og senere. Tallene for 2023-24 er ikke pålitelige.",
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med."
+   ],
+   "aarForbehold": {
+    "2022-23": [
+     "Kilden har ingen tall for totalt fravær dette året."
+    ],
+    "2023-24": [
+     "Dette er første år med totalt fravær, og tallene er ikke pålitelige. Ved noen skoler er totalt fravær lavere enn fraværet på vitnemålet, og det kan ikke stemme."
+    ]
+   }
+  },
+  {
+   "ind": "vfravaer.yrk.totalt.timer_median",
+   "kort": "Totalt fravær i enkelttimer, yrkesfag",
+   "forklaring": "Antall enkelttimer den midterste eleven på yrkesfag var borte fra undervisningen (medianen). Fravær som ikke føres på vitnemålet, er også med.",
+   "del": "naervaer",
+   "rang": "detalj",
+   "nivaa": null,
+   "liste": false,
+   "vis": {
+    "vgs": {
+     "hoved": [
+      "alle"
+     ],
+     "flere": []
+    }
+   },
+   "rolle": "yrkesfag",
+   "til": "vfravaer.totalt.timer_median",
+   "maal": "median",
+   "forbehold": [
+    "Bruk tallene fra 2024-25 og senere. Tallene for 2023-24 er ikke pålitelige.",
+    "Vitnemålsfravær er det som skal føres på vitnemålet eller kompetansebeviset. Totalt fravær er alt fravær fra undervisningen. Elever som slutter i løpet av året, er ikke med."
+   ],
+   "aarForbehold": {
+    "2022-23": [
+     "Kilden har ingen tall for totalt fravær dette året."
+    ],
+    "2023-24": [
+     "Dette er første år med totalt fravær, og tallene er ikke pålitelige. Ved noen skoler er totalt fravær lavere enn fraværet på vitnemålet, og det kan ikke stemme."
+    ]
    }
   },
   {
    "ind": "vfravaer.totalt.dager_snitt",
    "kort": "Totalt fravær i dager, gjennomsnitt",
-   "forklaring": "Gjennomsnittlig antall hele dager elevene var borte fra undervisningen. Fravær som ikke føres på vitnemålet, er også med.",
+   "forklaring": "Gjennomsnittlig antall hele dager elevene var borte fra undervisningen. Fravær som ikke føres på vitnemålet, er også med. Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1653,7 +2314,7 @@
   {
    "ind": "vfravaer.totalt.timer_snitt",
    "kort": "Totalt fravær i enkelttimer, gjennomsnitt",
-   "forklaring": "Gjennomsnittlig antall enkelttimer elevene var borte fra undervisningen. Fravær som ikke føres på vitnemålet, er også med.",
+   "forklaring": "Gjennomsnittlig antall enkelttimer elevene var borte fra undervisningen. Fravær som ikke føres på vitnemålet, er også med. Alle trinn og utdanningsprogram er regnet samlet.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1670,7 +2331,7 @@
   {
    "ind": "vovergang.ikke_progresjon",
    "kort": "Gikk ikke videre til et høyere nivå",
-   "forklaring": "Andelen av elevene som 1. oktober året etter ikke var på et høyere nivå. De fortsatte på samme trinn, gjorde omvalg eller var ute av videregående opplæring.",
+   "forklaring": "Andelen av elevene som ikke hadde gått videre 1. oktober året etter. De gikk på samme trinn igjen, hadde gjort omvalg eller var ute av videregående opplæring.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1683,12 +2344,15 @@
       "vg2"
      ]
     }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "vovergang.repetisjon",
    "kort": "Fortsatte på samme trinn",
-   "forklaring": "Andelen av elevene som året etter gikk på samme trinn i samme utdanningsprogram. Kilden kaller det repetisjon. Det gjelder for eksempel elever som har vedtak om å ta trinnet over to år.",
+   "forklaring": "Andelen av elevene som året etter gikk på samme trinn i samme utdanningsprogram. Det gjelder for eksempel elever som har vedtak om å ta trinnet over to år.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1701,12 +2365,15 @@
       "vg2"
      ]
     }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "vovergang.omvalg",
    "kort": "Gjorde omvalg",
-   "forklaring": "Andelen av elevene som kilden fører med utfallet «omvalg» året etter. De har da ikke gått videre til et høyere nivå.",
+   "forklaring": "Andelen av elevene som Utdanningsdirektoratet fører som «omvalg» året etter. De har ikke gått videre til et høyere nivå.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1719,12 +2386,15 @@
       "vg2"
      ]
     }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "vovergang.ute",
    "kort": "Var ute av videregående opplæring året etter",
-   "forklaring": "Andelen av elevene som ikke var i videregående opplæring 1. oktober året etter. Elever som søkte læreplass og ikke hadde kontrakt 1. oktober, og elever på skole i utlandet som fylkeskommunen ikke har organisert, regnes med her.",
+   "forklaring": "Andelen av elevene som ikke var i videregående opplæring 1. oktober året etter. Elever som søkte læreplass, men ikke hadde kontrakt 1. oktober, er med her. Det er også utvekslingselever på skoler som fylkeskommunen ikke har avtale med.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1737,12 +2407,15 @@
       "vg2"
      ]
     }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "vovergang.til_studieforberedende",
    "kort": "Gikk videre på studieforberedende",
-   "forklaring": "Andelen av elevene som 1. oktober året etter hadde gått videre til et studieforberedende utdanningsprogram.",
+   "forklaring": "Andelen av elevene som hadde gått videre til et studieforberedende utdanningsprogram 1. oktober året etter.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1755,12 +2428,15 @@
       "vg2"
      ]
     }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "vovergang.til_yrkesfag",
    "kort": "Gikk videre på yrkesfag",
-   "forklaring": "Andelen av elevene som 1. oktober året etter hadde gått videre til et yrkesfaglig utdanningsprogram.",
+   "forklaring": "Andelen av elevene som hadde gått videre til et yrkesfaglig utdanningsprogram 1. oktober året etter.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1773,48 +2449,15 @@
       "vg2"
      ]
     }
-   }
-  },
-  {
-   "ind": "vovergang.til_paabygg",
-   "kort": "Gikk videre til påbygg",
-   "forklaring": "Andelen av elevene som 1. oktober året etter gikk på påbygg. Utdanningsdirektoratet fører dette utfallet bare for elever som gikk på Vg2.",
-   "del": "naervaer",
-   "rang": "flere",
-   "nivaa": null,
-   "liste": false,
-   "vis": {
-    "vgs": {
-     "hoved": [],
-     "flere": [
-      "vg1",
-      "vg2"
-     ]
-    }
-   }
-  },
-  {
-   "ind": "vovergang.til_bedrift",
-   "kort": "Gikk videre til opplæring i bedrift",
-   "forklaring": "Andelen av elevene som 1. oktober året etter var i opplæring i bedrift (lære).",
-   "del": "naervaer",
-   "rang": "flere",
-   "nivaa": null,
-   "liste": false,
-   "vis": {
-    "vgs": {
-     "hoved": [],
-     "flere": [
-      "vg1",
-      "vg2"
-     ]
-    }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "vovergang.til_alternativ",
    "kort": "Gikk videre til alternativ til læreplass",
-   "forklaring": "Andelen av elevene som 1. oktober året etter var på et alternativ til læreplass i bedrift. Utdanningsdirektoratet fører dette utfallet bare for elever som gikk på Vg2.",
+   "forklaring": "Andelen av elevene som hadde et alternativ til læreplass i bedrift 1. oktober året etter. Dette finnes bare for elever som kom fra Vg2.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1827,12 +2470,15 @@
       "vg2"
      ]
     }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "vovergang.ukjent",
    "kort": "Ukjent utfall",
-   "forklaring": "Andelen av elevene som kilden fører med ukjent utfall året etter.",
+   "forklaring": "Andelen av elevene som Utdanningsdirektoratet fører med ukjent utfall året etter.",
    "del": "naervaer",
    "rang": "flere",
    "nivaa": null,
@@ -1845,12 +2491,15 @@
       "vg2"
      ]
     }
-   }
+   },
+   "merke": [
+    "ujustert"
+   ]
   },
   {
    "ind": "elever",
    "kort": "Elever",
-   "forklaring": "Antall elever ved skolen 1. oktober.",
+   "forklaring": "Antall elever ved skolen 1. oktober i skoleåret.",
    "del": "om",
    "rang": "elevtall",
    "nivaa": null,
@@ -1879,7 +2528,7 @@
   {
    "ind": "velever",
    "kort": "Elever",
-   "forklaring": "Antall elever ved skolen 1. oktober.",
+   "forklaring": "Antall elever ved skolen 1. oktober i skoleåret.",
    "del": "om",
    "rang": "elevtall",
    "nivaa": null,
@@ -1901,7 +2550,7 @@
   {
    "ind": "velever.prog.ba",
    "kort": "Elever på utdanningsprogrammet Bygg- og anleggsteknikk",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -1923,7 +2572,7 @@
   {
    "ind": "velever.prog.dt",
    "kort": "Elever på utdanningsprogrammet Håndverk, design og produktutvikling",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -1945,7 +2594,7 @@
   {
    "ind": "velever.prog.el",
    "kort": "Elever på utdanningsprogrammet Elektro og datateknologi",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -1967,7 +2616,7 @@
   {
    "ind": "velever.prog.fd",
    "kort": "Elever på utdanningsprogrammet Frisør, blomster, interiør og eksponeringsdesign",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -1989,7 +2638,7 @@
   {
    "ind": "velever.prog.hs",
    "kort": "Elever på utdanningsprogrammet Helse- og oppvekstfag",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2011,7 +2660,7 @@
   {
    "ind": "velever.prog.id",
    "kort": "Elever på utdanningsprogrammet Idrettsfag",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2033,7 +2682,7 @@
   {
    "ind": "velever.prog.im",
    "kort": "Elever på utdanningsprogrammet Informasjonsteknologi og medieproduksjon",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2055,7 +2704,7 @@
   {
    "ind": "velever.prog.kd",
    "kort": "Elever på utdanningsprogrammet Kunst, design og arkitektur",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2077,7 +2726,7 @@
   {
    "ind": "velever.prog.md",
    "kort": "Elever på utdanningsprogrammet Musikk, dans og drama",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2099,7 +2748,7 @@
   {
    "ind": "velever.prog.me",
    "kort": "Elever på utdanningsprogrammet Medier og kommunikasjon",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2121,7 +2770,7 @@
   {
    "ind": "velever.prog.na",
    "kort": "Elever på utdanningsprogrammet Naturbruk",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2143,7 +2792,7 @@
   {
    "ind": "velever.prog.pb",
    "kort": "Elever på utdanningsprogrammet Påbygging til generell studiekompetanse",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2165,7 +2814,7 @@
   {
    "ind": "velever.prog.rm",
    "kort": "Elever på utdanningsprogrammet Restaurant- og matfag",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2187,7 +2836,7 @@
   {
    "ind": "velever.prog.sfb",
    "kort": "Elever på studieforberedende utdanningsprogram",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på studieforberedende utdanningsprogram til sammen, 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2209,7 +2858,7 @@
   {
    "ind": "velever.prog.sn",
    "kort": "Elever på utdanningsprogrammet Studieforberedende Vg3 Naturbruk",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2231,7 +2880,7 @@
   {
    "ind": "velever.prog.sr",
    "kort": "Elever på utdanningsprogrammet Salg, service og reiseliv",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2253,7 +2902,7 @@
   {
    "ind": "velever.prog.st",
    "kort": "Elever på utdanningsprogrammet Studiespesialisering",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2275,7 +2924,7 @@
   {
    "ind": "velever.prog.tp",
    "kort": "Elever på utdanningsprogrammet Teknologi- og industrifag",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på utdanningsprogrammet 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2297,7 +2946,7 @@
   {
    "ind": "velever.prog.yrk",
    "kort": "Elever på yrkesfaglige utdanningsprogram",
-   "forklaring": "Antall elever på utdanningsprogrammet.",
+   "forklaring": "Antall elever på yrkesfaglige utdanningsprogram til sammen, 1. oktober i skoleåret.",
    "del": "om",
    "rang": "program",
    "nivaa": null,
@@ -2319,7 +2968,7 @@
   {
    "ind": "laerertetthet.g2",
    "kort": "Elever per lærer i ordinær undervisning",
-   "forklaring": "Et beregnet forholdstall for hvor mange elever det er per lærer i ordinær undervisning. Kilden kaller tallet gruppestørrelse 2. Lavt tall betyr høy lærertetthet.",
+   "forklaring": "Et beregnet tall for hvor mange elever det er per lærer i ordinær undervisning. Et lavt tall betyr færre elever per lærer.",
    "del": "om",
    "rang": "hoved",
    "nivaa": null,
@@ -2349,7 +2998,7 @@
   {
    "ind": "laerertetthet.g1",
    "kort": "Elever per lærer (gruppestørrelse 1)",
-   "forklaring": "Et beregnet forholdstall for hvor mange elever det er per lærer. Kilden kaller tallet gruppestørrelse 1, og forklarer ikke i filene hva som skiller det fra tallet for ordinær undervisning. Lavt tall betyr høy lærertetthet.",
+   "forklaring": "Et beregnet tall for hvor mange elever det er per lærer. Et lavt tall betyr færre elever per lærer. Kilden har to slike tall, og vi har ikke funnet noen forklaring på forskjellen. Bruk helst tallet for ordinær undervisning.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,
@@ -2379,7 +3028,7 @@
   {
    "ind": "laerere.uten_godkjent.andel",
    "kort": "Lærere uten godkjent utdanning",
-   "forklaring": "Andelen av lærerne ved skolen som ikke oppfyller kompetansekravene for tilsetting. Vi har regnet andelen ut av antallene kilden oppgir.",
+   "forklaring": "Andelen av lærerne som ikke oppfyller kompetansekravene for å bli tilsatt. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "hoved",
    "nivaa": null,
@@ -2396,7 +3045,7 @@
   {
    "ind": "laerere.studiepoeng.norsk.andel",
    "kort": "Lærere med fordypning i norsk",
-   "forklaring": "Andelen av lærerne som underviser i norsk, som oppfyller kravet om studiepoeng i faget: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
+   "forklaring": "Andelen av norsklærerne som har så mange studiepoeng i faget som kravet sier: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,
@@ -2419,7 +3068,7 @@
   {
    "ind": "laerere.studiepoeng.matematikk.andel",
    "kort": "Lærere med fordypning i matematikk",
-   "forklaring": "Andelen av lærerne som underviser i matematikk, som oppfyller kravet om studiepoeng i faget: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
+   "forklaring": "Andelen av matematikklærerne som har så mange studiepoeng i faget som kravet sier: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,
@@ -2442,7 +3091,7 @@
   {
    "ind": "laerere.studiepoeng.engelsk.andel",
    "kort": "Lærere med fordypning i engelsk",
-   "forklaring": "Andelen av lærerne som underviser i engelsk, som oppfyller kravet om studiepoeng i faget: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
+   "forklaring": "Andelen av engelsklærerne som har så mange studiepoeng i faget som kravet sier: minst 30 på 1.–7. trinn og minst 60 på 8.–10. trinn. Vi har regnet andelen ut av antallene kilden oppgir.",
    "del": "om",
    "rang": "flere",
    "nivaa": null,

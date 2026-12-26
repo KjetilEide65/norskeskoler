@@ -409,11 +409,19 @@ avviste rader, celler per status og konflikter.
 Disse reglene gjelder for alle lesere og for bygget som bruker mellomlageret.
 
 **Tom celle som betyr 0.** `st` «tom» betyr at cellen er tom i kilden. Én leser kan likevel skrive `v` 0 med `st` «tall» der råcellen er tom eller kolonnen mangler, når 0 er bevist av andre tall for samme enhet og år (delene summerer til helheten). Leseren stopper når beviset ikke holder, og katalogen og rapporten sier hvor mange linjer det gjelder. Det brukes i dag for elever per trinn og utfall for overgang i videregående.
-For grunnskolen er regelen lagt til bygget i stedet: i indikatorene `elever` (per trinn), `laerere.uten_godkjent` og `laerere.studiepoeng.*` skriver kilden aldri 0. En linje med `st` «tom» betyr der 0 når enheten har tall for helheten samme år (`elever` variant «alle», eller `n` som er et tall). Bygget viser da 0.
+For grunnskolen er regelen lagt til bygget i stedet: i indikatorene `elever` (per trinn), `laerere.uten_godkjent` og `laerere.studiepoeng.*` skriver kilden aldri 0. En linje med `st` «tom» betyr der 0 når enheten har tall for helheten samme år (`elever` variant «alle», eller `n` som er et tall). Bygget viser da 0 for kommuner og fylker. For skoler vises «Skolen har ikke trinnet» (`"g"`), unntatt når skolen har et tall eller et skjermet tall for trinnet samme periode.
 
 **Skjermet verdi og antall.** Når verdien er skjermet, brukes og vises `n` aldri, uansett om feltet er fylt ut. En rad med tom verdi og «*» i antallet regnes som skjermet.
 
-**Avviste linjer.** I tillegg til «sentralt», «fagrad» og «ukjent_kode» finnes grunnene «utland_skole» (skoler med U-nummer) og «utland_samlerad» (kildens samlerader for utlandet, med kodene U, 25 og 2599).
+**Avviste linjer.** I tillegg til «sentralt», «fagrad» og «ukjent_kode» finnes grunnene «utland_skole» (skoler med U-nummer) og «utland_samlerad» (kildens samlerader for utlandet, med kodene U, 25 og 2599). I `mellomlager_tillegg/` finnes også «sfo_uten_skole»: SFO-er med eget organisasjonsnummer som verken kilden eller registeret knytter til en skole.
+
+**Flere mellomlagre.** Et nytt uttrekk kan ligge i en egen mappe ved siden av `mellomlager/`, med samme form (`tall/`, `katalog/`). Bygget leser mappene som står i `TILLEGG` i `bygg/bygg_data.py`, i dag `mellomlager_tillegg/`, `mellomlager_sporsmal/` og `mellomlager_ssb/`. `kontroll/sjekk_data.py` har sin egen liste. Ingen indikator kan stå i to kataloger.
+
+**Enkeltspørsmål.** `mellomlager_sporsmal/` har fire enkeltspørsmål fra Elevundersøkelsen i samme form som de andre tallene der (`bygg/les_eu_sporsmal.py`). `inngaarI` i `oppsett/indikatorer.json` sier hvilket tall spørsmålet inngår i, og hvor mange spørsmål det tallet bygger på.
+
+**Statistisk sentralbyrå.** I `mellomlager_ssb/` (`bygg/les_ssb.py`) er `aar` året elevene begynte på videregående, for eksempel `2019`. Det er SSBs `2019-2025`. Enhetene er `I` og `F` med SSBs fylkeskode, som følger fylkene til og med 2019 (`F01`, `F04` …). De passer derfor ikke med fylkeskodene i de andre linjene. Mappen `visning/` har koblingen til dagens fylker, navn på årskullene, og kilde og lisens. Bygget krever at koblingen dekker nøyaktig kodene i linjene.
+
+**Tekstene i katalogene** er skrevet for den som bygger, og vises ikke på nettstedet. Endres en tekst i en katalog, stopper bygget til den er vurdert i `oppsett/tekster.json`.
 
 **Koder for kommune og fylke.** Linjer for kommuner og fylker har koden kilden brukte det året. Bygget sammenligner skole, kommune og fylke innen samme år, og flytter gamle koder til dagens bare der registeret sier at flyttingen er én-til-én.
 

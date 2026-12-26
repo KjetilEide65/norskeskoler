@@ -11,8 +11,8 @@
    - Skoler med skjermet tall, uten tall eller med færre enn minste antall bak tallet navngis ikke. De telles over tabellen.
    - Minste antall er 20. Det kan heves, men ikke senkes. For tall som vises uten antall (lærertetthet), gjelder
      grensen på 20 elevtallet ved skolen.
-   - Eierens egne skoler merkes når listefilen sier hvilke det er: feltet «egne», en liste med organisasjonsnumre.
-     Feltet står ikke i datakontrakten ennå (per 26.12.2026). Til det kommer, står eierskapet i teksten over listen.
+   - Eierens egne skoler merkes på raden (feltet «egne» i listefilen), men følger de samme reglene som alle andre.
+   - SFO, fag, programområder og mestringsnivå har ingen lister.
    - Nettleseren regner ikke ut tall. Den velger ut, sorterer og teller rader.
    Valgene ligger i adressen, så en liste kan deles som lenke. Skolebidraget har ingen liste. */
 (function () {
@@ -146,8 +146,8 @@
       "<li>Listene har ingen kolonne for plass, og vi lager ingen samlet rangering. Har skolene samme tall, står den med flest elever eller svar bak tallet først.</li>" +
       "<li>Der antallet bak tallet er kjent, må minst " + MIN + " elever eller svar stå bak for at skolen skal stå i listen. Du kan heve grensen, men ikke senke den. For tall uten antall må skolen ha minst " + MIN + " elever.</li>" +
       "<li>Skoler med skjermet tall og skoler uten tall er talt opp over tabellen, men ikke navngitt. «Skjermet» betyr at Utdanningsdirektoratet ikke viser tallet av hensyn til personvern. Et skjermet tall sier ikke noe om skolen.</li>" +
-      "<li>Akademiet, som eier nettstedet, driver selv skoler. De står i listene etter de samme reglene som alle andre.</li>" +
-      "<li>Skolens bidrag har ingen liste. Det står på siden til hver skole.</li></ul>" +
+      "<li>Akademiet, som eier nettstedet, driver selv skoler. De er merket i listene, og står der etter de samme reglene som alle andre.</li>" +
+      "<li>Skolens bidrag, mestringsnivå, fag, programområder og SFO har ingen lister. De står på siden til hver skole.</li></ul>" +
       '<p><a class="pil" href="om-tallene.html">Les mer i Om tallene</a></p></section>' +
       "</div>";
   }
@@ -206,7 +206,7 @@
     const aar = (def.aarForbehold || {})[per];
     const lat = NS.lat(() => NS.forklaringsboks(nokkel, { perioder: [per] }));
     const bare = grense ? "Bare skoler med minst " + MIN + " " + bakTallet() + " er regnet med." : "";
-    const snitt = def.nivaa === "snitt" ? "<p>Kilden oppgir tallet med én desimal. Vi regner ikke en forskjell på under 0,2 som en forskjell fra landet.</p>" : "";
+    const snitt = def.nivaa === "snitt" ? "<p>Kilden oppgir tallet med én desimal. Vi regner ikke en forskjell på under 0,3 som en forskjell fra landet.</p>" : "";
     const pnote = NS.periodenote(nokkel, per);
     const note = ford ? "Fordelingen har vi regnet ut selv av tallene til skolene." + (bare ? " " + bare : "") : bare;
     boks.innerHTML = "<h2>" + esc(NS.tallnavn(nokkel)) + "</h2>" +
@@ -228,9 +228,9 @@
   function radHtml(r) {
     const i = liste.kolonner.indexOf(st.tall), k = KOMMUNE[r[2]];
     /* På smale skjermer er kolonnen for kommune skjult. Da står kommunen i linjen under skolenavnet. */
-    const egen = (liste.egne || []).indexOf(r[0]) >= 0 && M.eier && M.eier.skoletekst ? " · " + esc(M.eier.skoletekst) : "";
+    const egen = (liste.egne || []).indexOf(r[0]) >= 0 && NS.egentekst() ? '<small class="radmerke">' + esc(NS.egentekst()) + "</small>" : "";
     return '<tr><th scope="row"><a href="' + NS.lenke.skole(r[0]) + '">' + esc(r[1]) + "</a><small>" + (k ? '<span class="listetabell__komliten">' + esc(k.vis) + " · </span>" : "") +
-      (r[3] === "P" ? "Privat skole" : "Offentlig skole") + egen + "</small></th>" +
+      (r[3] === "P" ? "Privat skole" : "Offentlig skole") + "</small>" + egen + "</th>" +
       '<td class="listetabell__kom">' + (k ? '<a href="' + NS.lenke.kommune(r[2]) + '">' + esc(k.vis) + "</a>" : "") + "</td>" +
       '<td class="h">' + NS.celle([periode(), r[5][i], r[6][i]], st.tall) + "</td></tr>";
   }
@@ -275,8 +275,8 @@
       (utenfor ? " " + esc(utenfor) + (n ? (antallUtenfor === 1 ? " Den står ikke i listen." : " De står ikke i listen.") : "") : "") + "</p>";
     if (n) {
       const variant = NS.del(st.tall)[1];
-      h += '<p class="liste__telling">' + (n > 1 ? (alfa ? "Listen står alfabetisk. " : "Listen er sortert med " + sortert + ". Har skolene samme tall, står den med flest " + (harAntall() ? bakTallet() : "elever") + " først. ") : "") + justert +
-        (liste.egne ? "" : "Akademiet, som eier nettstedet, driver selv skoler som kan stå i listen.") + "</p>" +
+      const omrekken = (n > 1 ? (alfa ? "Listen står alfabetisk. " : "Listen er sortert med " + sortert + ". Har skolene samme tall, står den med flest " + (harAntall() ? bakTallet() : "elever") + " først. Små skoler havner oftere øverst og nederst, fordi få elever gir større utslag. ") : "") + justert;
+      h += (omrekken ? '<p class="liste__telling">' + omrekken + "</p>" : "") +
         NS.tabellramme('<table class="tabell listetabell"><caption class="sr">' + esc(NS.tallnavn(st.tall) + ", " + per + ". " + NS.storForbokstav(hvem(2)) + " " + omraade() + ", " + sortert + ".") + "</caption>" +
         '<thead><tr><th scope="col"' + (alfa ? ' aria-sort="ascending"' : "") + '>Skole</th><th scope="col" class="listetabell__kom">Kommune</th>' +
         '<th scope="col" class="h" aria-sort="' + (alfa ? "none" : opp ? "ascending" : "descending") + '"><button type="button" data-snu>' + esc(def.kort || st.tall) +

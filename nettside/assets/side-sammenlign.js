@@ -61,7 +61,8 @@
     return NS.hentSkole(orgnr).then((S) => {
       if (ider.indexOf(orgnr) < 0 && ider.length < MAKS) { ider.push(orgnr); filer[orgnr] = S; giFarge(orgnr); }
       merknader = []; skrivAdresse();
-      tegn({ fokus: ider.length < MAKS ? "sok" : "tittel", si: S.navn + " er lagt til. " + antalltekst() });
+      /* Når to skoler er valgt, er det sammenligningen leseren vil se. Da flyttes fokus dit, så tastaturet på en telefon ikke dekker den. */
+      tegn({ fokus: ider.length < 2 ? "sok" : "tittel", si: S.navn + " er lagt til. " + antalltekst() });
       return true;
     }, () => false);
   }
@@ -96,6 +97,7 @@
     h += merknader.map((t) => '<div class="infoboks infoboks--obs"><p>' + esc(t) + "</p></div>").join("");
     if (!n) h += '<p class="sml__tom">Søk etter den første skolen i feltet under. Du kan legge til inntil fire skoler. Adressen i nettleseren følger valget ditt, så du kan dele sammenligningen med andre.</p>';
     /* Feltet står først til to skoler er valgt, så det ikke forveksles med søket i toppen, som åpner en skoleside. */
+    if (n > 1) h += '<p class="sml__til"><a href="#sml-bidrag">Gå til tallene</a></p>';
     const kortliste = n ? '<ul class="sml-hode">' + skoler.map(kort).join("") + "</ul>" : "";
     if (n === 1) return h + velgerHtml(n) + kortliste + "</section>";
     h += kortliste;
@@ -257,17 +259,18 @@
     const noter = [];
     if (medTall) noter.push("«Over forventet» betyr at skolebidraget ligger over landsgjennomsnittet også når vi tar hensyn til usikkerheten. «Under forventet» betyr at det ligger under også når vi gjør det. Ellers står det «Som forventet».");
     if (status.privat) noter.push("Finnes ikke for denne skolen: Utdanningsdirektoratet publiserer ikke skolebidrag for den enkelte private skole (sist for 2018+2019).");
-    if (status.ikke_beregnet) noter.push("Ikke beregnet: Udir publiserer ikke skolebidrag når færre enn 20 elever er med, når skolen bare har resultater for den ene av de to årgangene, når over halvparten av elevene mangler tidligere resultater, eller når skolen er en internasjonal skole. Det sier ingenting om skolen.");
+    if (status.ikke_beregnet) noter.push("Ikke beregnet: Utdanningsdirektoratet publiserer ikke skolebidrag når færre enn 20 elever er med, når skolen bare har resultater for den ene av de to årgangene, når over halvparten av elevene mangler tidligere resultater, eller når skolen er en internasjonal skole. Det sier ingenting om skolen.");
     if (skoler.some((S) => harGruppe(S, "vgs") || S.bidragGrunn === "vgs")) noter.push("Utdanningsdirektoratet har ikke publisert skolebidrag for videregående skoler siden 2019–20.");
-    let h = '<section data-km="sml-bidrag" data-km-tittel="Skolens bidrag"><h2>Skolens bidrag</h2>' +
-      "<p>" + esc(NS.BIDRAGHVA) + " Det vises for 1.–4., 5.–7. og 8.–10. trinn hver for seg.</p>";
+    let h = '<section id="sml-bidrag" data-km="sml-bidrag" data-km-tittel="Skolens bidrag"><h2>Skolens bidrag</h2>' +
+      "<p>" + esc(NS.BIDRAGHVA) + " Det vises for 1.–4., 5.–7. og 8.–10. trinn hver for seg.</p>" +
+      (medTall ? '<p class="sml__obs"><strong>' + esc(NS.BIDRAGIKKE) + "</strong></p>" : "");
     if (trinngrupper.length) {
       h += tabell("Skolens bidrag: utfall per trinngruppe", '<th scope="col">Trinngruppe</th><th scope="col" class="smltabell__smal smltabell__aar">Periode</th>' + skolehoder(skoler, false), kropp) + NS.cellenote(brukt);
     }
     h += '<div class="sml__merknader">' + noter.map((t) => "<p>" + esc(t) + "</p>").join("") + "</div>";
     if (medTall) {
       h += '<div class="infoboks">' + NS.bidragforbehold(false) + "</div>" +
-        '<details class="mer" data-lat="' + NS.lat(() => grunnlagliste(skoler, trinngrupper)) + '"><summary>Vis grunnlaget for hvert utfall</summary><div class="lat__inn"></div></details>';
+        '<details class="mer" data-lat="' + NS.lat(() => grunnlagliste(skoler, trinngrupper)) + '"><summary>Vis tallene bak «Over», «Som» og «Under forventet»</summary><div class="lat__inn"></div></details>';
     }
     return h + "</section>";
   }
@@ -290,7 +293,7 @@
   }
   function tallrad(nokkel, g, skoler, brukt, antallKol) {
     const per = NS.sistePeriode(nokkel), variant = NS.del(nokkel)[1], def = NS.ind(nokkel) || {}, enhet = NS.enhet(nokkel);
-    const celle = (attr, rad, tillegg) => { const k = NS.cellekode(rad ? rad[1] : null); if (k !== "tall") brukt[k] = 1; return '<td class="h"' + attr + ">" + NS.celle(rad, nokkel, { kort: true }) + (tillegg || "") + "</td>"; };
+    const celle = (attr, rad, tillegg) => { const strek = NS.yrkstrek(rad, nokkel); if (strek) { brukt.yrk = 1; return '<td class="h"' + attr + ">" + strek + "</td>"; } const k = NS.cellekode(rad ? rad[1] : null); if (k !== "tall") brukt[k] = 1; return '<td class="h"' + attr + ">" + NS.celle(rad, nokkel, { kort: true }) + (tillegg || "") + "</td>"; };
     let paaStreken = 0;
     const celler = skoler.map((S) => {
       if (!harGruppe(S, g)) return celle(kol(S), [per, "g", null]);
@@ -323,7 +326,8 @@
     const tittel = gruppetittel(g) + ": hovedtallene side om side";
     return "<h3>" + esc(gruppetittel(g)) + "</h3>" + hvem +
       tabell(tittel, '<th scope="col">Tall</th><th scope="col" class="smltabell__smal smltabell__aar">År</th>' + skolehoder(skoler, true) +
-        '<th scope="col" class="h">Landet</th><th scope="col" class="smltabell__smal"><span class="sr">Fordeling</span></th>', kropp) + NS.cellenote(brukt);
+        '<th scope="col" class="h">Landet</th><th scope="col" class="smltabell__smal"><span class="sr">Fordeling</span></th>', kropp) + NS.cellenote(brukt) + (brukt.yrk ? '<p class="cellenote">' + esc(NS.YRKNOTE) + "</p>" : "") +
+      (g === "vgs" && (M.fellesForbehold || {}).vgs ? '<p class="cellenote">' + esc(M.fellesForbehold.vgs) + "</p>" : "");
   }
   function tallSeksjon(skoler) {
     const krav = Math.min(2, skoler.length);
@@ -343,9 +347,10 @@
   function leseSeksjon() {
     return '<section class="sml__les" data-km="sml-lese" data-km-tittel="Slik leser du sammenligningen"><h2>Slik leser du sammenligningen</h2><ul class="punkter">' +
       "<li>Ved hvert tall står året. Der kilden oppgir det, står også hvor mange elever eller svar tallet bygger på. Ikke alle tall er fra samme år.</li>" +
-      "<li>Ordene «Over landet», «Omtrent som landet» og «Under landet» sammenligner skolens tall med landstallet for samme år. De vises bare der usikkerheten er kjent og minst 20 elever eller svar står bak tallet. Ordet sier om tallet er høyere eller lavere enn landets, ikke om det er bra eller dårlig. For tall der lavt er best, står det «Lavere enn landet» og «Høyere enn landet».</li>" +
+      "<li>Ordene «Over landet», «Omtrent som landet» og «Under landet» sammenligner skolens tall med landstallet for samme år. De vises bare der usikkerheten er kjent og minst 20 elever eller svar står bak tallet, og ikke når under halvparten av elevene svarte på Elevundersøkelsen. Ordet sier om tallet er høyere eller lavere enn landets, ikke om det er bra eller dårlig. For tall der lavt er best, står det «Lavere enn landet» og «Høyere enn landet».</li>" +
       "<li>Tallene for landet er Utdanningsdirektoratets egne tall. Fordelingen blant skolene har vi regnet ut selv. En skole er ikke plassert på streken når færre enn 20 elever eller svar står bak tallet.</li>" +
-      "<li>«Skjermet» betyr at Utdanningsdirektoratet ikke viser tallet av hensyn til personvern. Et skjermet tall sier ikke noe om skolen. Vi viser aldri antallet bak det.</li>" +
+      "<li>«Skjermet» betyr at Utdanningsdirektoratet ikke viser tallet av hensyn til personvern. Et skjermet tall sier ikke noe om skolen. Vi viser aldri antallet bak det. «Vises ikke» betyr at kilden har et tall som vi har valgt å ikke vise.</li>" +
+      "<li>Sammenligningen viser de viktigste tallene. Flere tall, mestringsnivå, fag og SFO står på siden til hver skole.</li>" +
       "<li>Tallene vises hver for seg og legges aldri sammen. Vi kårer ingen vinner og framhever ikke det høyeste tallet.</li></ul>" +
       '<p><a class="pil" href="om-tallene.html">Les mer i Om tallene</a></p></section>';
   }

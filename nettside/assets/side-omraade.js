@@ -4,11 +4,14 @@
    Kommunesiden henter meta.json, kommunefilen, fylkesfilen og land.json. Fylkessiden henter meta.json, fylkesfilen og land.json.
 
    Rekkefølgen på siden: hodet, (fylke: kommunene), skolebidrag, kildens tall for området ved siden av fylket og landet,
-   (fylke: fordelingen blant skolene), skolene i én tabell per gruppe, og «Slik leser du tallene».
+   (fylke: hvor mange som fullførte videregående, og fordelingen blant skolene), skolene i én tabell per gruppe, og «Slik leser du tallene».
 
    Reglene siden følger (docs/beslutninger.md):
    - Tallene for kommunen, fylket og landet er kildens egne. Ingenting regnes ut her, og ingenting rundes.
    - Skoletabellene kan sorteres på én kolonne om gangen. De har ingen kolonne for plass, og skolebidraget kan ikke sorteres.
+   - Mestringsnivå vises for fylket og landet, aldri for en kommune. SFO, fag og programområder står bare på skolesiden.
+   - Gjennomføring (Statistisk sentralbyrå) vises bare på fylkessiden, med kilde og lisens, og aldri som tall for en skole.
+     Har fylket flere områder i kilden (Innlandet, Agder, Vestland), står de hver for seg. De legges aldri sammen.
    - Skoler med færre enn 20 elever eller svar bak tallet, og skoler uten tall, plasseres ikke i rekkefølgen.
    Alt som formaterer tall og tegner komponenter, ligger i kjerne.js. Egen stil ligger i omraade.css. */
 (function () {
@@ -51,6 +54,9 @@
   const ubrutt = (t) => '<span class="ubrutt">' + esc(t) + "</span>";
   const liten = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : "");
   const km = (del) => TYPE + "-" + del;
+  /* Smale skjermer: lange deler er lukket til leseren åpner dem. Avgjøres når siden tegnes, som på skolesiden. */
+  const smal = () => !!window.matchMedia && window.matchMedia("(max-width: 620px)").matches;
+  const lukket = (tekst, html) => '<details class="flere"><summary>' + esc(tekst) + "</summary>" + html + "</details>";
   /* Listene for området: lister.html?gruppe=<b|u|vgs>&kommune=<nr> eller &fylke=<nr>, slik side-lister.js leser adressen. */
   const listelenke = (g) => "lister.html?gruppe=" + encodeURIComponent(g) + "&" + (valgtKommune ? "kommune=" + encodeURIComponent(valgtKommune) : TYPE + "=" + encodeURIComponent(O.nr));
 
@@ -179,9 +185,44 @@
     ut.push({ navn: "Landet", fil: L });
     return ut;
   }
+  /* Tallene som hører under et annet tall og står i raden som åpnes: enkeltspørsmålene i Elevundersøkelsen, og studieforberedende og
+     yrkesfag hver for seg. Samme inndeling som på skolesiden. */
+  const UNDER = { "eu.laerer_bryr_seg": "eu.stotte_laerer", "eu.laerer_hjelp": "eu.stotte_laerer", "eu.elevforslag": "eu.elevdemokrati" };
+  const erDelt = (ind) => /^(studieforberedende|yrkesfag)$/.test((M.ind[ind] || {}).rolle || "");
+  function undertall(nokkel) {
+    const d = NS.del(nokkel);
+    return Object.keys(M.ind).filter((i) => UNDER[i] === d[0] || (erDelt(i) && M.ind[i].til === d[0])).map((i) => NS.nokkel(i, d[1])).filter((n) => serie(O, n));
+  }
+  function undertabell(nokkel) {
+    const liste = undertall(nokkel);
+    if (!liste.length) return "";
+    const kol = omraadekolonner(), brukt = {}, sporsmal = /^eu\./.test(nokkel);
+    const tittel = sporsmal ? "Spørsmål som inngår i tallet" : "Studieforberedende og yrkesfag hver for seg";
+    const rader = liste.map((n) => {
+      const d = M.ind[NS.del(n)[0]], per = NS.sistePeriode(n);
+      return '<tr data-nokkel="' + esc(n) + '"><th scope="row">' + esc(sporsmal ? d.kort : NS.storForbokstav(d.rolle)) + "<small>" + ubrutt(per || "") + "</small></th>" + kol.map((k) => {
+        const r = NS.rad(serie(k.fil, n), per), kode = NS.cellekode(r ? r[1] : null);
+        if (kode !== "tall") brukt[kode] = 1;
+        return '<td class="h" data-kol="' + esc(k.navn) + '">' + NS.celle(r, n, { kort: true }) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="under omr-under"><p class="under__tittel">' + esc(tittel) + "</p>" +
+      NS.tabellramme(NS.stabeltabell('<table class="tabell tabell--tett"><caption class="sr">' + esc(tittel + ": " + NS.tallnavn(nokkel)) + '</caption><thead><tr><th scope="col">Gjelder</th>' +
+        kol.map((k) => '<th scope="col" class="h">' + esc(k.navn) + "</th>").join("") + "</tr></thead><tbody>" + rader + "</tbody></table>"), tittel) +
+      (sporsmal && liste.length > 1 ? '<p class="cellenote">Spørsmålene har ulike svaralternativer. Tallene kan derfor ikke sammenlignes med hverandre.</p>' : "") + NS.cellenote(brukt) + "</div>";
+  }
+  /* Mestringsnivå for fylket og landet. Kommunefilene har ikke feltet, og kommunen vises aldri. */
+  function fylkemestring(nokkel) {
+    const s = TYPE === "fylke" && ((O.mestring || {})[nokkel] || {}).s, per = ((M.mestring || {}).siste || {})[nokkel];
+    if (!s || !per) return "";
+    const land = ((L.mestring || {})[nokkel] || {}).s;
+    const na = NS.mestring({ nokkel: nokkel, periode: per, rader: [{ navn: "Fylket", rad: NS.rad(s, per) }, { navn: "Landet", rad: NS.rad(land, per) }] });
+    /* Er fordelingen for fylket lukket i siste periode, står ikke landets alene. */
+    return (Array.isArray((NS.rad(s, per) || [])[1]) ? '<div class="mer__bred">' + na + "</div>" : "") + NS.mestringhistorikk(nokkel, s, navn());
+  }
   /* Tidsserien og forklaringen for ett tall. Tegnes først når leseren åpner raden. */
   function utvikling(nokkel) {
-    return NS.tidsserie({ nokkel: nokkel, serier: [{ navn: navn(), s: serie(O, nokkel) || [] }, { navn: "Landet", s: serie(L, nokkel) || [], ref: true }] }) +
+    return undertabell(nokkel) + fylkemestring(nokkel) + NS.tidsserie({ nokkel: nokkel, serier: [{ navn: navn(), s: serie(O, nokkel) || [] }, { navn: "Landet", s: serie(L, nokkel) || [], ref: true }] }) +
       NS.forklaringsboks(nokkel);
   }
   function talltabell(liste, tittel) {
@@ -205,6 +246,20 @@
     return NS.tabellramme(NS.stabeltabell('<table class="tabell tabell--tett"><caption class="sr">' + esc(tittel) + '</caption><thead><tr><th scope="col">Tall</th><th scope="col">År</th>' +
       kol.map((k) => '<th scope="col" class="h">' + esc(k.navn) + "</th>").join("") + '<th scope="col"><span class="sr">Mer</span></th></tr></thead>' + kropp + "</table>"), tittel) + NS.cellenote(brukt);
   }
+  /* Forbeholdene som gjelder hele tabellen for videregående. Det andre står bare når fylket mangler tidlige år. */
+  function vgsnoter(liste) {
+    const f = M.fellesForbehold || {}, forste = (s) => ((s || []).filter((r) => NS.erTall(r[1]))[0] || [])[0] || "";
+    const mangler = TYPE === "fylke" && liste.some((n) => { const a = forste(serie(O, n)), b = forste(serie(L, n)); return a && b && a > b; });
+    return [f.vgs, mangler ? f.fylker : ""].filter(Boolean).map((t) => '<p class="omr-note">' + esc(t) + "</p>").join("");
+  }
+  /* Hva som ligger bak «Utvikling» i tillegg til tidligere år. */
+  function utviklingnote() {
+    if (TYPE !== "fylke") return "";
+    const ut = [];
+    if (Object.keys(O.mestring || {}).length) ut.push("Ved de nasjonale prøvene står også hvor stor del av elevene som er på hvert mestringsnivå.");
+    if (Object.keys(O.tall).some((n) => erDelt(NS.del(n)[0]))) ut.push("Ved sluttet, fravær og overgang i videregående står studieforberedende og yrkesfag hver for seg.");
+    return ut.length ? " " + ut.join(" ") : "";
+  }
   function tallSeksjon() {
     if (!harTall(O)) return "";
     const fy = fylket();
@@ -213,12 +268,12 @@
       const harSkoler = g === "gs" ? iGruppe("b").length + iGruppe("u").length > 0 : iGruppe(g).length > 0;
       /* Kommunefilene har ingen tall for videregående. Da vises ingen tom tabell, bare en linje om hvor tallene står. */
       if (!n.hoved.concat(n.flere).some(iFil) && !(harSkoler && g !== "vgs")) return "";
-      const hoved = n.hoved.filter((x) => iFil(x) || serie(L, x)), flere = n.flere.filter((x) => iFil(x) || serie(L, x));
+      const hoved = n.hoved.filter((x) => iFil(x) || serie(L, x)), flere = n.flere.filter((x) => (iFil(x) || serie(L, x)) && !UNDER[NS.del(x)[0]]);
       if (!hoved.length && !flere.length) return "";
       const tittel = "Tall for " + BESTEMT[g] + " " + iNavn();
       const lat = flere.length ? NS.lat(() => talltabell(flere, "Flere tall for " + BESTEMT[g] + " " + iNavn())) : "";
       return '<div class="del" id="tall-' + g + '"><h3>' + esc(b[1]) + "</h3>" +
-        (hoved.length ? talltabell(hoved, tittel) : "") +
+        (hoved.length ? (smal() ? lukket("Vis tallene for " + BESTEMT[g] + " (" + hoved.length + ")", talltabell(hoved, tittel)) : talltabell(hoved, tittel)) : "") + (g === "vgs" ? vgsnoter(hoved) : "") +
         (flere.length ? '<details class="flere" data-lat="' + lat + '"><summary>Vis flere tall for ' + esc(BESTEMT[g]) + " (" + flere.length + ')</summary><div class="lat__inn"></div></details>' : "") + "</div>";
     }).filter(Boolean).join("");
     if (!blokker) return "";
@@ -226,10 +281,63 @@
     const med = TYPE === "kommune" && harTall(F) ? ", fylket og landet" : " og landet";
     return '<section id="tall" class="omr-tall" data-km="' + km("tall") + '" data-km-tittel="Tallene for ' + esc(hva()) + '"><h2>Tallene for ' + esc(navn()) + "</h2>" +
       "<p>Dette er Utdanningsdirektoratets egne tall for " + esc(hva()) + esc(med) + ". De er ikke regnet ut fra skolene lenger ned på siden, og de gjelder offentlige og private skoler samlet. " +
-      "Tabellen viser siste publiserte år for hvert tall. Antallet elever eller svar står under tallet.</p>" + blokker +
+      "Tabellen viser siste publiserte år for hvert tall. Antallet elever eller svar står under tallet. Trykk på «Utvikling» for å se tidligere år, forklaring og kilde." + esc(utviklingnote()) + "</p>" + blokker +
       (vgsMangler ? '<p class="omr-note">Vi har ikke egne tall for videregående for ' + esc(hva()) + "." +
         (fy ? ' Tallene for fylket står på <a href="' + NS.lenke.fylke(fy.nr) + '#tall-vgs">siden for ' + esc(NS.stedsnavn("fylke", fy)) + "</a>." : "") + "</p>" : "") +
       "</section>";
+  }
+
+  /* ================= Fylket: hvor mange som fullførte videregående (Statistisk sentralbyrå) =================
+     Året elevene begynte skrives alltid med periodenavn («Begynte høsten 2019»). Variantnavnene, kilden, lenken og lisensen
+     kommer fra meta.gjennomforing, og «tekster» i fylkesfilen står alltid sammen med tallene. */
+  const VARIANTER = ["alle", "vg1.SFB", "vg1.YRK"];
+  function gcelle(G, ind, omr, variant, per) {
+    const r = NS.rad((((omr.tall || {})[ind + "|" + variant]) || {}).s, per);
+    if (!r || !NS.erTall(r[1])) return '<span class="celle"><span aria-hidden="true">–</span><span class="sr">Ikke eget tall</span></span>';
+    return '<span class="celle celle--tall"><span class="celle__v tall">' + esc(NS.tall(r[1], G.ind[ind].des)) + "\u00a0%</span> " +
+      (NS.erTall(r[2]) ? '<span class="celle__n">' + esc(NS.tall(r[2], 0)) + "\u00a0elever</span>" : "") + "</span>";
+  }
+  const harPeriode = (omr, per) => Object.keys(omr.tall || {}).some((n) => { const r = NS.rad(omr.tall[n].s, per); return !!r && NS.erTall(r[1]); });
+  function gtabell(tittel, forste, kol, kropp) {
+    return NS.tabellramme(NS.stabeltabell('<table class="tabell tabell--tett omr-gjennomforing"><caption class="sr">' + esc(tittel) + '</caption><thead><tr><th scope="col">' + esc(forste) + "</th>" +
+      kol.map((o) => '<th scope="col" class="h">' + esc(o.navn) + "</th>").join("") + "</tr></thead>" + kropp + "</table>"), tittel);
+  }
+  const alleNavn = (kol) => kol.map((o) => o.navn);
+  /* Tidligere årskull for ett av tallene: én blokk for alle elever, én for studieforberedende og én for yrkesfag. */
+  function gtidligere(G, ind, kol) {
+    const per = G.perioder.slice().reverse(), strek = kol.some((o) => per.some((p) => !harPeriode(o, p)));
+    const kropp = VARIANTER.map((v) => '<tbody><tr class="gruppeskille"><th colspan="' + (kol.length + 1) + '" scope="rowgroup">' + esc(G.variantnavn[v]) + "</th></tr>" +
+      per.map((p) => '<tr><th scope="row">' + esc(G.periodenavn[p]) + "</th>" + kol.map((o) => '<td class="h' + (harPeriode(o, p) ? "" : " omr-ingen") + '" data-kol="' + esc(o.navn) + '">' + gcelle(G, ind, o, v, p) + "</td>").join("") + "</tr>").join("") + "</tbody>").join("");
+    /* Forbeholdet om at Trøndelag ble ett fylke, hører bare hjemme på siden for Trøndelag. */
+    const aar = G.ind[ind].aarForbehold || {}, gjelder = (p) => !/^Trøndelag /.test([].concat(aar[p]).join(" ")) || alleNavn(kol).indexOf("Trøndelag") >= 0;
+    return gtabell(G.ind[ind].kort + ", etter året elevene begynte", "Årskull", kol, kropp) +
+      (strek ? '<p class="cellenote omr-streknote">Strek (–) betyr at området ikke har eget tall for årskullet.</p>' : "") +
+      '<ul class="punkter liten">' + Object.keys(aar).filter(gjelder).sort().map((p) => "<li><strong>" + esc(G.periodenavn[p] || p) + ":</strong> " + esc([].concat(aar[p]).join(" ")) + "</li>").join("") + "</ul>";
+  }
+  function gjennomforingSeksjon() {
+    const G = M.gjennomforing, g = TYPE === "fylke" ? O.gjennomforing : null, lg = L.gjennomforing;
+    if (!G || !g || !(g.omraader || []).length) return "";
+    const inder = Object.keys(G.ind), hoved = G.ind[inder[0]], landet = ((lg && lg.omraader) || []).map((o) => ({ navn: "Landet", tall: o.tall }));
+    const na = g.omraader.filter((o) => harPeriode(o, G.siste)).concat(landet), alle = g.omraader.concat(landet);
+    if (na.length === landet.length) return "";
+    const kropp = VARIANTER.map((v) => '<tbody><tr class="gruppeskille"><th colspan="' + (na.length + 1) + '" scope="rowgroup">' + esc(G.variantnavn[v]) + "</th></tr>" +
+      inder.map((i) => '<tr><th scope="row">' + esc(G.ind[i].kort) + "</th>" + na.map((o) => '<td class="h" data-kol="' + esc(o.navn) + '">' + gcelle(G, i, o, v, G.siste) + "</td>").join("") + "</tr>").join("") + "</tbody>").join("");
+    /* Forbeholdene for hvert av de tre tallene er nesten like. Hver tekst står én gang. */
+    const forbehold = [];
+    inder.forEach((i) => (G.ind[i].forbehold || []).forEach((t) => { if (forbehold.indexOf(t) < 0) forbehold.push(t); }));
+    const perSkole = forbehold.filter((t) => /den enkelte skolen/.test(t));
+    const tidligere = inder.slice(0, 2).map((i) => '<details class="mer" data-lat="' + NS.lat(() => gtidligere(G, i, alle)) + '"><summary>Vis tidligere årskull: ' + esc(liten(G.ind[i].kort)) + '</summary><div class="lat__inn"></div></details>').join("");
+    return '<section id="gjennomforing" class="omr-tall" data-km="' + km("gjennomforing") + '" data-km-tittel="' + esc(G.navn) + '"><h2>' + esc(G.navn) + "</h2>" +
+      "<p>" + esc(hoved.forklaring) + "</p>" +
+      '<div class="infoboks omr-forbehold">' + (g.tekster || []).concat(perSkole).map((t) => "<p>" + esc(t) + "</p>").join("") + "</div>" +
+      '<h3 class="omr-kull">' + esc(G.periodenavn[G.siste]) + "</h3>" +
+      gtabell(G.navn + ". " + G.periodenavn[G.siste], "Tall", na, kropp) +
+      '<p class="omr-kilde">' + esc(G.kilde) + ' <a href="' + esc(G.lenke) + '" rel="noopener">Se tabellen hos Statistisk sentralbyrå</a>. <a href="' + esc(G.lisens.lenke) + '" rel="noopener">Les om lisensen ' + esc(G.lisens.navn) + "</a>.</p>" +
+      tidligere +
+      '<details class="mer"><summary>Vis forklaring og forbehold</summary><ul class="punkter liten">' +
+      inder.slice(1).map((i) => "<li><strong>" + esc(G.ind[i].kort) + ":</strong> " + esc(G.ind[i].forklaring) + "</li>").join("") +
+      "<li><strong>Antallet ved tallet:</strong> " + esc(hoved.nBetyr) + "</li>" +
+      forbehold.filter((t) => perSkole.indexOf(t) < 0).concat(G.forbehold || []).map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul></details></section>";
   }
 
   /* ================= e. Fylket: fordelingen blant skolene ================= */
@@ -262,7 +370,7 @@
       (grupper.length > 1 ? '<div class="segment omr-segment" role="group" aria-label="Velg gruppe">' + grupper.map((g) =>
         '<button type="button" data-fordgruppe="' + g + '" aria-pressed="' + (g === fordGruppe) + '">' + esc(NS.gruppenavn(g)) + "</button>").join("") + "</div>" : "") +
       '<div class="forklaring" aria-hidden="true" style="margin-top:14px"><span><i class="fk-spenn"></i>Åtte av ti skoler</span><span><i class="fk-strek"></i>Den midterste skolen</span></div>' +
-      '<div data-fordeling>' + fordelingInn(fordGruppe) + "</div></section>";
+      (smal() ? lukket("Vis fordelingen for hvert tall", '<div data-fordeling>' + fordelingInn(fordGruppe) + "</div>") : '<div data-fordeling>' + fordelingInn(fordGruppe) + "</div>") + "</section>";
   }
 
   /* ================= f. Skolene: én tabell per gruppe ================= */
@@ -282,7 +390,7 @@
   /* Elevtallet i kommune- og fylkesfilen gjelder grunnskolen når skolen har både grunnskole og videregående. */
   const elevtallGjelder = (s, g) => !(g === "vgs" && (s.grupper || []).some((x) => x !== "vgs"));
   const elevperiode = (g) => NS.sistePeriode(g === "vgs" ? "velever|alle" : "elever|alle") || "";
-  const faaord = NS.faaord; // «få elever», «få svar» eller «få lærere»
+  const faaord = NS.faaord; // «få elever» eller «få svar»
 
   /* Rekkefølgen. Gir radene og hvor mange skoler som ikke er plassert. Ingen plassnummer. */
   function sorter(skoler, g) {
@@ -328,7 +436,7 @@
   function tabellHtml(g) {
     const st = T[g], skoler = filtrert(g), kol = synlige(g), trinn = TRINN_I[g] || [];
     const res = sorter(skoler, g), brukt = {}, bidragnote = {}, merk = { faa: 0, kombinert: 0 };
-    const antallKol = 3 + trinn.length + kol.length, eiertekst = (M.eier && M.eier.skoletekst) || "";
+    const antallKol = 3 + trinn.length + kol.length, eiertekst = NS.egentekst();
     const kutt = !st.alle && skoler.length > KORT_NOK;
     let vist = 0;
 
@@ -353,8 +461,11 @@
       });
       kol.forEach((n) => {
         const rad = (s.t || {})[n] || null, kode = NS.cellekode(rad ? rad[1] : null), per = NS.sistePeriode(n);
+        const strek = NS.yrkstrek(rad, n);
+        if (strek) { merk.yrk = 1; h += '<td class="h">' + strek + "</td>"; return; }
         if (kode !== "tall") brukt[kode] = 1;
-        const faa = kode === "tall" && NS.erTall(rad[2]) && rad[2] < MINSTE;
+        /* «få elever» og «få svar». Når antallet er lærere, står det ingen slik merknad (beslutningene punkt 5). */
+        const faa = kode === "tall" && NS.erTall(rad[2]) && rad[2] < MINSTE && !/^Antall lærere/.test((NS.ind(n) || {}).nBetyr || "");
         if (faa) merk.faa = 1;
         h += '<td class="h">' + NS.celle(rad, n, { kort: true }) + (faa ? "<small>" + esc(faaord(n)) + "</small>" : "") +
           (kode === "tall" && per && rad[0] !== per ? "<small>" + esc(rad[0]) + "</small>" : "") + "</td>";
@@ -381,9 +492,10 @@
     /* Under tabellen: knapp for resten av skolene, forklaring til cellene og merkene på tallene. */
     const noter = [];
     if (merk.faa) noter.push("Tall som bygger på færre enn " + MINSTE + " elever eller svar, svinger mye fra år til år.");
+    if (merk.yrk) noter.push(NS.YRKNOTE);
     if (merk.kombinert) noter.push("Se skolesiden: skolen har også grunnskole. Elevtallet for videregående står på skolesiden.");
     if (g !== "vgs") noter.push("Elevtallet gjelder alle trinnene i grunnskolen ved skolen.");
-    if (bidragnote.ikke_beregnet) noter.push(NS.BIDRAG.ikke_beregnet.merke + ": Udir publiserer ikke skolebidrag når færre enn 20 elever er med, når skolen bare har resultater for den ene av de to årgangene, når over halvparten av elevene mangler tidligere resultater, eller når skolen er en internasjonal skole. Det sier ingenting om skolen.");
+    if (bidragnote.ikke_beregnet) noter.push(NS.BIDRAG.ikke_beregnet.merke + ": Utdanningsdirektoratet publiserer ikke skolebidrag når færre enn 20 elever er med, når skolen bare har resultater for den ene av de to årgangene, når over halvparten av elevene mangler tidligere resultater, eller når skolen er en internasjonal skole. Det sier ingenting om skolen.");
     if (bidragnote.privat) noter.push(NS.BIDRAG.privat.merke + ": Utdanningsdirektoratet publiserer ikke skolebidrag for den enkelte private skole (sist for 2018+2019).");
     if (g === "vgs") noter.push("Utdanningsdirektoratet har ikke publisert skolebidrag for videregående skoler siden 2019–20.");
     const merker = {};
@@ -470,17 +582,19 @@
   }
 
   /* ================= g. Slik leser du tallene ================= */
-  function leseSeksjon(medFordeling) {
-    const kilder = (M.kilder || []).map((k) => k.navn + (k.utgiver ? " (" + k.utgiver + ")" : "") + (k.hentet ? ", hentet " + NS.dato(k.hentet) : ""));
+  function leseSeksjon(medFordeling, medGjennomforing) {
+    const kilder = (M.kilder || []).filter((k) => k.id !== "ssb" || medGjennomforing).map((k) => k.navn + (k.utgiver ? " (" + k.utgiver + ")" : "") + (k.hentet ? ", hentet " + NS.dato(k.hentet) : ""));
     return '<section id="lese" data-km="' + km("lese") + '" data-km-tittel="Slik leser du tallene"><h2>Slik leser du tallene</h2><ul class="punkter">' +
       "<li>Tallene for kommunen, fylket og landet er Utdanningsdirektoratets egne tall. Vi regner dem aldri ut som snitt av skolene. De kan også omfatte skoler som ikke har egen side her.</li>" +
+      (medGjennomforing ? "<li>Tallene for hvor mange som fullførte videregående, er fra Statistisk sentralbyrå. De gjelder fylket og landet. Kilden har ikke tall for den enkelte skolen.</li>" : "") +
       "<li>Ved hvert tall står året. Der kilden oppgir det, står også hvor mange elever eller svar tallet bygger på. Ikke alle tall er fra samme år.</li>" +
       "<li>«Skjermet» betyr at Utdanningsdirektoratet ikke viser tallet av hensyn til personvern. Et skjermet tall sier ikke noe om skolen. Vi viser aldri antallet bak det.</li>" +
+      "<li>«Vises ikke» betyr at kilden har et tall som vi har valgt å ikke vise. Grunnen står i forklaringen til tallet.</li>" +
       "<li>Skoletabellene kan sorteres på ett tall om gangen. Vi lager ingen rangering og ingen plassnummer. Skoler med færre enn " + MINSTE + " elever eller svar bak tallet står nederst, i alfabetisk rekkefølge, og skolebidraget kan ikke sorteres.</li>" +
-      "<li>Faglige resultater er ikke justert for hvem som går på skolen.</li>" +
+      "<li>Bare skolebidraget er justert for hvem som går på skolen. De andre tallene er ikke det.</li>" +
       (medFordeling ? "<li>Streken for skolene i fylket viser hvor åtte av ti skoler ligger, og den midterste skolen. Den har vi regnet ut selv av tallene til skolene.</li>" : "") +
       "</ul>" +
-      (kilder.length ? '<p class="dempet liten" style="margin-top:14px">Tallene på nettstedet kommer fra: ' + esc(kilder.join("; ")) + ".</p>" : "") +
+      (kilder.length ? '<details class="mer"><summary>Vis kildene</summary><ul class="punkter liten">' + kilder.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul></details>" : "") +
       '<p style="margin-top:14px"><a class="pil" href="om-tallene.html">Les mer i Om tallene</a></p></section>';
   }
 
@@ -492,14 +606,15 @@
     (O.kommuner || []).forEach((k) => (kommunenavn[k.nr] = k.navn));
     if (TYPE === "fylke") { const k = NS.param("kommune"); valgtKommune = k && kommunenavn[k] ? k : ""; }
 
-    const fordeling = enkel() ? "" : fordelingSeksjon();
+    const fordeling = enkel() ? "" : fordelingSeksjon(), gjennomforing = gjennomforingSeksjon();
     const seksjoner = [
       ["#kommuner", (O.kommuner || []).length === 1 ? "Kommunen" : "Kommunene", kommunerSeksjon()],
       ["#bidrag", "Skolebidrag", enkel() ? "" : bidragSeksjon()],
       ["#tall", "Tallene for " + hva(), tallSeksjon()],
+      ["#gjennomforing", (M.gjennomforing || {}).navn || "", gjennomforing],
       ["#fordeling", "Fordeling", fordeling],
       ["#skoler", "Skolene", skolerSeksjon()],
-      ["#lese", "Slik leser du tallene", leseSeksjon(!!fordeling)]
+      ["#lese", "Slik leser du tallene", leseSeksjon(!!fordeling, !!gjennomforing)]
     ].filter((x) => x[2]);
     /* Hver gruppe i skoletabellene får sitt eget punkt i undermenyen, rett etter «Skolene». */
     const lenker = [];

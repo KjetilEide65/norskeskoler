@@ -7,7 +7,7 @@
      4. Oppslag i meta.json (indikator, variant, gruppe, siste periode)
      5. Rammen: topp, meny, søk, merket for prøveversjon og bunnen
      6. Søk over sok.json
-     7. Komponenter: nivåmerke, merker, rad mot kommune/fylke/land, fordelingsstrek, tidsserie,
+     7. Komponenter: nivåmerke, merker, rad mot kommune/fylke/land, fordelingsstrek, mestringsnivå, tidsserie,
         forklaringsboks, skolens bidrag
      8. Feilmeldinger, innhold som tegnes først når det åpnes, og oppstart
 
@@ -121,11 +121,11 @@
     return NS.tall(c, d ? d.des : 0) + (d && d.enhet === "prosent" ? NBSP + "%" : "");
   };
   /* Måleenheten slik den står i meta.json, eller tom tekst for prosent (da står tegnet ved tallet).
-     Er tallet en median (forklaringen sier «(medianen)»), står det i enheten: «dager, median». */
+     Er tallet en median (forklaringen sier «(medianen)»), står det i enheten: «dager for eleven i midten». */
   NS.enhet = function (nokkel) {
     const d = NS.ind(nokkel);
     if (!d || !d.enhet || d.enhet === "prosent") return "";
-    return d.enhet + (/\(medianen\)/i.test(d.forklaring || "") ? ", median" : "");
+    return d.enhet + (/\(medianen\)/i.test(d.forklaring || "") ? " for eleven i midten" : "");
   };
   /* Overgangstallene har kalenderår som periode. «2025» gjelder elevene fra 2024-25 og hvor de var 1. oktober 2025.
      Gir en forklarende linje, eller tom tekst for andre tall. */
@@ -166,29 +166,51 @@
     return '<span class="celle celle--tall"><span class="celle__v tall">' + esc(NS.verdi(c, nokkel)) + "</span>" + (n ? ' <span class="celle__n">' + esc(n) + "</span>" : "") + "</span>";
   };
 
-  /* Hvorfor et tall ikke vises (cellen «x»). Begge grunnene står også i forbeholdene i meta.json og i «Om tallene». */
-  const X_MOBBING = "Vi viser ikke mobbetall for skoler og kommuner før 2023-24, fordi Utdanningsdirektoratet skjermet dem på en annen måte.";
-  const X_SKJERMING = "sammen med andre tall ville gjort det mulig å regne seg fram til noe Utdanningsdirektoratet har skjermet.";
-  NS.visesikke = function (nokkel) {
-    const ind = nokkel ? NS.del(nokkel)[0] : "";
-    if (ind === "eu.mobbing") return X_MOBBING + " Nyere tall vises ikke når de " + X_SKJERMING;
-    if (ind) return "Tallet vises ikke når det " + X_SKJERMING;
-    return X_MOBBING + " Andre tall vises ikke når de " + X_SKJERMING;
+  /* Hvorfor et tall ikke vises (cellen «x»). Grunnen varierer, og står ferdig i forbeholdene for tallet i meta.json: det er
+     de som sier at noe «vises ikke». hvem: "skole" når cellen gjelder en skole. Da utelates forbeholdet som bare gjelder
+     kommuner og fylker. Uten nokkel (en tabell med flere tall) gis en felles forklaring. */
+  const X_FELLES = "Tallet kunne røpet noe Utdanningsdirektoratet har skjermet, eller det gjelder svært få personer. Mobbetall for skoler og kommuner før 2023-24 vises heller ikke, fordi de ble skjermet på en annen måte. Forklaringen til hvert tall sier hva som gjelder.";
+  NS.visesikke = function (nokkel, hvem) {
+    const grunner = ((nokkel && NS.ind(nokkel)) || {}).forbehold || [];
+    let t = grunner.filter((x) => /vises (heller )?ikke/i.test(x));
+    if (hvem === "skole") { const s = t.filter((x) => !/^Tall for kommuner og fylker/.test(x)); if (s.length) t = s; }
+    return t.length ? t.join(" ") : X_FELLES;
   };
   /* Fotnote til en tabell eller rad som bruker kortformene. koder: { s: 1, null: 1, … } for kodene som er brukt.
-     nokkel gir grunnen for akkurat det tallet når noe ikke vises. Uten nokkel står begge grunnene. */
-  NS.cellenote = function (koder, nokkel) {
+     nokkel (og hvem, som i NS.visesikke) gir grunnen for akkurat det tallet når noe ikke vises. */
+  NS.cellenote = function (koder, nokkel, hvem) {
     const ut = [];
     ["s", "u", "g", "x", "null"].forEach((k) => {
       if (!koder || !koder[k]) return;
       const full = NS.celletekst(k === "null" ? null : k);
-      if (k === "x") ut.push(CELLEKORT.x + ": " + NS.visesikke(nokkel));
+      if (k === "x") ut.push(CELLEKORT.x + ": " + NS.visesikke(nokkel, hvem));
       else if (full !== CELLEKORT[k]) ut.push(CELLEKORT[k] + ": " + full + ".");
     });
     return ut.length ? '<p class="cellenote">' + esc(ut.join(" ")) + "</p>" : "";
   };
 
+  /* Skoler uten yrkesfag har ikke tall for elevene på Vg2 yrkesfag. I tabeller med mange skoler står det da en strek i stedet for
+     «Ikke publisert», og NS.YRKNOTE under tabellen. Kilden skiller ikke mellom «ingen elever» og «ingen tall». */
+  NS.YRKNOTE = "Strek (–) i kolonnene om Vg2 yrkesfag betyr at kilden ikke har tall for slike elever ved skolen. Det gjelder blant annet skoler uten yrkesfag.";
+  NS.yrkstrek = (rad, nokkel) => (/^vovergang\.yrk\./.test(String(nokkel)) && NS.cellekode(rad ? rad[1] : null) === "null"
+    ? '<span class="celle" title="Kilden har ikke tall for elever på Vg2 yrkesfag ved skolen"><span aria-hidden="true">–</span><span class="sr">Ingen tall for elever på Vg2 yrkesfag</span></span>' : "");
+  /* «Eies av Akademiet, som også eier norskeskoler.no»: kortformen av eiers skoletekst, til radene i lister og tabeller. */
+  NS.egentekst = () => NS.storForbokstav(((NS.M && NS.M.eier && NS.M.eier.skoletekst) || "").replace(/^Denne skolen /, "").replace(/\.$/, ""));
+
+  /* Er skolen en av eierens? Listen står i meta.json. */
+  NS.erEgen = (orgnr) => (((NS.M && NS.M.eier) || {}).skoler || []).indexOf(orgnr) >= 0;
+  /* Eierlinjen som liten tekst under navnet på en av eierens skoler, ellers tom tekst. */
+  NS.egenlinje = (orgnr) => (NS.erEgen(orgnr) && NS.egentekst() ? '<small class="radmerke">' + esc(NS.egentekst()) + "</small>" : "");
+
   NS.dato = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? m[3] + "." + m[2] + "." + m[1] : ""; };
+  /* Datoene kildene er hentet: «25. og 26.12.2026». Er det flere måneder, skrives datoene fullt ut. */
+  NS.hentetdatoer = function (m) {
+    const d = ((m && m.kilder) || []).map((k) => NS.dato(k.hentet)).filter((x, i, l) => x && l.indexOf(x) === i)
+      .sort((a, b) => (a.split(".").reverse().join() < b.split(".").reverse().join() ? -1 : 1));
+    if (!d.length) return NS.dato(m && m.hentet);
+    const siste = d[d.length - 1], likt = d.every((x) => x.slice(3) === siste.slice(3));
+    return NS.og(d.map((x) => (likt && x !== siste ? x.slice(0, 3) : x)));
+  };
   /* Skoleårene bak en periode for skolebidrag: «2024+2025» er skoleårene 2023-24 og 2024-25. */
   NS.skoleaar = function (periode) {
     return String(periode || "").split("+").map((a) => (/^\d{4}$/.test(a) ? (Number(a) - 1) + "-" + a.slice(2) : a));
@@ -285,7 +307,7 @@
     prove.className = "prove"; prove.setAttribute("role", "note"); prove.setAttribute("aria-label", "Om prøveversjonen");
     prove.innerHTML = '<div class="prove__inn"><span class="prove__merke">Prøveversjon</span>' +
       '<p class="prove__tekst"><span class="sr">Prøveversjon. </span><span data-prove-tekst>Tallene er hentet fra offentlige kilder og kan inneholde feil.</span></p>' +
-      '<button type="button" class="prove__km" data-km-apne>Kommentarer <span class="km-antall" data-km-antall>0</span></button></div>';
+      '<button type="button" class="prove__km" data-km-apne>Meld feil eller kommenter <span class="km-antall" data-km-antall hidden>0</span></button></div>';
     document.body.prepend(prove); document.body.prepend(hopp);
 
     const topp = $("[data-topp]");
@@ -302,7 +324,7 @@
         '<div class="bunn__om"><a class="logo logo--liten" href="index.html">' + LOGO + "<span>Norske skoler</span></a>" +
         '<p class="bunn__eier" data-eiertekst>' + esc(BUNNTEKST) + "</p></div>" +
         '<nav aria-label="Lenker i bunnen"><ul>' + NS.MENY.map((m) => '<li><a href="' + m[1] + '">' + (m[0] === "forside" ? "Finn skole" : m[2]) + "</a></li>").join("") + "</ul></nav></div>" +
-        '<div class="bunn__under"><span>Inneholder data under NLOD, tilgjengeliggjort på data.udir.no</span><span>Kommuneinndeling: © Kartverket</span><a href="om-tallene.html">Om tallene</a><a href="mailto:post@norskeskoler.no">post@norskeskoler.no</a></div></div>';
+        '<div class="bunn__under"><span>Inneholder data under NLOD, tilgjengeliggjort på data.udir.no</span><span>Gjennomføring i videregående: Statistisk sentralbyrå (CC BY 4.0)</span><span>Kommuneinndeling: © Kartverket (CC BY 4.0)</span><a href="om-tallene.html">Om tallene</a><a href="om-tallene.html#feil">Meld feil</a><a href="mailto:post@norskeskoler.no">post@norskeskoler.no</a></div></div>';
     }
     const hoved = $("main");
     if (hoved && !hoved.hasAttribute("tabindex")) hoved.setAttribute("tabindex", "-1");
@@ -312,7 +334,7 @@
   }
   function fyllRamme(m) {
     const t = $("[data-prove-tekst]");
-    if (t) t.textContent = "Tallene er hentet fra offentlige kilder " + NS.dato(m.hentet) + " og kan inneholde feil.";
+    if (t) t.textContent = "Tallene er hentet fra offentlige kilder " + NS.hentetdatoer(m) + " og kan inneholde feil.";
     const p = $(".prove"); if (p && m.proveversjon === false) p.classList.add("prove--av");
     const e = $("[data-eiertekst]"); if (e && m.eier && m.eier.bunntekst) e.textContent = m.eier.bunntekst;
   }
@@ -344,11 +366,12 @@
     const kommune = {};
     (d.kommuner || []).forEach((k) => (kommune[k[0]] = { navn: k[1], fylke: fylke[k[2]] || "", vis: antallNavn[k[1]] > 1 && fylke[k[2]] ? k[1] + " (" + fylke[k[2]] + ")" : k[1] }));
     const post = (type, navn, under, href, ekstra) => { const n = NS.sokenorm(navn); return { type: type, navn: navn, under: under, href: href, n: n, ord: n.split(" "), ekstra: NS.sokenorm(ekstra || "") }; };
+    const register = d.registernavn || {}; // navnet i skoleregisteret, når siden viser et annet
     const skolekommune = {}; (d.skoler || []).forEach((s) => (skolekommune[s[0]] = s[2]));
     return {
       kommune: kommune,
       skolekommune: skolekommune,
-      skoler: (d.skoler || []).map((s) => { const k = kommune[s[2]] || { vis: "", navn: "" }; return post("skole", s[1], [k.vis, GRUPPETEKST[s[3]] || ""].filter(Boolean).join(" · "), NS.lenke.skole(s[0]), k.navn + " " + s[0]); }),
+      skoler: (d.skoler || []).map((s) => { const k = kommune[s[2]] || { vis: "", navn: "" }; return post("skole", s[1], [k.vis, GRUPPETEKST[s[3]] || ""].filter(Boolean).join(" · "), NS.lenke.skole(s[0]), k.navn + " " + s[0] + " " + (register[s[0]] || "")); }),
       steder: (d.kommuner || []).map((k) => post("kommune", k[1], "Kommune" + (fylke[k[2]] && fylke[k[2]] !== k[1] ? " i " + fylke[k[2]] : ""), NS.lenke.kommune(k[0])))
         .concat((d.fylker || []).map((f) => post("fylke", f[1], "Fylke", NS.lenke.fylke(f[0]))))
     };
@@ -373,13 +396,19 @@
   }
   /* Ord folk ofte skriver i søket uten at de står i navnet: «Prestrud barneskole» heter «Prestrud skole». */
   const SKOLEORD = /^(skole|skolen|skule|skulen|barneskole|barneskolen|barneskule|barneskulen|ungdomsskole|ungdomsskolen|ungdomsskule|ungdomsskulen|grunnskole|grunnskolen|grunnskule|videregaende|vgs)$/;
-  /* Er to ord like når vi tåler én skrivefeil (én bokstav for mye, for lite eller feil)? */
+  /* Fag og utdanningsprogram folk søker på. Søket finner bare skoler og steder, og sier da hvor fagene står. Ordene er skrevet
+     slik NS.sokenorm gir dem. Den første gruppen gjelder også når ordet er lengre («elektrofag»), den andre bare hele ord. */
+  const FAGORD = /(^| )((elektro|elektrik|rorlegg|tomrer|tomrar|snekker|murer|betong|byggfag|bygg og anlegg|anleggs|frisor|helsefag|helsearbeid|helse og|barne og ungdomsarb|barnearbeid|oppvekstfag|kokk|servitor|restaurantfag|matfag|bilfag|bilmek|mekaniker|sveis|industrifag|industrimek|teknologifag|datafag|dataelektro|informasjonstek|medieprod|medier og kom|salgsfag|salg og|reiselivsfag|landbruksfag|gartner|akvakultur|skogbruk|blomsterdek|hudpleie|tannhelse|apotektek|ambulanse|idrettsfag|toppidrett|studiespes|studieforb|programomrad|utdanningsprog|yrkesfag|laerefag|valgfag|fremmedsprak|arbeidslivsfag)[a-z]*|pabygg|pabygging|realfag|musikk|dans|drama|spansk|tysk|fransk)( |$)/;
+  NS.FAGSVAR = "Vi kan ikke søke på fag eller utdanningsprogram. Søk etter fylket eller kommunen i stedet. Hvilke fag og programområder en skole har elever på, står på siden til hver skole.";
+  NS.erFagord = (tekst) => FAGORD.test(NS.sokenorm(tekst));
+  /* Er to ord like når vi tåler én skrivefeil (én bokstav for mye, for lite eller feil, eller to nabobokstaver som er byttet om)? */
   function nestenLik(a, b) {
     if (a === b) return true;
     const la = a.length, lb = b.length;
     if (Math.abs(la - lb) > 1) return false;
     let i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
     let j = 0; while (j < la - i && j < lb - i && a[la - 1 - j] === b[lb - 1 - j]) j++;
+    if (la === lb && la - i - j === 2 && a[i] === b[i + 1] && a[i + 1] === b[i]) return true;
     return Math.max(la, lb) - i - j <= 1;
   }
   /* Treffer søkeordet et ord i navnet med én skrivefeil? Bare for ord på minst fire bokstaver. Ordet i navnet kan være lengre. */
@@ -434,6 +463,8 @@
       if (feilet) { melding("Søket virker ikke akkurat nå. Prøv å laste siden på nytt."); return; }
       if (!indeks) { melding("Henter søkelisten …"); return; }
       treff = NS.sokTreff(indeks, tekst); aktiv = -1;
+      const fag = NS.erFagord(tekst);
+      if (fag && (!treff.length || treff.omtrent)) { melding(NS.FAGSVAR); return; }
       if (!treff.length) { melding("Ingen treff på «" + tekst + "». Prøv en kortere del av navnet, eller bare stedsnavnet. Du kan også søke etter kommunen."); return; }
       liste.textContent = "";
       const navnPaa = treff.omtrent ? { skole: "Skoler som ligner på søket", kommune: "Steder som ligner på søket", fylke: "Steder som ligner på søket" } : { skole: "Skoler", kommune: "Kommuner og fylker", fylke: "Kommuner og fylker" };
@@ -446,8 +477,9 @@
         const b = document.createElement("span"); b.className = "sok__under"; b.textContent = t.under;
         li.appendChild(a); li.appendChild(b); liste.appendChild(li);
       });
+      if (fag) { const n = document.createElement("li"); n.className = "sok__tom"; n.setAttribute("role", "presentation"); n.textContent = NS.FAGSVAR; liste.appendChild(n); }
       liste.hidden = false; felt.setAttribute("aria-expanded", "true");
-      status.textContent = (treff.omtrent ? "Ingen treff på akkurat det du skrev. " : "") + treff.length + (treff.length === 1 ? " forslag. Trykk Enter for å åpne det." : " forslag. Bruk piltastene for å velge.");
+      status.textContent = (fag ? NS.FAGSVAR + " " : "") + (treff.omtrent ? "Ingen treff på akkurat det du skrev. " : "") + treff.length + (treff.length === 1 ? " forslag. Trykk Enter for å åpne det." : " forslag. Bruk piltastene for å velge.");
     }
     function oppdater() {
       const na = felt.value; if (na === sist && !liste.hidden) return; sist = na;
@@ -504,11 +536,10 @@
     if (!def) return [];
     const koder = (def.merke || []).slice();
     if (NS.erInntak(nokkel) && koder.indexOf("inntak") < 0) koder.unshift("inntak");
-    /* Sluttet og overgang er ikke merket i oppsettet, men er heller ikke justert, og avhenger av programtilbudet. */
-    const program = /^(vsluttet|vovergang\.)/.test(String(nokkel));
-    if (program && koder.indexOf("ujustert") < 0) koder.push("ujustert");
     const ut = koder.map((k) => m[k]).filter(Boolean);
-    if (program) ut.push(NS.PROGRAMMERKE);
+    /* Sluttet og overganger samlet for alle elevene avhenger også av hvilke program skolen har. Tallene for bare
+       studieforberedende eller bare yrkesfag (…sfb…, …yrk…) sammenlignes med samme del av landet, og får ikke merket. */
+    if (/^(vsluttet|vovergang\.)/.test(String(nokkel)) && !/\.(sfb|yrk)\b/.test(String(nokkel))) ut.push(NS.PROGRAMMERKE);
     return ut;
   };
   NS.PROGRAMMERKE = "Tallet henger også sammen med hvilke utdanningsprogram skolen har. Landstallet gjelder alle programmene samlet.";
@@ -581,12 +612,44 @@
     });
     h += "</div>";
     const tekst = "Åtte av ti skoler ligger mellom " + t(f[0]) + " og " + t(f[2]) + ". Den midterste har " + t(f[1]) + (o.egen ? " (vår beregning)" : "") + ". " +
-      NS.tall(f[3], 0) + " skoler er med.";
+      NS.tall(f[3], 0) + " skoler er med." + (/^eu\.mobbing\|/.test(String(o.nokkel)) ? " Skoler med skjermet tall er ikke med, så streken viser ikke alle skolene." : "");
     const liste = punkter.length > 1 ? '<ul class="strek__punkter">' + punkter.map((p, i) => '<li><i class="fk-prikk" style="' + (p.farge ? "background:" + esc(p.farge) : "") + '"></i>' + esc(p.navn) + ": <b>" + esc(t(p.v)) + "</b></li>").join("") + "</ul>" : "";
     return '<div class="strek">' + hode + h + liste + '<p class="strek__tekst">' + esc(tekst) + (o.note ? " " + esc(o.note) : "") + "</p></div>";
   };
   /* Forklaringen til strekene, vist én gang per del av en side. */
   NS.strekforklaring = () => '<div class="forklaring" aria-hidden="true"><span><i class="fk-prikk"></i>Skolen</span><span><i class="fk-spenn"></i>Åtte av ti skoler</span><span><i class="fk-strek"></i>Den midterste skolen</span></div>';
+
+  /* ---- Mestringsnivå: stablede striper rett under hverandre, med tallene i en tabell under ----
+     o = { nokkel, periode, rader: [{ navn, rad: [periode, fordeling, n], egen: true for skolen }] }
+     Fordelingen har tre nivåer (5. trinn) eller fem (8. og 9. trinn). Rader uten fordeling får teksten for cellen. */
+  const NIVAASTEG = { 3: [1, 3, 5], 5: [1, 2, 3, 4, 5] };
+  NS.mestring = function (o) {
+    const def = (NS.M && NS.M.mestring) || {}, antall = (def.nivaaer || {})[o.nokkel] || 0, steg = NIVAASTEG[antall];
+    const med = o.rader.filter((r) => r.rad && Array.isArray(r.rad[1]) && r.rad[1].length === antall);
+    if (!steg || !med.length) return "";
+    const nr = steg.map((x, i) => i + 1);
+    const striper = med.map((r) => '<div class="mestring__rad"><span>' + esc(r.navn) + '</span><span class="mestring__stripe">' +
+      r.rad[1].map((v, i) => (v > 0 ? '<i class="nivaa nivaa--' + steg[i] + '" style="flex-grow:' + v + '" title="' + esc("Nivå " + nr[i] + ": " + NS.tall(v, 1) + NBSP + "%") + '"></i>' : "")).join("") + "</span></div>").join("");
+    return '<div class="mestring"><p class="mestring__tittel">Mestringsnivå, prosent av elevene' + (o.periode ? ' <span class="dempet">(' + esc(o.periode) + ")</span>" : "") + "</p>" +
+      '<div aria-hidden="true">' + striper + "</div>" + mestringtabell(o.nokkel, med.map((r) => ({ navn: r.navn, rad: r.rad })), "Mestringsnivå for " + NS.og(med.map((r) => r.navn.toLowerCase())), "", steg) +
+      '<p class="cellenote">Nivå ' + antall + " er det høyeste. " + med.map((r) => esc(r.navn) + ": " + esc(NS.tall(r.rad[2], 0)) + " elever.").join(" ") + "</p></div>";
+  };
+  function mestringtabell(nokkel, rader, etikett, forste, steg) {
+    return NS.tabellramme('<table class="tabell tabell--tett mestring__tabell"><caption class="sr">' + esc(etikett) + ', prosent av elevene</caption><thead><tr><th scope="col">' + (forste ? esc(forste) : '<span class="sr">Gjelder</span>') + "</th>" +
+      steg.map((x, i) => '<th scope="col" class="h"><i class="nivaa nivaa--' + x + ' nivaa--nokkel" aria-hidden="true"></i><span class="mestring__ord">Nivå </span>' + (i + 1) + "</th>").join("") + "</tr></thead><tbody>" +
+      rader.map((r) => '<tr><th scope="row">' + esc(r.navn) + "</th>" + (Array.isArray(r.rad && r.rad[1]) ? r.rad[1].map((v) => '<td class="h">' + esc(NS.tall(v, 1)) + "</td>").join("") : '<td class="h" colspan="' + steg.length + '">' + esc(NS.celletekst(r.rad ? r.rad[1] : null, true)) + "</td>") + "</tr>").join("") + "</tbody></table>", etikett);
+  }
+  /* Utviklingen i mestringsnivå for én enhet, med forbehold og kilde. serie er s-listen fra datafilen. */
+  NS.mestringhistorikk = function (nokkel, serie, navn) {
+    const def = (NS.M && NS.M.mestring) || {}, steg = NIVAASTEG[(def.nivaaer || {})[nokkel]];
+    if (!steg || !(serie || []).some((r) => Array.isArray(r[1]))) return "";
+    const brukt = {}; serie.forEach((r) => { if (!Array.isArray(r[1])) brukt[NS.cellekode(r[1])] = 1; });
+    const aar = def.aarForbehold || {}, merknader = serie.map((r) => r[0]).filter((p) => aar[p]);
+    return '<div class="mer__bred"><p class="mestring__tittel">' + esc("Mestringsnivå år for år, " + navn) + ' <span class="dempet">(prosent av elevene)</span></p><p class="dempet liten">' + esc(def.forklaring || "") + "</p>" +
+      mestringtabell(nokkel, serie.slice().reverse().map((r) => ({ navn: r[0], rad: r })), "Mestringsnivå per år, " + navn, "År", steg) + NS.cellenote(brukt) +
+      '<ul class="punkter liten">' + (def.forbehold || []).map((t) => "<li>" + esc(t) + "</li>").join("") + merknader.map((p) => "<li>" + esc(p + ": " + [].concat(aar[p]).join(" ")) + "</li>").join("") + "</ul>" +
+      '<p class="mikro">Kilde: ' + esc(NS.setning(def.kilde || "")) + "</p></div>";
+  };
 
   /* ---- Tidsserie: liten SVG, skolen mot landet, med perioder ----
      o = { nokkel, serier: [{ navn, s: serie, ref: true for landet/sammenligning, farge }], tittel, des, enhet, tabell (standard ja) }
@@ -607,7 +670,7 @@
     perioder.sort();
     const serier = o.serier.map((r, i) => ({ navn: r.navn, ref: !!r.ref, farge: r.farge || (r.ref ? "#5D6A7C" : NS.FARGER[o.serier.slice(0, i).filter((x) => !x.ref).length % NS.FARGER.length]), rader: perioder.map((p) => NS.rad(r.s, p)) }));
     const merknader = def.aarForbehold || {};
-    const tittel = o.tittel || ((def.kort || "") + (o.nokkel && NS.del(o.nokkel)[1] ? ", " + NS.variantnavn(NS.del(o.nokkel)[1]) : ""));
+    const tittel = o.tittel || (o.nokkel ? NS.tallnavn(o.nokkel) : "");
     const alle = [];
     serier.forEach((r) => r.rader.forEach((rad) => { if (rad && NS.erTall(rad[1])) alle.push(rad[1]); }));
 
@@ -738,7 +801,7 @@
     /* Et merke (for eksempel «Ikke justert for hvem som går på skolen.») kan også stå blant forbeholdene. Det vises én gang. */
     const forbehold = merk.concat(def.forbehold || []).filter((t, i, l) => l.indexOf(t) === i);
     return '<dl class="forklaringsboks">' +
-      "<div><dt>Hva viser tallet?</dt><dd>" + esc(def.forklaring || "") + (def.navn && def.navn !== def.kort ? ' <span class="dempet">Navn i kilden: ' + esc(def.navn) + ".</span>" : "") +
+      "<div><dt>Hva viser tallet?</dt><dd>" + esc(def.forklaring || "") + (def.navn && def.navn !== def.kort ? ' <span class="dempet">Fullt navn: ' + esc(def.navn) + ".</span>" : "") +
       (def.enhet ? ' <span class="dempet">Måleenhet: ' + esc(def.enhet) + ".</span>" : "") + "</dd></div>" +
       (def.nBetyr ? "<div><dt>Antallet ved tallet</dt><dd>" + esc(def.nBetyr) + "</dd></div>" : "") +
       (def.lavBedre === true ? "<div><dt>Høyt eller lavt</dt><dd>" + esc(NS.LAVBEDRE) + "</dd></div>" : "") +
@@ -757,8 +820,8 @@
   };
   /* Hva resultatet er, hva det er justert for, og hvilket trinn kullene gikk i (beslutningene punkt 6). */
   NS.BIDRAGTRINN = {
-    "1-4": { resultat: "på nasjonale prøver i 5. trinn", like: "samme familiebakgrunn", kull: "4. trinn" },
-    "5-7": { resultat: "på nasjonale prøver i 8. trinn", like: "samme resultater på nasjonale prøver i 5. trinn og samme familiebakgrunn", kull: "7. trinn" },
+    "1-4": { resultat: "på nasjonale prøver i 5. trinn", maal: "Prøvene i 5. trinn brukes til å måle 1.–4. trinn.", like: "samme familiebakgrunn", kull: "4. trinn" },
+    "5-7": { resultat: "på nasjonale prøver i 8. trinn", maal: "Prøvene i 8. trinn brukes til å måle 5.–7. trinn.", like: "samme resultater på nasjonale prøver i 5. trinn og samme familiebakgrunn", kull: "7. trinn" },
     "8-10": { resultat: "på skriftlig eksamen i 10. trinn", like: "samme resultater på nasjonale prøver i 8. trinn og samme familiebakgrunn", kull: "10. trinn" }
   };
   NS.BIDRAGDES = 1; // kilden oppgir skolebidraget med én desimal
@@ -769,21 +832,29 @@
   };
   /* Udirs egen formulering for de tre utfallene, som hel setning. Tom tekst ellers. */
   NS.bidragsetning = (status) => { const d = NS.BIDRAG[status]; return d && d.udir ? d.udir + "." : ""; };
-  /* Grunnlaget som løpende tekst, med enhetens egne tall. post er en bidragspost fra en skolefil.
-     Poster uten faktisk og forventet (kommune, fylke, land) får de to setningene utelatt. valg.hvem: «Elevene». */
+  /* Grunnlaget som løpende tekst, med enhetens egne tall: først resultatet, så usikkerheten og hvorfor merket ble som det ble. Kilden,
+     perioden og hva familiebakgrunn er, står til slutt i mindre skrift. post er en bidragspost fra en skolefil.
+     Poster uten faktisk og forventet (kommune, fylke, land) får setningene om resultatet utelatt. valg.hvem: «Elevene». */
   NS.bidraggrunnlag = function (post, valg) {
     valg = valg || {};
     const tr = NS.BIDRAGTRINN[post.trinn]; if (!tr || !NS.erTall(post.v)) return "";
-    const enhet = ((NS.M && NS.M.bidrag && NS.M.bidrag.enhet) || {})[post.trinn] || "poeng";
-    const aar = NS.skoleaar(post.periode);
-    let s = "Utdanningsdirektoratets skolebidrag for " + post.periode + ", beregnet av Statistisk sentralbyrå. ";
-    if (NS.erTall(post.faktisk)) s += (valg.hvem || "Elevene") + " fikk i snitt " + bt(post.faktisk) + " " + enhet + " " + tr.resultat + ". ";
-    if (NS.erTall(post.faktisk) && NS.erTall(post.forventet)) s += "Elever i landet med " + tr.like + " fikk " + bt(post.forventet) + ". ";
-    s += "Udir oppgir skolebidraget til " + bt(post.v) + " poeng" + (NS.erTall(post.lav) && NS.erTall(post.hoy) ? ", med usikkerhet fra " + bt(post.lav) + " til " + bt(post.hoy) : "") + ". ";
-    s += (NS.erTall(post.n) ? "Tallet bygger på " + NS.tall(post.n, 0) + (post.n === 1 ? " elev" : " elever") + " i kullene" : "Tallet gjelder kullene") + " som gikk i " + tr.kull + " skoleårene " + aar.join(" og ") + ". ";
-    s += "Familiebakgrunn er foreldrenes utdanning, husholdningens inntekt og innvandringsbakgrunn.";
-    /* Skoleårene («2023-24») holdes samlet på én linje. */
-    return '<p class="grunnlag"><strong>Grunnlag:</strong> ' + esc(s).replace(/\d{4}-\d{2}/g, (m) => '<span class="ubrutt">' + m + "</span>") + "</p>";
+    const enhet = ((NS.M && NS.M.bidrag && NS.M.bidrag.enhet) || {})[post.trinn] || "", skole = NS.erTall(post.faktisk);
+    const medAar = (x) => esc(x).replace(/\d{4}-\d{2}/g, (m) => '<span class="ubrutt">' + m + "</span>"); // skoleårene holdes samlet på én linje
+    let s = "";
+    if (skole) s += (valg.hvem || "Elevene") + " fikk i snitt " + bt(post.faktisk) + " poeng " + tr.resultat + ". " + (tr.maal ? tr.maal + " " : "");
+    if (skole && NS.erTall(post.forventet)) s += "Elever i landet med " + tr.like + " fikk " + bt(post.forventet) + ". ";
+    s += (skole ? "Skolens bidrag" : "Skolebidraget") + " er regnet til " + bt(post.v) + " poeng. ";
+    if (NS.erTall(post.lav) && NS.erTall(post.hoy)) {
+      s += "Tallet er usikkert og kan ligge mellom " + bt(post.lav) + " og " + bt(post.hoy) + ". ";
+      const merke = (NS.BIDRAG[post.status] || {}).merke;
+      if (post.status === "som") s += "Landsgjennomsnittet, som er 0, ligger innenfor dette området. Derfor står det «" + merke + "». ";
+      else if (post.status === "over" || post.status === "under") s += "Hele området ligger " + post.status + " landsgjennomsnittet, som er 0. Derfor står det «" + merke + "». ";
+    }
+    s += "Tallet gjelder " + (NS.erTall(post.n) ? NS.tall(post.n, 0) + (post.n === 1 ? " elev" : " elever") : "elevene") + " som gikk i " + tr.kull + " i " + NS.skoleaar(post.periode).join(" og ") + ".";
+    const kilde = "Kilde: Utdanningsdirektoratets skolebidrag for " + post.periode + ", beregnet av Statistisk sentralbyrå." + (enhet ? " Poengene er " + enhet + "." : "") +
+      " Familiebakgrunn er foreldrenes utdanning, husholdningens inntekt og innvandringsbakgrunn." +
+      (skole ? " Tallene er rundet av, så regnestykket kan avvike med 0,1." : "");
+    return '<div class="grunnlag"><p><strong>Grunnlag:</strong> ' + medAar(s) + '</p> <p class="mikro">' + medAar(kilde) + "</p></div>";
   };
   /* Liten figur: tallet og usikkerheten mot null (landsgjennomsnittet). Tallene står i teksten under. */
   NS.bidragfigur = function (post) {
@@ -796,12 +867,13 @@
       (har ? '<span class="skala__ci" style="left:' + pos(post.lav) + "%;width:" + Math.max(pos(post.hoy) - pos(post.lav), 0.6) + '%"></span>' : "") +
       '<span class="skala__prikk" style="left:' + pos(post.v) + '%"><i>' + esc(bt(post.v)) + "</i></span></div>" +
       '<p class="mikro">Prikken er skolebidraget (' + esc(bt(post.v)) + ")." + (har ? " Feltet rundt viser usikkerheten (fra " + esc(bt(post.lav)) + " til " + esc(bt(post.hoy)) + ")." : "") + " Streken er landsgjennomsnittet, som er satt til 0." +
-      (NS.erTall(post.faktisk) && NS.erTall(post.forventet) ? " Tallene er avrundet hver for seg. Derfor kan faktisk minus forventet avvike litt fra skolebidraget." : "") + "</p></div>";
+      "</p></div>";
   };
   /* Hva skolebidraget er, og hvordan det skal leses. Samme tekst på alle sidene som viser det (beslutningene punkt 6). */
   NS.BIDRAGHVA = "Skolens bidrag viser om elevene har fått bedre eller dårligere resultater enn ventet ut fra forutsetningene sine. Tallet er Utdanningsdirektoratets skolebidrag.";
+  NS.BIDRAGIKKE = "Skolens bidrag viser hvordan skolen ligger an mot landsgjennomsnittet. Det kan ikke brukes til å si at den ene skolen er bedre enn den andre, eller at en skole er blitt bedre eller dårligere.";
   NS.bidragforbehold = (medKilde) => '<h3>Slik skal skolebidraget leses</h3><ul class="punkter">' +
-    "<li>Usikkerheten gjelder mot landsgjennomsnittet, ikke skole mot skole eller over tid. Den kan altså ikke brukes til å sammenligne to skoler, eller samme skole fra år til år.</li>" +
+    "<li>" + NS.BIDRAGIKKE + "</li>" +
     "<li>Skolebidraget henger også sammen med elevgrunnlag og landsdel.</li>" +
     "<li>Skolebidraget dekker lesing, regning, engelsk og skriftlig eksamen, ikke alt en skole gjør.</li>" +
     "<li>For små skoler svinger tallet mye. Utdanningsdirektoratet skriver: «Skolebidragsindikatorer beregnet for små skoler og kommuner vil være sårbare for enkeltprestasjoner.»</li></ul>" +

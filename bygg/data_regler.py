@@ -22,6 +22,7 @@ TRINNGRUPPER = {"1-4": ("1", "2", "3", "4"), "5-7": ("5", "6", "7"), "8-10": ("8
 GRUPPE_FOR_TRINNGRUPPE = {"1-4": "b", "5-7": "b", "8-10": "u"}
 GRUPPENAVN = {"b": "Barnetrinn (b)", "u": "Ungdomstrinn (u)", "vgs": "Videregående (vgs)", "gs": "Hele grunnskolen (gs)"}
 MINSTE_ANTALL = 20          # nivåord, fordeling og sorterte lister krever minst så mange bak tallet
+MINSTE_SVARPROSENT = 50     # svarte en mindre del av trinnet på Elevundersøkelsen, settes ikke nivåordet
 MINSTE_FORDELING = 10       # færre skoler med tall gir ingen fordeling
 MINSTE_LIKE = 10            # færre skoler i gruppen utvider regelen for «samme type og størrelse»
 MINSTE_NEVNER = 5           # en andel med færre personer i nevneren vises ikke («x»)
@@ -29,11 +30,22 @@ MINSTE_I_GRUPPE = 10        # færre elever enn dette på gruppens trinn, og ...
 MINSTE_ANDEL_I_GRUPPE = 10  # ... under så mange prosent av skolens elever, og skolen regnes ikke med i gruppen
 MINSTE_ANDEL_PROFIL = 10    # prosent av elevene i den minste delen for at programprofilen skal være «begge»
 MAKS_NAER_KM = 50           # skoler lenger unna er ikke «i nærheten»
+# Utfall som summerer til et annet tall. Er nøyaktig ett av dem lukket, gir de andre det.
+SUMGRUPPER = {"vovergang.ikke_progresjon": ("vovergang.repetisjon", "vovergang.omvalg", "vovergang.ute")}
+SMALT_OMRAADE = Decimal("0.6")      # et skjermet svar som må ligge i et så smalt område, er nesten kjent
+# Snitt med faste ender: måleenhet -> (laveste, høyeste, hvor smalt et område må være for at tallet er nesten kjent).
+# Grunnskolepoeng er snittet av karakterene ganget med ti. Skalapoeng har ingen faste ender.
+SNITTSKALAER = {"gjennomsnitt på skala 1–5": (1, 5, SMALT_OMRAADE), "karakter": (1, 6, SMALT_OMRAADE),
+                "karakter (1–6)": (1, 6, SMALT_OMRAADE), "poeng": (10, 60, SMALT_OMRAADE * 10)}
+MINSTE_ELEVER_VIST = 5      # færre barn i SFO vises ikke som antall, og fagene ved skolen vises ikke ved færre elever
+MINSTE_PRIVATE = 5          # færre private skoler med trinnene i fylket: samletallet for private vises ikke
 
 _KVANT = tuple(Decimal(1).scaleb(-d) for d in range(7))
 _D196 = Decimal("1.96")
 _D03 = Decimal("0.3")
+_HALV = Decimal("0.05")     # avrundingen til én desimal
 _D2 = Decimal(2)
+_D005 = Decimal("0.05")
 _D100 = Decimal(100)
 
 
@@ -65,6 +77,11 @@ def avrund_desimal(d, des):
 def avrund(v, des):
     """Runder et tall fra kilden med desimalregning og «halv opp»."""
     return avrund_desimal(desimal(v), des)
+
+
+def registernavn(skole):
+    """Navnet skolen har i Nasjonalt skoleregister, også når den vises med et annet navn."""
+    return skole.get("registernavn") or skole["navn"]
 
 
 # ---------------------------------------------------------------- celler
@@ -146,6 +163,70 @@ def er_tall(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
+def _svaromraade(lavest, hoyest, antall, aapne):
+    """Hvor snittet for et skjermet enkeltspørsmål må ligge når tallet det inngår i, ligger fra lavest til hoyest.
+
+    antall er hvor mange spørsmål tallet bygger på, og aapne er de andre spørsmålene i det som står åpent, med én
+    desimal. Gir (lavest, høyest) på skalaen 1–5. Regnestykket går ut fra at tallet er snittet av spørsmålene. Det
+    stemmer nesten: noen elever hopper over spørsmål.
+    """
+    ukjente = antall - 1 - len(aapne)
+    if ukjente < 0:
+        raise Regelfeil(f"{len(aapne) + 1} spørsmål i et tall som bygger på {antall}")
+    kjent, slakk = sum((desimal(x) for x in aapne), Decimal(0)), _HALV * len(aapne)
+    return max(Decimal(1), lavest * antall - kjent - 5 * ukjente - slakk), min(Decimal(5), hoyest * antall - kjent - ukjente + slakk)
+
+
+def roper_et_svar(v, antall, aapne=()):
+    """Sann når et skjermet enkeltspørsmål er nesten kjent, fordi det åpne tallet det inngår i, ligger helt i enden av
+    skalaen. v er tallet med én desimal."""
+    lavest, hoyest = _svaromraade(desimal(v) - _HALV, desimal(v) + _HALV, antall, aapne)
+    return hoyest - lavest <= SMALT_OMRAADE
+
+
+def omraadet_roper_et_svar(v, n, aapne_skoler, antall, aapne=()):
+    """Det samme når skolens tall ikke vises, men kan anslås av kommunens eller fylkets tall v (n svar) og de åpne
+    skolene der, [(tall, svar)]."""
+    andre = sum(m for _, m in aapne_skoler)
+    rest = n - andre
+    if rest <= 0:
+        return False
+    sum_igjen = desimal(v) * n - sum((desimal(x) * m for x, m in aapne_skoler), Decimal(0))
+    feil = _HALV * (n + andre)
+    lavest = min(max((sum_igjen - feil) / rest, Decimal(1)), Decimal(5))
+    hoyest = min(max((sum_igjen + feil) / rest, Decimal(1)), Decimal(5))
+    lavest, hoyest = _svaromraade(lavest, hoyest, antall, aapne)
+    return hoyest - lavest <= SMALT_OMRAADE
+
+
+def omraadet_roper_et_snitt(v, n, aapne, flest, skala):
+    """Sann når kommunens eller fylkets snitt v (av n) gjør et skjermet skolesnitt nesten kjent.
+
+    aapne er [(snitt, antall)] for enhetene med åpent tall. flest er hvor mange som høyst kan stå bak tallet ved hver av
+    de skjermede enhetene (elevtallet på trinnet), None når det ikke er kjent. skala er en post i SNITTSKALAER. Står det
+    svært få bak de andre skjermede tallene, eller ligger snittet helt i enden av skalaen, er området skolens snitt må
+    ligge i, smalt. Snittene har én desimal.
+    """
+    if v is None or n is None or any(m is None for _, m in aapne):
+        return False
+    bunn, topp, smalt = skala
+    andre_aapne = sum(m for _, m in aapne)
+    rest = n - andre_aapne
+    if rest <= 0:
+        return False
+    sum_igjen = desimal(v) * n - sum((desimal(x) * m for x, m in aapne), Decimal(0))
+    feil = _HALV * (n + andre_aapne)
+    for nr in range(len(flest)):
+        resten = flest[:nr] + flest[nr + 1:]
+        # Så mange kan høre til de andre skjermede enhetene. Hver av dem har minst én.
+        andre = rest - 1 if None in resten else min(rest - 1, sum(max(int(x), 1) for x in resten))
+        lavest = max(Decimal(bunn), (sum_igjen - feil - topp * andre) / (rest - andre))
+        hoyest = min(Decimal(topp), (sum_igjen + feil - bunn * andre) / (rest - andre))
+        if hoyest - lavest <= smalt:
+            return True
+    return False
+
+
 # ---------------------------------------------------------------- grupper, varianter og trinn
 
 def gruppe_for(variant, vis_gruppe):
@@ -165,18 +246,19 @@ def gruppe_for(variant, vis_gruppe):
     raise Regelfeil(f"varianten {variant!r} under gruppen {vis_gruppe!r} hører ikke til noen sammenligningsgruppe")
 
 
-def grupper_av_elevtall(elever):
+def grupper_av_elevtall(elever, med_bidrag=()):
     """Gruppene en skole regnes med i, av antall elever per gruppe: {"b": n, "u": n, "vgs": n}.
 
     En gruppe teller ikke når skolen har under 10 elever på gruppens trinn OG de er under 10 prosent av
     skolens elever. Noen få elever på ungdomstrinnet gjør ikke en barneskole til en ungdomsskole, mens
-    en liten fådelt skole blir stående i begge gruppene.
+    en liten fådelt skole blir stående i begge gruppene. med_bidrag er gruppene der skolen har et
+    publisert skolebidrag i siste periode. De teller så lenge skolen har elever på trinnene.
     """
     alle = sum(elever.get(g, 0) for g in GRUPPER)
     ut = []
     for g in GRUPPER:
         n = elever.get(g, 0)
-        if n > 0 and not (n < MINSTE_I_GRUPPE and n * 100 < MINSTE_ANDEL_I_GRUPPE * alle):
+        if n > 0 and (g in med_bidrag or not (n < MINSTE_I_GRUPPE and n * 100 < MINSTE_ANDEL_I_GRUPPE * alle)):
             ut.append(g)
     return ut
 
@@ -312,6 +394,44 @@ def faa(t):
     return bool(t is not None and t[0] == "t" and t[2] is not None and t[2] < MINSTE_ANTALL)
 
 
+# ---------------------------------------------------------------- tall som røper et skjermet tall
+
+def er_ytterandel(v):
+    """Sann når en andel vises som 0 eller 100 prosent. Da har alle delene bak den samme andel."""
+    return v is not None and (v <= 0 or v >= 100)
+
+
+def treffgrenser(v, n):
+    """(færrest, flest) personer en andel på v prosent av n kan bety, når andelen er rundet til én desimal.
+
+    Når n er under 1 000, er de to like: andelen gir da antallet nøyaktig.
+    """
+    p = desimal(v)
+    lavest = math.ceil((p - _D005) * n / _D100)
+    hoyest = math.ceil((p + _D005) * n / _D100) - 1
+    if lavest > hoyest:                   # kilden har rundet på en annen måte: bruk det nærmeste antallet
+        lavest = hoyest = int((p * n / _D100).quantize(_KVANT[0], rounding=ROUND_HALF_UP))
+    return max(0, min(n, lavest)), max(0, min(n, hoyest))
+
+
+def rest_er_ytterandel(v, n, aapne):
+    """Sann når områdets andel (v prosent av n) minus de åpne enhetene viser at resten er 0 eller alle.
+
+    aapne er (andel, antall) for hver enhet med åpent tall. Da har hver av de skjermede enhetene også 0
+    eller 100 prosent, uansett hvor mange de er. Mangler et antall, kan ingen regne det ut.
+    """
+    if v is None or n is None or any(a is None or m is None for a, m in aapne):
+        return False
+    lavest, hoyest = treffgrenser(v, n)
+    grenser = [treffgrenser(a, m) for a, m in aapne]
+    rest = n - sum(m for _, m in aapne)
+    if rest <= 0:
+        return False
+    # Går regnestykket under null, eller over resten, er områdets og skolenes tall ikke talt likt i kilden, og da
+    # viser det ingenting. Derfor nøyaktig likhet.
+    return hoyest - sum(g[0] for g in grenser) == 0 or lavest - sum(g[1] for g in grenser) == rest
+
+
 # ---------------------------------------------------------------- fordeling
 
 def fordeling(verdier, des):
@@ -396,7 +516,7 @@ def regeltekst(gruppe, utvidet, baandtekst=None, kommune=None, kostrakode=None, 
     utvidet 1: gruppe og størrelsesbånd. utvidet 2: hele gruppen. Setningen sier hva som faktisk gjelder.
     fylke gis når to kommuner heter det samme: «Herøy i Møre og Romsdal», så setningen ikke får to
     parenteser etter hverandre. alene er sann når kommunen er den eneste i KOSTRA-gruppen sin. Da er
-    kommunetypen ingen sammenligning med andre kommuner, og setningen sier det.
+    kommunetypen ingen sammenligning med andre kommuner, og setningen sier bare kommunen.
     """
     stor, liten = _GRUPPEORD[gruppe], _GRUPPEORD_SMAA[gruppe]
     med = " med " if gruppe in ("gs", "vgs") else " og "
@@ -413,7 +533,7 @@ def regeltekst(gruppe, utvidet, baandtekst=None, kommune=None, kostrakode=None, 
         return f"{stor} med {baandtekst}, fordi færre enn {MINSTE_LIKE} slike skoler har {PROFILNAVN[profil]}"
     sted = f"{kommune} i {fylke}" if fylke else kommune
     if alene:
-        sammenlignbare = f"{sted}, som er eneste kommune i KOSTRA-gruppe {kostrakode} hos Statistisk sentralbyrå"
+        sammenlignbare = sted
     else:
         sammenlignbare = (f"kommuner Statistisk sentralbyrå regner som sammenlignbare med {sted} "
                           f"(KOSTRA-gruppe {kostrakode})")

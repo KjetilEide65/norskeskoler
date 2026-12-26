@@ -1,0 +1,285 @@
+{
+ "_om": "Det skolene har elever i og tilbyr i år (programområder, fag og SFO), fordelingen på mestringsnivå i nasjonale prøver, og gjennomføring fra Statistisk sentralbyrå (gjennomforing: bare for fylker og landet). Leses av bygg/bygg_data.py sammen med katalogene i mellomlager/katalog/ mellomlager_tillegg/katalog/ og mellomlager_ssb/. Tekstene er nettstedets egne, og hver av dem skal stå i «vurdert» i tekster.json. Reglene for hva som vises, står i docs/beslutninger.md punkt 7. Ingen av disse tallene kan velges i listene, og ingen av dem står i kommune- eller fylkestabellene.",
+ "programomraader": {
+  "navn": "Programområder",
+  "forklaring": "Programområdene skolen har elever på dette skoleåret.",
+  "forstavelse": "velever.omr.",
+  "navnFoer": "Elever på programområdet ",
+  "program": {
+   "nanab3": "sn"
+  },
+  "forbehold": [
+   "Listen viser hvor det går elever nå. Den viser ikke hva skolen tilbyr neste skoleår.",
+   "Vi viser ikke hvor mange elever det er på hvert område. Elevtallet på hvert utdanningsprogram står under «Elever og lærere».",
+   "Noen svært små programområder er ikke med i oversikten, for eksempel reindrift, urmaker og båtbygger."
+  ]
+ },
+ "fag": {
+  "navn": "Fag elevene har på 8.–10. trinn",
+  "forklaring": "Valgfag, fremmedspråk, fordypning og arbeidslivsfag skolen har elever i dette skoleåret.",
+  "variant": "8-10",
+  "grupper": [
+   {
+    "id": "valgfag",
+    "navn": "Valgfag",
+    "fag": [
+     [
+      "valgfag.demokrati",
+      "Demokrati i praksis"
+     ],
+     [
+      "valgfag.design_redesign",
+      "Design og redesign"
+     ],
+     [
+      "valgfag.friluftsliv",
+      "Friluftsliv"
+     ],
+     [
+      "valgfag.fysisk_aktivitet",
+      "Fysisk aktivitet og helse"
+     ],
+     [
+      "valgfag.forskning",
+      "Ideer og praktisk forskning"
+     ],
+     [
+      "valgfag.innsats",
+      "Innsats for andre"
+     ],
+     [
+      "valgfag.internasjonalt",
+      "Internasjonalt samarbeid"
+     ],
+     [
+      "valgfag.kulturarv",
+      "Kulturarv"
+     ],
+     [
+      "valgfag.medier",
+      "Medier og kommunikasjon"
+     ],
+     [
+      "valgfag.haandverk",
+      "Praktisk håndverksfag"
+     ],
+     [
+      "valgfag.scene",
+      "Produksjon for scene"
+     ],
+     [
+      "valgfag.programmering",
+      "Programmering"
+     ],
+     [
+      "valgfag.reiseliv",
+      "Reiseliv"
+     ],
+     [
+      "valgfag.teknologi_design",
+      "Teknologi og design"
+     ],
+     [
+      "valgfag.trafikk",
+      "Trafikk"
+     ],
+     [
+      "valgfag.produktutvikling",
+      "Utvikling av produkter og tjenester"
+     ],
+     [
+      "valgfag.andre",
+      "Andre godkjente valgfag"
+     ]
+    ]
+   },
+   {
+    "id": "spraak",
+    "navn": "Fremmedspråk",
+    "fag": [
+     [
+      "spraak.spansk",
+      "Spansk"
+     ],
+     [
+      "spraak.tysk",
+      "Tysk"
+     ],
+     [
+      "spraak.fransk",
+      "Fransk"
+     ],
+     [
+      "spraak.italiensk",
+      "Italiensk"
+     ],
+     [
+      "spraak.russisk",
+      "Russisk"
+     ],
+     [
+      "spraak.andre",
+      "Andre fremmedspråk"
+     ]
+    ]
+   },
+   {
+    "id": "fordypning",
+    "navn": "Fordypning",
+    "fag": [
+     [
+      "fordypning.engelsk",
+      "Engelsk"
+     ],
+     [
+      "fordypning.norsk",
+      "Norsk"
+     ],
+     [
+      "fordypning.matematikk",
+      "Matematikk"
+     ]
+    ]
+   },
+   {
+    "id": "arbeidslivsfag",
+    "navn": "Arbeidslivsfag",
+    "fag": [
+     [
+      "arbeidslivsfag",
+      "Arbeidslivsfag"
+     ]
+    ]
+   }
+  ],
+  "ikkeVist": [
+   "valgfag.ikke_valgt",
+   "fordypning.arbeid"
+  ],
+  "forbehold": [
+   "Listen viser hvilke fag elevene har nå. Skolen kan ha andre fag neste skoleår.",
+   "Står et fag ikke i listen, mangler kilden opplysninger om faget ved skolen.",
+   "Fagene vises ikke når svært få elever går på 8.–10. trinn."
+  ]
+ },
+ "sfo": {
+  "navn": "SFO",
+  "forklaring": "Pris og timer i skolefritidsordningen (SFO), meldt inn av skolen. Prisen er for én måned, og timene er per uke.",
+  "pris": [
+   [
+    "heltid13",
+    "sfo.pris.heltid",
+    "1-3",
+    "Heltidsplass, 1.–3. trinn"
+   ],
+   [
+    "heltid4",
+    "sfo.pris.heltid",
+    "4",
+    "Heltidsplass, 4. trinn"
+   ],
+   [
+    "deltid4",
+    "sfo.pris.deltid",
+    "4",
+    "Deltidsplass, 4. trinn"
+   ]
+  ],
+  "timer": [
+   [
+    "heltid",
+    "sfo.timer.heltid",
+    "alle",
+    "Heltidsplass"
+   ],
+   [
+    "deltid",
+    "sfo.timer.deltid",
+    "alle",
+    "Deltidsplass"
+   ]
+  ],
+  "barn": [
+   "sfo.barn",
+   "1-4",
+   "Barn i SFO"
+  ],
+  "forbehold": [
+   "Skolene kan ha regnet prisen og timene på ulike måter.",
+   "Se prisen sammen med antall timer. Plassene er ikke like lange ved alle skoler.",
+   "Antallet barn vises ikke når det er færre enn 5."
+  ],
+  "medianForbehold": "«Landet» viser skolen i midten når alle skolene med tall stilles opp etter pris eller timer. Det har vi regnet ut selv. Tall som åpenbart er feil, er ikke med."
+ },
+ "mestring": {
+  "navn": "Mestringsnivå",
+  "forklaring": "Hvor stor del av elevene som er på hvert mestringsnivå. Nivå 1 er det laveste.",
+  "nivaaer": {
+   "5": 3,
+   "8": 5,
+   "9": 5
+  },
+  "nokler": [
+   [
+    "np.lesing",
+    "5"
+   ],
+   [
+    "np.lesing",
+    "8"
+   ],
+   [
+    "np.lesing",
+    "9"
+   ],
+   [
+    "np.regning",
+    "5"
+   ],
+   [
+    "np.regning",
+    "8"
+   ],
+   [
+    "np.regning",
+    "9"
+   ],
+   [
+    "np.engelsk",
+    "5"
+   ],
+   [
+    "np.engelsk",
+    "8"
+   ]
+  ],
+  "merke": [
+   "ujustert"
+  ],
+  "forbehold": [
+   "5. trinn har tre nivåer, og nivå 3 er det høyeste. 8. og 9. trinn har fem nivåer, og nivå 5 er det høyeste. Fordelingen på 5. trinn kan ikke sammenlignes med den på 8. og 9. trinn.",
+   "Elever som var fritatt eller ikke deltok, er ikke med i fordelingen."
+  ]
+ },
+ "gjennomforing": {
+  "navn": "Fullført videregående",
+  "forklaring": "Hvor mange av elevene som fullførte og besto videregående. Tallene er fra Statistisk sentralbyrå og gjelder fylker og hele landet, ikke den enkelte skolen.",
+  "indikatorer": [
+   "vfullfort",
+   "vfullfort.normert",
+   "vfullfort.senere"
+  ],
+  "omraadetekst": {
+   "fylke": "Tallene gjelder alle skolene i fylket samlet, ikke den enkelte skolen.",
+   "land": "Tallene gjelder alle skolene i landet samlet."
+  },
+  "forbehold": [
+   "Tallene gjelder elever som begynte for flere år siden. De sier ikke noe sikkert om dem som begynner nå.",
+   "Elevene er delt etter hva de begynte på. En elev som begynte på yrkesfag og senere tok studiekompetanse, telles under yrkesfag.",
+   "Elever som sluttet, fortsatt gikk på videregående, ikke besto eller fullførte et lavere nivå (planlagt grunnkompetanse), er ikke regnet som fullført.",
+   "Tallene er ikke justert for hvem som går på skolene.",
+   "Statistisk sentralbyrå har endret tallene litt av hensyn til personvern. Det betyr mest der det er få elever.",
+   "Tallene følger fylkene slik de var til og med 2019."
+  ]
+ }
+}

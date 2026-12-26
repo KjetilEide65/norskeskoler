@@ -95,6 +95,8 @@ ul.sml-hode { list-style: none; margin: 18px 0 0; padding: 0; }
 .smltabell td.smltabell__tekst { font-size: .92rem; }
 .smlkol { display: inline-flex; align-items: baseline; gap: 7px; text-align: left; }
 .smlkol .fk-prikk { transform: translateY(1px); }
+.sml__til a { display: inline-flex; align-items: center; min-height: 44px; }
+.sml__obs { max-width: 46em; margin-top: 10px; }
 .sml .grunnlagliste h4 { margin-top: 18px; }
 .sml .grunnlagliste h4:first-child { margin-top: 4px; }
 .sml .grunnlagliste .grunnlag { margin-top: 8px; }

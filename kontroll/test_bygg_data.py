@@ -8,6 +8,8 @@ Tre deler:
   TestFilene  leser filene bygget skrev til nettside/data/ fra repoets eget mellomlager, kontrollerer
               kontrolltallene, og bygger én gang til i en midlertidig mappe og krever like byte.
               Hoppes over når nettside/data/ eller mellomlageret ikke finnes. Skriver ikke i repoet.
+              Skal et bygg i en annen mappe prøves, settes NORSKESKOLER_DATA til mappen med filene og
+              NORSKESKOLER_RAPPORT til byggrapporten.
   De andre    bygger et lite, konstruert mellomlager i en midlertidig mappe, kjører hele bygget
               mot det og leser filene som kom ut.
 
@@ -26,6 +28,7 @@ import importlib.util
 import io
 import json
 import math
+import os
 import subprocess
 import sys
 import tempfile
@@ -34,7 +37,7 @@ from pathlib import Path
 
 ROT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROT))
-from bygg import bygg_data, data_kontroll, mellom  # noqa: E402
+from bygg import bygg_data, data_kontroll, data_tekster, data_tilbud, mellom  # noqa: E402
 from bygg import data_regler as regler  # noqa: E402
 
 GS_PERIODER = ["2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26", "2026-27"]
@@ -53,6 +56,10 @@ INDIKATORER = {
     "np.lesing": (0, "intervall", True, {"b": {"hoved": ["5"]}, "u": {"hoved": ["8"], "flere": ["9"]}},
                   GS_PERIODER, 50),
     "gsp": (1, None, True, {"u": {"hoved": ["10"]}}, VGS_PERIODER, 42.0),
+    "fravaer.dager": (1, None, False, {"u": {"hoved": ["10"]}}, VGS_PERIODER, 8.0),
+    "vsluttet": (1, None, False, {"vgs": {"hoved": ["alle"]}}, VGS_PERIODER, 3.0),
+    "vsluttet.sfb": (1, None, False, {"vgs": {"hoved": ["alle"]}}, VGS_PERIODER, 2.0),
+    "vsluttet.yrk": (1, None, False, {"vgs": {"hoved": ["alle"]}}, VGS_PERIODER, 5.0),
     "laerertetthet": (2, None, True, {"gs": {"hoved": ["alle"], "flere": ["8-10"]}}, GS_PERIODER, 16.25),
     "elever": (0, None, False, {"gs": {"hoved": ["alle"], "flere": [str(t) for t in range(1, 11)]}},
                GS_PERIODER, 1000),
@@ -62,12 +69,60 @@ INDIKATORER = {
     "velever.prog.st": (0, None, False, {"vgs": {"flere": ["alle"]}}, VGS_PERIODER, 500),
 }
 BARE_I_KATALOGEN = ("bidrag", "bidrag.faktisk", "bidrag.forventet", "eu.mobbing.antall")
-ROLLER = {"eu.deltakelse": "svarprosent"}                 # feltet «rolle» i oppsettet
+ROLLER = {"eu.deltakelse": "svarprosent", "vsluttet.sfb": "studieforberedende", "vsluttet.yrk": "yrkesfag",
+          "np.lesing.fritatt": "fritatt"}                 # feltet «rolle» i oppsettet
+TIL = {"vsluttet.sfb": "vsluttet", "vsluttet.yrk": "vsluttet", "np.lesing.fritatt": "np.lesing"}     # og «til»
+MEDIANER = ("fravaer.dager",)
 # Katalogens måleenhet og antallets betydning, der de betyr noe for en regel.
 MAALEENHET = {"laerertetthet": "elever per lærer", "eu.deltakelse": "prosent", "np.lesing.fritatt": "prosent",
-              "laerere.andel": "prosent", "eu.mobbing": "prosent"}
-N_BETYR = {"eu.deltakelse": None, "np.lesing.fritatt": None, "laerertetthet": None, "elever": None, "velever": None,
+              "laerere.andel": "prosent", "eu.mobbing": "prosent", "vsluttet": "prosent", "vsluttet.sfb": "prosent",
+              "vsluttet.yrk": "prosent", "np.lesing.ikke_deltatt": "prosent", "np.regning.fritatt": "prosent",
+              "eu.skala": "gjennomsnitt på skala 1–5"}
+N_BETYR = {"eu.deltakelse": None, "np.lesing.fritatt": None, "np.lesing.ikke_deltatt": None, "np.regning.fritatt": None, "laerertetthet": None, "elever": None, "velever": None,
            "laerere.andel": "Antall lærere ved skolen"}
+
+# Tallene i tilleggsuttrekket (mellomlager_tillegg/): ind -> varianter. Oppsettet deres er TILBUD.
+NP_PERIODER = ["2025-26", "2026-27"]
+EKSTRA = {**{f"np.lesing.nivaa{i}": ["5", "8"] if i < 4 else ["8"] for i in range(1, 6)},
+          "velever.omr.stusp1": ["vg1"], "velever.omr.stssa2": ["vg2"], "velever.omr.strea2": ["vg2"],
+          "valgfag.friluftsliv": ["8-10"], "valgfag.trafikk": ["8-10"], "valgfag.ikke_valgt": ["8-10"], "spraak.spansk": ["8-10"],
+          "sfo.pris.heltid": ["1-3", "4"], "sfo.pris.deltid": ["4"], "sfo.timer.heltid": ["alle"], "sfo.timer.deltid": ["alle"],
+          "sfo.barn": ["1-4"]}
+OMRAADENAVN = {"stusp1": "Studiespesialisering, Vg1", "stssa2": "Språk og samfunnsfag, Vg2", "strea2": "Realfag, Vg2"}
+TILBUD = {
+    "_om": "Konstruert.",
+    "programomraader": {"navn": "Programområder", "forklaring": "Områdene.", "forstavelse": "velever.omr.",
+                        "navnFoer": "Elever på programområdet ", "program": {}, "forbehold": ["Viser elever nå."]},
+    "fag": {"navn": "Fag", "forklaring": "Fagene.", "variant": "8-10", "grupper": [
+        {"id": "valgfag", "navn": "Valgfag", "fag": [["valgfag.friluftsliv", "Friluftsliv"], ["valgfag.trafikk", "Trafikk"]]},
+        {"id": "spraak", "navn": "Fremmedspråk", "fag": [["spraak.spansk", "Spansk"]]}],
+        "ikkeVist": ["valgfag.ikke_valgt"], "forbehold": ["Fag nå."]},
+    "sfo": {"navn": "SFO", "forklaring": "Pris og timer.", "pris": [
+        ["heltid13", "sfo.pris.heltid", "1-3", "Heltid 1–3"], ["heltid4", "sfo.pris.heltid", "4", "Heltid 4"],
+        ["deltid4", "sfo.pris.deltid", "4", "Deltid 4"]],
+        "timer": [["heltid", "sfo.timer.heltid", "alle", "Heltid"], ["deltid", "sfo.timer.deltid", "alle", "Deltid"]],
+        "barn": ["sfo.barn", "1-4", "Barn"], "forbehold": ["Meldt inn av skolen."], "medianForbehold": "Vår beregning."},
+    "mestring": {"navn": "Mestringsnivå", "forklaring": "Nivåene.", "nivaaer": {"5": 3, "8": 5},
+                 "nokler": [["np.lesing", "5"], ["np.lesing", "8"]], "merke": ["ujustert"], "forbehold": ["Tre og fem nivåer."]},
+    "gjennomforing": {"navn": "Fullført", "forklaring": "Hvor mange som fullførte.", "indikatorer": ["vfullfort"],
+                      "omraadetekst": {"fylke": "Tallene gjelder hele fylket.", "land": "Tallene gjelder hele landet."},
+                      "forbehold": ["Begynte for flere år siden."]},
+}
+# Tallene fra SSB (mellomlager_ssb/): Oslo har egen kode, og Trøndelag er her slått sammen av to gamle fylker.
+KULL = ["2018", "2019"]
+SSB_VARIANTER = {"alle": "Alle elever", "vg1.SFB": "Studieforberedende", "vg1.YRK": "Yrkesfag"}
+SSB_TALL = {"I": 80.0, "F03": 82.0, "F16": 78.0, "F17": 76.0}
+SSB_VISNING = {
+    "kilde": {"id": "ssb", "navn": "Gjennomføring", "utgiver": "Statistisk sentralbyrå", "hentet": "2026-12-20", "oppdatert": "2026-07-20",
+              "tabell": "https://www.ssb.no/statbank/table/1", "lisens": {"navn": "CC BY 4.0", "lenke": "https://creativecommons.org/x"}},
+    "kildelinje": "Kilde: Statistisk sentralbyrå, hentet 20.12.2026. Lisens: CC BY 4.0.", "variantnavn": SSB_VARIANTER, "siste": "2019",
+    "kull": {p: {"navn": f"Begynte høsten {p}"} for p in KULL},
+    "indikatorer": {"vfullfort": {"kort": "Fullførte", "forklaring": "Andelen som fullførte."}},
+    "fylker": [{"nr": "03", "navn": "Oslo", "ssb": [{"enhet": "F03", "navn": "Oslo", "kull": KULL}], "tekst": ""},
+               {"nr": "50", "navn": "Trøndelag", "ssb": [{"enhet": "F16", "navn": "Sør-Trøndelag", "kull": KULL},
+                                                        {"enhet": "F17", "navn": "Nord-Trøndelag", "kull": KULL}],
+                "tekst": "Trøndelag fantes ikke som fylke da. Det er tall for hvert av de gamle fylkene."}],
+    "vis_ikke": {"F21": "Få elever."}}
 
 
 class Verden:
@@ -104,7 +159,25 @@ class Verden:
         self.kildetekst = {}          # ind -> katalogens kildetekst
         self.manifest = {"nsr": "2026-12-24T10:00:00Z", "eu": "2026-12-25T19:00:00Z", "kommuner": "2026-12-23T08:00:00Z",
                          "statistikkbank/grunnskole": "2026-12-22T08:00:00Z",
-                         "statistikkbank/videregaende": "2026-12-21T08:00:00Z"}
+                         "statistikkbank/videregaende": "2026-12-21T08:00:00Z", "statistikkbank2": "2026-12-22T09:00:00Z"}
+        self.til = dict(TIL)          # ind -> «til» i oppsettet
+        self.oppsettforbehold = {}    # ind -> «forbehold» i oppsettet, i stedet for katalogens
+        self.ekstra = {}              # linjene i mellomlager_tillegg/
+        self.ekstraind = {k: list(v) for k, v in EKSTRA.items()}
+        self.tilbud = json.loads(json.dumps(TILBUD))
+        self.inngaar = {}             # ind -> «inngaarI» i oppsettet
+        self.ssb_visning = json.loads(json.dumps(SSB_VISNING))
+        self.ssb = {}                 # linjene i mellomlager_ssb/
+        self.visningsnavn = []
+        self.endre_tekster = None     # funksjon som endrer oppsett/tekster.json etter at den er laget av katalogene
+        hoved, self.linjer = self.linjer, self.ssb
+        for enhet, v in SSB_TALL.items():
+            for p in KULL:
+                for variant, d, n in (("alle", 0, 1000), ("vg1.SFB", 10, 600), ("vg1.YRK", -15, 400)):
+                    self.linje(enhet, "vfullfort", variant, p, v + d, n=n)
+        for variant in SSB_VARIANTER:
+            self.linje("F21", "vfullfort", variant, "2018", 50.0, n=4)
+        self.linjer = hoved
         self.land_satt = set()
 
     # ------------------------------------------------------------ linjer
@@ -117,6 +190,20 @@ class Verden:
         if st == "ugyldig":
             l["raa"] = raa
         self.linjer[(enhet, ind, variant, aar, utvalg)] = l
+
+    def tillegg(self, *a, **k):
+        """En linje i mellomlager_tillegg/. Samme argumenter som linje()."""
+        hoved, self.linjer = self.linjer, self.ekstra
+        self.linje(*a, **k)
+        self.linjer = hoved
+
+    def mestring(self, enhet, variant, aar, nivaaer, n=100):
+        """Fordelingen på mestringsnivå. «s» er et skjermet nivå. Antallet står åpent i kilden også når nivået er skjermet."""
+        for i, v in enumerate(nivaaer, 1):
+            if v == "s":
+                self.tillegg(enhet, f"np.lesing.nivaa{i}", variant, aar, st="skjermet", n=n)
+            else:
+                self.tillegg(enhet, f"np.lesing.nivaa{i}", variant, aar, v, n=n)
 
     def fjern(self, enhet, ind, variant, aar, utvalg="alle"):
         del self.linjer[(enhet, ind, variant, aar, utvalg)]
@@ -154,12 +241,17 @@ class Verden:
     # ------------------------------------------------------------ skriving
 
     def _katalogpost(self, ind, des, perioder):
-        return {"ind": ind, "navn": f"Fullt navn på {ind}" if not ind.startswith("velever.prog.") else
-                f"Elever på utdanningsprogrammet {ind.rsplit('.', 1)[1].upper()}",
+        navn = f"Fullt navn på {ind}" + (": median" if ind in MEDIANER else "")
+        if ind.startswith("velever.prog."):
+            navn = f"Elever på utdanningsprogrammet {ind.rsplit('.', 1)[1].upper()}"
+        elif ind.startswith("velever.omr."):
+            navn = f"Elever på programområdet {OMRAADENAVN.get(ind.rsplit('.', 1)[1], 'Ukjent')}"
+        return {"ind": ind, "navn": navn,
                 "maaleenhet": MAALEENHET.get(ind, "enhet"), "desimaler": des, "lavBedre": None,
-                "varianter": ["alle"] + [str(t) for t in range(1, 11)] + ["vg1", "vg2", "vg3", "1-4", "5-7", "8-10"],
+                "varianter": self.ekstraind[ind] if ind in self.ekstraind else
+                ["alle"] + [str(t) for t in range(1, 11)] + ["vg1", "vg2", "vg3", "1-4", "5-7", "8-10"],
                 "aar": list(perioder), "utvalg": ["alle", "off", "priv"],
-                "kilde": {"rapport": f"Rapporten bak {ind}, filen data_20222023", "filer": ["konstruert"]},
+                "kilde": {"rapport": self.kildetekst.get(ind, f"Rapporten bak {ind}, filen data_20222023"), "filer": ["konstruert"]},
                 "n_betyr": N_BETYR.get(ind, "Antall elever"), "forbehold": ["Konstruert forbehold."],
                 "aar_forbehold": {perioder[0]: "Forbehold for første periode."}}
 
@@ -180,6 +272,16 @@ class Verden:
         poster += [self._katalogpost(ind, 1, BIDRAGPERIODER) for ind in BARE_I_KATALOGEN[:3]]
         poster.append(self._katalogpost(BARE_I_KATALOGEN[3], 0, GS_PERIODER))
         mellom.skriv_katalog("konstruert", poster, rot=self.rot / "mellomlager")
+        # Tilleggsuttrekket ligger i en egen mappe ved siden av.
+        mellom.skriv_tall("tillegg", self.ekstra.values(), rot=self.rot / "mellomlager_tillegg")
+        mellom.skriv_katalog("tillegg", [self._katalogpost(ind, 1 if ind.startswith("np.") else 0, NP_PERIODER)
+                                         for ind in self.ekstraind], rot=self.rot / "mellomlager_tillegg")
+        ekstraposter = [self._katalogpost(ind, 1 if ind.startswith("np.") else 0, NP_PERIODER) for ind in self.ekstraind]
+        ssbpost = dict(self._katalogpost("vfullfort", 1, KULL), maaleenhet="prosent", varianter=list(SSB_VARIANTER))
+        mellom.skriv_tall("ssb", self.ssb.values(), rot=self.rot / "mellomlager_ssb")
+        mellom.skriv_katalog("ssb", [ssbpost], rot=self.rot / "mellomlager_ssb")
+        (self.rot / "mellomlager_ssb" / "visning").mkdir(exist_ok=True)
+        self._json(self.rot / "mellomlager_ssb" / "visning" / "ssb.json", self.ssb_visning)
         register = self.rot / "mellomlager" / "register"
         register.mkdir(parents=True, exist_ok=True)
         self._json(register / "skoler.json", {"kilde": {"nyeste_endring_i_nsr": "2026-12-24T00:00:00+00:00"}, "kodelister": {},
@@ -190,7 +292,7 @@ class Verden:
         oppsett = self.rot / "oppsett"
         oppsett.mkdir(exist_ok=True)
         varianter = ["alle"] + [str(t) for t in range(1, 11)] + ["vg1", "vg2", "vg3", "8-10"]
-        self._json(oppsett / "indikatorer.json", {
+        indikatorer = {
             "_om": "Konstruert oppsett.",
             "deler": [{"id": "miljo", "navn": "Miljø", "ingress": ""}, {"id": "om", "navn": "Om skolen", "ingress": "Tall om skolen."}],
             "merker": {"ujustert": "Ikke justert for elevgrunnlag"},
@@ -201,7 +303,13 @@ class Verden:
                         "gs": {"navn": "Grunnskole", "flertall": "grunnskoler", "trinn": []}},
             "ikke_vist": {"indikatorer": list(BARE_I_KATALOGEN)},
             "indikatorer": [self._oppsettpost(ind, nivaa, liste, vis)
-                            for ind, (des, nivaa, liste, vis, perioder, land) in self.indikatorer.items()]})
+                            for ind, (des, nivaa, liste, vis, perioder, land) in self.indikatorer.items()]}
+        self._json(oppsett / "indikatorer.json", indikatorer)
+        tekster = self._tekster(indikatorer, {p["ind"]: p for p in poster + ekstraposter + [ssbpost]})
+        if self.endre_tekster:
+            self.endre_tekster(tekster)
+        self._json(oppsett / "tekster.json", tekster)
+        self._json(oppsett / "tilbud.json", self.tilbud)
         self._json(oppsett / "eier.json", self.eier)
         self._json(oppsett / "oppdiktet.json", self.oppdiktet)
         self._json(oppsett / "utelat.json", {"_om": "", "enheter": self.utelat})
@@ -213,11 +321,51 @@ class Verden:
                 f.write(json.dumps({"fil": "a.json", "hentet": "2026-12-20T00:00:00Z"}) + "\n")
                 f.write(json.dumps({"fil": "b.json", "hentet": hentet}) + "\n")
 
+    def _tekster(self, oppsett, kat):
+        """oppsett/tekster.json der hver tekst i katalogene og oppsettet er vurdert og uendret."""
+        ferdige, tabell = {}, []
+
+        def vurder(ind, kilde, forklaring):
+            e = {"forklaring": forklaring, "nBetyr": kilde["n_betyr"], "kilde": kilde["kilde"]["rapport"], "forbehold": kilde["forbehold"],
+                 "aarForbehold": {p: t if isinstance(t, list) else [t] for p, t in kilde["aar_forbehold"].items()}}
+            for felt in ("forklaring", "nBetyr", "kilde"):
+                if e[felt]:
+                    tabell.append([felt, ind, e[felt]])
+            tabell.extend(["forbehold", ind, t] for t in e["forbehold"])
+            tabell.extend(["aarForbehold", ind, t] for t in sorted({t for l in e["aarForbehold"].values() for t in l}))
+            # Forbehold som nevner en enhet uten side, tas ut før teksten slås opp.
+            e["forbehold"] = [t for t in e["forbehold"] if UTLAND not in t]
+            ferdige[ind] = e
+        for post in oppsett["indikatorer"]:
+            vurder(post["ind"], dict(kat[post["ind"]], forbehold=post.get("forbehold", kat[post["ind"]]["forbehold"])), post["forklaring"])
+        vurder("vfullfort", kat["vfullfort"], "Andelen som fullførte.")
+        vurder("bidrag", dict(kat["bidrag"], n_betyr=None, aar_forbehold={}), None)
+        for hvem, inder in (("mestring", ["np.lesing.nivaa1"]), ("tilbud.programomraader", sorted(i for i in kat if i.startswith("velever.omr."))),
+                            ("tilbud.fag", ["valgfag.friluftsliv", "spraak.spansk"]), ("tilbud.sfo", ["sfo.pris.heltid", "sfo.barn"])):
+            tabell.extend(["kilde", hvem, kat[i]["kilde"]["rapport"]] for i in inder if i in kat)
+        tabell.append(["nBetyr", "mestring", "Antall elever"])
+        tabell.append(["aarForbehold", "mestring", "Forbehold for første periode."])
+        egne = [t for d in ("mestring", "programomraader", "fag", "sfo") for t in [self.tilbud[d]["forklaring"], *self.tilbud[d]["forbehold"]]]
+        g = self.tilbud["gjennomforing"]
+        egne += [self.tilbud["sfo"]["medianForbehold"], g["navn"], g["forklaring"], *g["forbehold"], *g["omraadetekst"].values()]
+        egne += bygg_data.EGNE_FORBEHOLD + [data_tilbud.FORBEHOLD_FAA_DELTOK, data_tilbud.FORBEHOLD_OMRAADE, "Tall om skolen.",
+                                            "Ikke justert for elevgrunnlag"] + list(bygg_data.CELLETEKST.values())
+        return {"indikatorer": ferdige, "tabell": [{"felt": f, "gjelder": [i], "gammel": t, "ny": t} for f, i, t in tabell], "vurdert": egne,
+                "felles": {"vgs": "Gjelder også voksne."}, "visningsnavn": self.visningsnavn}
+
     def _oppsettpost(self, ind, nivaa, liste, vis):
         post = {"ind": ind, "kort": self.kort.get(ind, ind), "forklaring": f"Forklaring til {ind}.", "del": "miljo",
                 "rang": "hoved" if ind.startswith("eu.") else "flere", "nivaa": nivaa, "liste": liste, "vis": vis}
         if ind in self.roller:
             post["rolle"] = self.roller[ind]
+        if ind in self.til:
+            post["til"] = self.til[ind]
+        if ind in MEDIANER:
+            post["maal"] = "median"
+        if ind in self.oppsettforbehold:
+            post["forbehold"] = self.oppsettforbehold[ind]
+        if ind in self.inngaar:
+            post["inngaarI"] = self.inngaar[ind]
         if ind in self.vis_fra:
             post["visFra"] = self.vis_fra[ind]
         return post
@@ -349,6 +497,15 @@ def grunnverden(rot):
         v.linje(U(nr), "elever", "alle", "2021-22", 334 - STOR[trinn])
         v.linje(U(nr), "elever", trinn, "2021-22", 4)
         v.linje(U(nr), ind, trinn, "2021-22", verdi)
+    # Antallet bak de andre tallene er ukjent for de to, så elevtallet er alt vi har å gå etter.
+    v.linje(U(5), "np.lesing", "8", "2021-22", 50)
+    v.linje(U(6), "eu.trivsel", "10", "2021-22", 4.0)
+    v.linje(U(6), "eu.mobbing", "10", "2021-22", 5.0)
+    # U07 hadde 4 elever på 10. trinn i elevtallet for 2022-23, men 16 svar på undersøkelsen: nevneren er minst 16.
+    v.linje(U(7), "elever", "alle", "2022-23", 234)
+    v.linje(U(7), "elever", "10", "2022-23", 4)
+    v.linje(U(7), "eu.trivsel", "10", "2022-23", 4.0, n=16, sd=0.5)
+    v.linje(U(7), "eu.mobbing", "10", "2022-23", 5.0, n=16)
     v.linje(U(5), "np.lesing.fritatt", "8", "2022-23", 2.5)                  # 120 elever på 8. trinn
     v.linje(BARE_TALL, "np.lesing.fritatt", "8", "2022-23", 50.0)            # ingen elevtall: nevneren er ukjent
     for nr, n in ((1, 4), (2, 5), (3, 19)):
@@ -385,6 +542,36 @@ def grunnverden(rot):
     v.linje("K0301", "bidrag", "8-10", "2023+2024", -0.5, n=11000, lav=-0.8, hoy=-0.2, utvalg="off")
     v.linje("F03", "bidrag", "8-10", "2024+2025", 0.3, n=900, lav=-0.2, hoy=0.8, utvalg="priv")
 
+    # Mobbing i 2025-26: kommunen har 0,0 prosent, og to skoler er skjermet. Da har de også 0.
+    for enhet in ("U9", "U10"):
+        v.linje(U(int(enhet[1:])), "eu.mobbing", "10", "2025-26", st="skjermet", nst="skjermet")
+    # Fravær er en median: med ni åpne skoler kan den ene skjermede ikke regnes ut.
+    for nr in range(1, 11):
+        v.linje(U(nr), "fravaer.dager", "10", "2025-26", 5.0 + nr, n=100)
+    v.linje(U(1), "fravaer.dager", "10", "2025-26", st="skjermet", nst="skjermet")
+    v.linje("K0301", "fravaer.dager", "10", "2025-26", 9.0, n=1000)
+    # Mestringsnivå på 8. trinn. U01 har hele fordelingen i siste periode og ett skjermet nivå i den første. U02 og
+    # U04 er skjermet. Fire elever deltok ved U03. Antallet bak et skjermet nivå står åpent i kilden.
+    for variant, nivaaer in (("5", (25.0, 50.0, 25.0)), ("8", (10.0, 20.0, 40.0, 20.0, 10.0))):
+        for p in NP_PERIODER:
+            v.mestring("I", variant, p, nivaaer, n=50000)
+            v.mestring("F03", variant, p, nivaaer, n=5000)
+            v.mestring("K0301", variant, p, nivaaer, n=5000)
+    v.mestring(U(1), "8", "2026-27", (10.0, 20.0, 40.0, 20.04, 9.96))
+    v.mestring(U(1), "8", "2025-26", ("s", 20.0, 40.0, 20.0, 20.0))
+    for nr in (2, 4):
+        for p in NP_PERIODER:
+            v.mestring(U(nr), "8", p, ("s",) * 5)
+    v.mestring(U(3), "8", "2026-27", (25.0, 25.0, 50.0, 0.0, 0.0), n=4)
+    # Fag: U01 har elever i friluftsliv, ingen i trafikk, og kilden vet ikke om spansk. U02 har ingen linje for valgfag.
+    for ind, verdi in (("valgfag.friluftsliv", 3), ("valgfag.trafikk", 0), ("valgfag.ikke_valgt", 7), ("spraak.spansk", None)):
+        v.tillegg(U(1), ind, "8-10", siste, verdi)
+    v.tillegg(U(2), "spraak.spansk", "8-10", siste, 40)
+    # SFO for de ti ungdomsskolene (konstruert, så medianen har ti skoler å regne av), og for Barneskolen under.
+    for nr in range(1, 11):
+        for ind, variant, verdi in (("sfo.pris.heltid", "4", 1000 + 100 * nr), ("sfo.timer.heltid", "alle", 20 + nr % 3), ("sfo.barn", "1-4", nr)):
+            v.tillegg(U(nr), ind, variant, siste, verdi)
+
     # Andre skoler med side.
     v.skole(T01, "Trondheim ungdomsskole", kommune="5001")          # alene i sin KOSTRA-gruppe: utvides én gang
     v.elevtall(T01, STOR)
@@ -398,6 +585,21 @@ def grunnverden(rot):
     v.linje(B01, "eu.mobbing", "7", "2025-26", st="skjermet", nst="skjermet")
     for o in (T01, S01, P01, B01):
         v.linje(o, "laerertetthet", "alle", siste, 17.0)                   # tall uten antall
+    for ind, variant, verdi in (("sfo.pris.heltid", "1-3", 1200), ("sfo.pris.heltid", "4", 3000), ("sfo.pris.deltid", "4", "44"),
+                                ("sfo.timer.heltid", "alle", "2 375"), ("sfo.timer.deltid", "alle", None), ("sfo.barn", "1-4", 60)):
+        if isinstance(verdi, str):
+            v.tillegg(B01, ind, variant, siste, st="ugyldig", raa=verdi)
+        else:
+            v.tillegg(B01, ind, variant, siste, verdi)
+    # S01 hadde ingen elever på 8. trinn i 2023-24. Andelen fritatt er regnet av noen vi ikke kjenner antallet på.
+    v.linje(S01, "elever", "alle", "2023-24", 40)
+    v.linje(S01, "elever", "8", "2023-24")
+    v.linje(S01, "np.lesing.fritatt", "8", "2023-24", 0.0)
+    # Trondheim: T01 er den eneste skjermede, både for fravær (ingen andre skoler har tall) og for mestringsnivå.
+    v.linje(T01, "fravaer.dager", "10", "2025-26", st="skjermet", nst="skjermet")
+    v.linje("K5001", "fravaer.dager", "10", "2025-26", 7.0, n=90)
+    v.mestring(T01, "8", "2026-27", ("s", 20.0, 40.0, 20.0, 20.0))
+    v.mestring("F50", "8", "2026-27", (12.0, 18.0, 40.0, 20.0, 10.0), n=900)
     v.skole(V01, "Videregående skole", grunnskole=False, videregaende=True)
     v.velevtall(V01, {"vg1": 100, "vg2": 90, "vg3": 80}, sfb=270)
     # Kilden skriver 0 for et trinn uten elever i videregående. V01 har to slike år: i 2021-22 finnes ingen andre tall
@@ -409,6 +611,25 @@ def grunnverden(rot):
     v.skole(K01, "Kombinert skole", videregaende=True)              # både ungdomstrinn og videregående
     v.elevtall(K01, {"8": 30, "9": 30, "10": 30})
     v.velevtall(K01, {"vg1": 40, "vg2": 30, "vg3": 30}, sfb=60, yrk=40)
+    # Sluttet: V01 har 0,0 for hele skolen i 2024-25 mens begge delene er skjermet. K01 er skjermet samlet.
+    for p in VGS_PERIODER:
+        v.linje(V01, "vsluttet", "alle", p, 2.0, n=200)
+        v.linje(V01, "vsluttet.sfb", "alle", p, 1.0, n=100)
+        v.linje(V01, "vsluttet.yrk", "alle", p, 3.0, n=100)
+    for o, p in ((V01, "2024-25"), (K01, VGS_SISTE)):
+        for ind in ("vsluttet", "vsluttet.sfb", "vsluttet.yrk"):
+            v.linje(o, ind, "alle", p, st="skjermet", nst="skjermet")
+    v.linje(V01, "vsluttet", "alle", "2024-25", 0.0, n=200)
+    v.linje(V01, "vsluttet.sfb", "alle", "2023-24", 0.0, n=4)              # regnet av 4 elever
+    # Fylket i 2025-26: K01 er den eneste skjermede for alle tre. I 2024-25 er V01 skjermet for alle tre.
+    for ind, verdi in (("vsluttet", 2.5), ("vsluttet.sfb", 1.5), ("vsluttet.yrk", 3.5)):
+        for p in VGS_PERIODER:
+            v.linje("F03", ind, "alle", p, verdi, n=5000)
+    v.tillegg(V01, "velever.omr.stusp1", "vg1", VGS_SISTE, 100)
+    v.tillegg(V01, "velever.omr.stssa2", "vg2", VGS_SISTE, 86)
+    v.tillegg(V01, "velever.omr.strea2", "vg2", VGS_SISTE, 4)
+    v.tillegg(K01, "velever.omr.stssa2", "vg2", VGS_SISTE, 30)
+    v.tillegg(K01, "velever.omr.strea2", "vg2", VGS_SISTE, 0)
     v.skole(SVALBARD, "Longyearbyen skole", kommune="2100")
     v.elevtall(SVALBARD, STOR)
     v.skole(BARE_TALL, "Skole uten elever, med ferske tall")        # ingen elever, men tall i nyeste periode
@@ -468,6 +689,8 @@ def grunnverden(rot):
         v.linje("K5001", "eu.trivsel", "10", p, 4.3, n=900, sd=0.7)
         v.linje("F50", "eu.trivsel", "10", p, 4.35, n=1100, sd=0.7)
         v.linje("F50", "eu.mobbing", "10", p, 7.0, n=1100)
+    for enhet in ("K0301", "F03"):
+        v.linje(enhet, "eu.mobbing", "10", "2025-26", 0.0, n=5000)
     # Kilden skjermer Steinkjer i 2024-25, og både Steinkjer og Trondheim i 2025-26.
     v.linje("K5006", "eu.trivsel", "10", "2024-25", st="skjermet", nst="skjermet")
     v.linje("K5006", "eu.trivsel", "10", "2025-26", st="skjermet", nst="skjermet")
@@ -648,6 +871,52 @@ class TestRegler(unittest.TestCase):
         self.assertEqual(g(100, 100, 5), ["b", "u"])           # det samme gjelder videregående
         self.assertEqual(g(0, 0), [])
 
+    def test_et_publisert_skolebidrag_beholder_gruppen(self):
+        elever = {"b": 85, "u": 2}                                                    # Vanvikan: 2 av 87
+        self.assertEqual(regler.grupper_av_elevtall(elever), ["b"])
+        self.assertEqual(regler.grupper_av_elevtall(elever, {"u"}), ["b", "u"])
+        self.assertEqual(regler.grupper_av_elevtall({"b": 85, "u": 0}, {"u"}), ["b"])     # uten elever teller den aldri
+
+    def test_antallet_bak_en_avrundet_andel(self):
+        self.assertEqual(regler.treffgrenser(6.9, 58), (4, 4))
+        self.assertEqual(regler.treffgrenser(0.0, 40), (0, 0))
+        self.assertEqual(regler.treffgrenser(5.0, 5000), (248, 252))                  # 4,95 til 4,9999… og 5,05 er flere
+        for n in (7, 58, 333, 999):                                                   # under 1 000 er antallet nøyaktig
+            for t in range(n + 1):
+                self.assertEqual(regler.treffgrenser(regler.avrund(100 * t / n, 1), n), (t, t), (t, n))
+
+    def test_resten_er_kjent_naar_den_er_null_eller_alle(self):
+        # 100 svar i kommunen, 5 oppgir mobbing. De åpne skolene har 60 svar.
+        self.assertTrue(regler.rest_er_ytterandel(5.0, 100, [(5.0, 40), (15.0, 20)]))          # 2 + 3 = 5: resten er 0 av 40
+        self.assertFalse(regler.rest_er_ytterandel(5.0, 100, [(5.0, 40), (10.0, 20)]))         # 2 + 2 = 4: én igjen
+        self.assertTrue(regler.rest_er_ytterandel(45.0, 100, [(5.0, 40), (15.0, 20)]))         # 45 − 5 = 40: alle 40
+        self.assertFalse(regler.rest_er_ytterandel(5.0, 100, [(5.0, 40), (15.0, None)]))       # ukjent antall
+        self.assertFalse(regler.rest_er_ytterandel(4.0, 100, [(5.0, 40), (15.0, 20)]))         # går ikke opp: viser ingenting
+        self.assertFalse(regler.rest_er_ytterandel(5.0, 60, [(5.0, 40), (15.0, 20)]))          # ingen igjen
+        self.assertTrue(all(regler.er_ytterandel(x) for x in (0.0, 100.0)))
+        self.assertFalse(regler.er_ytterandel(0.1) or regler.er_ytterandel(99.9) or regler.er_ytterandel(None))
+
+    def test_snittet_til_en_skjermet_skole_er_nesten_kjent(self):
+        skala = regler.SNITTSKALAER["gjennomsnitt på skala 1–5"]
+        roper = regler.omraadet_roper_et_snitt
+        # Kommunen har 3,5 av 83 svar, og to skoler er skjermet, med 80 og 3 elever på trinnet. Den store skolen må ligge
+        # mellom (3,45 · 83 − 5 · 3) / 80 = 3,39 og (3,55 · 83 − 3) / 80 = 3,65.
+        self.assertTrue(roper(3.5, 83, [], [80, 3], skala))
+        # Med 40 elever ved den andre skolen kan snittet være nesten hva som helst.
+        self.assertFalse(roper(3.5, 83, [], [80, 40], skala))
+        self.assertFalse(roper(3.5, 83, [], [None, None], skala))       # ukjent elevtall
+        # Den åpne skolen trekkes fra først: 3,5 av 183 minus 3,5 av 100.
+        self.assertTrue(roper(3.5, 183, [(3.5, 100)], [80, 3], skala))
+        self.assertFalse(roper(3.5, 1083, [(3.5, 1000)], [80, 3], skala))        # avrundingen er for grov
+        self.assertFalse(roper(3.5, 183, [(3.5, None)], [80, 3], skala))
+        self.assertFalse(roper(3.5, 100, [(3.5, 100)], [80, 3], skala))          # ingen igjen
+        # I enden av skalaen holder det med få svar: 5,0 av 21 med tre like store skoler gir hver av dem minst 4,85.
+        self.assertTrue(roper(5.0, 21, [], [7, 7, 7], skala))
+        self.assertFalse(roper(4.5, 21, [], [7, 7, 7], skala))
+        # En skjermet enhet uten elever i elevtallet har likevel minst ett svar.
+        self.assertTrue(roper(4.0, 30, [], [30, 0], skala))
+        self.assertEqual(regler.SNITTSKALAER["poeng"][2], 6)
+
     def test_fordeling_krever_ti_skoler(self):
         verdier = [regler.desimal(40.0 + i) for i in range(10)]
         self.assertIsNone(regler.fordeling(verdier[:9], 1))
@@ -739,10 +1008,9 @@ class TestRegler(unittest.TestCase):
         self.assertIn("fordi Herøy i Nordland ikke har noen KOSTRA-gruppe",
                       regler.regeltekst("b", 1, "under 100 elever", kommune="Herøy", fylke="Nordland"))
 
-    def test_regelteksten_sier_det_naar_kommunen_er_alene_i_kostragruppen(self):
+    def test_regelteksten_sier_bare_kommunen_naar_den_er_alene_i_kostragruppen(self):
         self.assertEqual(regler.regeltekst("u", 0, "300 elever eller flere", kommune="Oslo", kostrakode=13, alene=True),
-                         "Skoler med ungdomstrinn og 300 elever eller flere, i Oslo, som er eneste kommune i KOSTRA-gruppe 13 "
-                         "hos Statistisk sentralbyrå")
+                         "Skoler med ungdomstrinn og 300 elever eller flere, i Oslo")
         self.assertNotIn("sammenlignbare", regler.regeltekst("u", 1, "300 elever eller flere", kommune="Oslo",
                                                              kostrakode=13, alene=True))
 
@@ -948,11 +1216,12 @@ class TestCeller(MedBygg):
         self.assertEqual(rader(d["tall"]["elever|10"]["s"])["2025-26"], (100, None))
         self.assertEqual(rader(d["tall"]["elever|alle"]["s"])["2024-25"], (230, None))
         # Tallet 0 står bare der skolen har tall eller skjermet tall for trinnet samme år: U07 og V01 (Elevundersøkelsen)
-        # og B01 (skjermet mobbetall på 7. trinn).
+        # og B01 (skjermet mobbetall på 7. trinn), og S01 (andelen fritatt på 8. trinn).
         nuller = [(sti, nid, p) for sti, data in alle_filer(self.ut).items() if sti.startswith("skole/")
                   for nid, post in json.loads(data)["tall"].items() if nid.startswith(("elever|", "velever|")) and not nid.endswith("alle")
                   for p, c, _ in post["s"] if regler.er_tall(c) and c == 0]
-        self.assertEqual(nuller, [(f"skole/{U(7)}.json", "elever|10", "2024-25"), (f"skole/{B01}.json", "elever|7", "2025-26"),
+        self.assertEqual(nuller, [(f"skole/{U(7)}.json", "elever|10", "2024-25"), (f"skole/{S01}.json", "elever|8", "2023-24"),
+                                  (f"skole/{B01}.json", "elever|7", "2025-26"),
                                   (f"skole/{V01}.json", "velever|vg1", "2022-23")])
 
     def test_g_settes_ikke_naar_skolen_har_tall_for_trinnet_samme_periode(self):
@@ -1016,6 +1285,12 @@ class TestCeller(MedBygg):
         self.assertEqual((r["2021-22"], r["2022-23"]), (("x", None), (2.5, None)))
         r = rader(self.skole(U(6))["tall"]["eu.deltakelse|10"]["s"])
         self.assertEqual((r["2021-22"], r["2022-23"]), (("x", None), (85.0, None)))
+        # Nevneren er det største av elevtallet og antallet som svarte: 4 elever og 16 svar.
+        r = rader(self.skole(U(7))["tall"]["eu.deltakelse|10"]["s"])
+        self.assertEqual(rader(self.skole(U(7))["tall"]["elever|10"]["s"])["2022-23"], (4, None))
+        self.assertEqual(r["2022-23"], (85.0, None))
+        # Ingen elever på trinnet, men skolen har elevtall for året: også under 5.
+        self.assertEqual(rader(self.skole(S01)["tall"]["np.lesing.fritatt|8"]["s"])["2023-24"], ("x", None))
         # Er nevneren ukjent, vises tallet.
         self.assertEqual(rader(self.skole(BARE_TALL)["tall"]["np.lesing.fritatt|8"]["s"])["2022-23"], (50.0, None))
 
@@ -1049,6 +1324,83 @@ class TestCeller(MedBygg):
     def test_ugyldig_verdi_i_siste_periode(self):
         self.assertEqual(self.skole(U(2))["tall"]["laerertetthet|alle"]["s"][-1], [GS_SISTE, "u", None])
         self.assertEqual(self.skole(U(3))["tall"]["laerertetthet|alle"]["s"][-1], [GS_SISTE, "u", None])
+
+
+class TestMestringOgTilbud(MedBygg):
+    """Mestringsnivå, programområder, fag og SFO (beslutningene punkt 7)."""
+
+    def test_mestringsnivaa_bare_naar_alle_nivaaene_er_aapne(self):
+        r = rader(self.skole(U(1))["mestring"]["np.lesing|8"]["s"])
+        self.assertEqual(r["2026-27"], ([10.0, 20.0, 40.0, 20.0, 10.0], 100))           # avrundet til én desimal
+        self.assertEqual(r["2025-26"], ("s", None))                                      # ett av fem nivåer er skjermet i kilden
+        self.assertEqual(rader(self.skole(U(2))["mestring"]["np.lesing|8"]["s"])["2026-27"], ("s", None))
+        self.assertEqual(rader(self.skole(U(3))["mestring"]["np.lesing|8"]["s"]), {"2025-26": (None, None), "2026-27": ("x", None)})
+        self.assertEqual(self.skole(U(5))["mestring"], {})                               # ingen linjer i kilden
+        self.assertEqual(self.skole(V01)["mestring"], {})
+        self.assertIn(data_tilbud.FORBEHOLD_FAA_DELTOK, self.meta["mestring"]["forbehold"])
+
+    def test_ingen_aapne_nivaaer_naar_fordelingen_er_skjermet(self):
+        # De åpne nivåene i den delvise fordelingen til T01 (20, 40, 20 og 20) skal ikke finnes i filen.
+        tekst = json.dumps(self.skole(T01)["mestring"])
+        self.assertEqual(tekst, '{"np.lesing|8": {"s": [["2025-26", null, null], ["2026-27", "s", null]]}}')
+        self.assertNotIn("nivaa", " ".join(k for d in (self.skole(T01), les(self.ut, "kommune/5001.json")) for k in d["tall"]))
+
+    def test_mestringsnivaa_for_landet_og_fylket_men_ikke_kommunen(self):
+        self.assertEqual(les(self.ut, "land.json")["mestring"]["np.lesing|5"]["s"][-1], ["2026-27", [25.0, 50.0, 25.0], 50000])
+        self.assertEqual(self.meta["mestring"]["land"]["np.lesing|5"], ["2026-27", [25.0, 50.0, 25.0], 50000])
+        self.assertEqual(les(self.ut, "fylke/03.json")["mestring"]["np.lesing|8"]["s"][-1][1], [10.0, 20.0, 40.0, 20.0, 10.0])
+        # Trøndelag: T01 er den eneste skolen uten hel fordeling, så fylkets fordeling ville gitt den.
+        self.assertEqual(les(self.ut, "fylke/50.json")["mestring"]["np.lesing|8"]["s"][-1], ["2026-27", "x", None])
+        self.assertIn(data_tilbud.FORBEHOLD_OMRAADE, self.meta["mestring"]["forbehold"])
+        self.assertNotIn("mestring", les(self.ut, "kommune/0301.json"))
+        self.assertEqual(self.meta["mestring"]["nivaaer"], {"np.lesing|5": 3, "np.lesing|8": 5})
+
+    def test_programomraader_med_elever_og_uten_antall(self):
+        omr = self.skole(V01)["tilbud"]["programomraader"]
+        self.assertEqual(omr, {"periode": VGS_SISTE, "omraader": [
+            ["stusp1", "Studiespesialisering", "vg1", "st"], ["strea2", "Realfag", "vg2", "st"],
+            ["stssa2", "Språk og samfunnsfag", "vg2", "st"]]})
+        self.assertEqual([x[0] for x in self.skole(K01)["tilbud"]["programomraader"]["omraader"]], ["stssa2"])       # 0 elever: ikke med
+        self.assertIsNone(self.skole(U(1))["tilbud"]["programomraader"])
+
+    def test_fag_som_navn_uten_antall(self):
+        self.assertEqual(self.skole(U(1))["tilbud"]["fag"], {"periode": GS_SISTE, "valgfag": {"har": ["Friluftsliv"], "ingen": ["Trafikk"]},
+                                                             "spraak": {"har": [], "ingen": []}})
+        self.assertEqual(self.skole(U(2))["tilbud"]["fag"], {"periode": GS_SISTE, "valgfag": None, "spraak": {"har": ["Spansk"], "ingen": []}})
+        self.assertEqual(self.skole(U(5))["tilbud"]["fag"], {"periode": GS_SISTE, "valgfag": None, "spraak": None})
+        self.assertIsNone(self.skole(B01)["tilbud"]["fag"])
+
+    def test_sfo_med_aapenbare_feil_og_faa_barn(self):
+        self.assertEqual(self.skole(B01)["tilbud"]["sfo"], {
+            "periode": GS_SISTE, "pris": {"heltid13": 1200, "heltid4": 3000, "deltid4": "u"}, "timer": {"heltid": "u", "deltid": None},
+            "barn": 60})
+        self.assertEqual([self.skole(U(nr))["tilbud"]["sfo"]["barn"] for nr in (1, 4, 5)], ["x", "x", 5])
+        self.assertIsNone(self.skole(V01)["tilbud"]["sfo"])
+        self.assertIsNone(self.skole(S01)["tilbud"]["sfo"])                 # ingen elever på 1.–4. trinn og ingen linje
+
+    def test_medianen_for_sfo_er_av_skolene_med_godkjent_tall(self):
+        # Elleve priser for 4. trinn: 1100 til 2000 og 3000. Ti timetall: 21, 22, 20, 21, 22, 20, 21, 22, 20, 21. Deltid har ingen.
+        self.assertEqual(les(self.ut, "land.json")["tilbud"], {"sfo": {
+            "periode": GS_SISTE, "pris": {"heltid4": [1600, 11], "deltid4": None}, "timer": {"heltid": [21, 10], "deltid": None}}})
+
+    def test_ingen_av_tallene_staar_i_lister_eller_omraadetabeller(self):
+        for sti, data in alle_filer(self.ut).items():
+            if sti.startswith(("liste/", "kommune/")) or sti == "sok.json":
+                for ord_ in (b"sfo", b"mestring", b"tilbud", b"valgfag", b"Friluftsliv", b"stssa2"):
+                    self.assertNotIn(ord_, data, sti)
+        self.assertNotIn("tilbud", les(self.ut, "fylke/03.json"))
+
+    def test_en_skole_uten_linje_har_sfo_som_ikke_publisert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            v.ekstra = {k: l for k, l in v.ekstra.items() if k[0] != B01}
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            sfo = les(ut, f"skole/{B01}.json")["tilbud"]["sfo"]
+            self.assertEqual((set(sfo["pris"].values()), set(sfo["timer"].values()), sfo["barn"]), ({None}, {None}, None))
+            r = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager")
+            self.assertNotIn("sfo", r.brudd)
 
 
 class TestNivaaOgFordeling(MedBygg):
@@ -1101,8 +1453,7 @@ class TestLikeSkoler(MedBygg):
         like = self.skole(U(1))["like"]["u"]
         self.assertEqual((like["utvidet"], like["antall"]), (0, 10))
         # Oslo er alene i KOSTRA-gruppe 13. Setningen sier det, og later ikke som det er en sammenligning med andre kommuner.
-        self.assertEqual(like["regel"], "Skoler med ungdomstrinn og 300 elever eller flere, i Oslo, som er eneste kommune "
-                                        "i KOSTRA-gruppe 13 hos Statistisk sentralbyrå")
+        self.assertEqual(like["regel"], "Skoler med ungdomstrinn og 300 elever eller flere, i Oslo")
         self.assertEqual(len(like["skoler"]), 8)
         self.assertEqual(like["skoler"][0], [U(2), "Ungdomsskole 02", "Oslo", 330])
         self.assertNotIn(U(1), [rad[0] for rad in like["skoler"]])
@@ -1222,11 +1573,531 @@ class TestSkolebidrag(MedBygg):
         kommune = les(self.ut, "kommune/0301.json")["bidrag"]
         self.assertEqual([(p["utvalg"], p["status"], p["v"]) for p in kommune], [("off", "over", 1.0)])
         self.assertEqual(kommune[0]["historikk"], [["2023+2024", "under", -0.5, -0.8, -0.2, 11000]])
-        fylke = les(self.ut, "fylke/03.json")["bidrag"]
-        self.assertEqual([(p["utvalg"], p["status"]) for p in fylke], [("priv", "som")])
+        self.assertEqual(les(self.ut, "fylke/03.json")["bidrag"], [])       # ingen private skoler med trinnene i fylket
         self.assertEqual(self.meta["bidrag"]["perioder"], {t: BIDRAGPERIODER for t in ("1-4", "5-7", "8-10")})
         self.assertEqual(les(self.ut, "kommune/5001.json")["skoler"][0]["bidrag"], {"8-10": "privat"})
         self.assertEqual(les(self.ut, "kommune/5001.json")["bidragFordeling"]["8-10"], [0, 0, 0, 4])
+
+
+class TestGrupperOgPrivate(unittest.TestCase):
+    def bygg(self, endre):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            endre(v)
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            brudd = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager").brudd
+            return {sti: json.loads(data) for sti, data in alle_filer(ut).items()}, brudd, (v.rot / "ut.md").read_text(encoding="utf-8")
+
+    def test_samletallet_for_private_krever_fem_private_skoler_i_fylket(self):
+        def private(antall):
+            def endre(v):
+                for skole in v.skoler:
+                    if skole["orgnr"] in {U(nr) for nr in range(1, antall + 1)}:
+                        skole["eierform"] = "P"
+            return endre
+        filer, brudd, rapport = self.bygg(private(4))
+        self.assertEqual(filer["fylke/03.json"]["bidrag"], [])
+        self.assertIn("Oslo 8-10 (4)", rapport)
+        filer, brudd, rapport = self.bygg(private(5))
+        self.assertEqual([(p["trinn"], p["utvalg"], p["v"]) for p in filer["fylke/03.json"]["bidrag"]], [("8-10", "priv", 0.3)])
+        self.assertNotIn("bidrag", brudd)
+        self.assertIn(("8-10", "priv"), [(p["trinn"], p["utvalg"]) for p in filer["land.json"]["bidrag"]])     # landet har det alltid
+
+    def test_skolen_beholder_gruppen_med_skolebidrag_i_siste_periode(self):
+        def endre(periode):
+            def f(v):
+                v.elevtall(B01, {"1": 40, "2": 40, "8": 4})                    # 4 av 84
+                v.linje(B01, "bidrag", "8-10", periode, 0.4, n=35, lav=-0.5, hoy=1.3)
+            return f
+        filer, brudd, _ = self.bygg(endre("2024+2025"))
+        d = filer[f"skole/{B01}.json"]
+        self.assertEqual((d["grupper"], [(p["trinn"], p["status"]) for p in d["bidrag"]]),
+                         (["b", "u"], [("1-4", "ikke_beregnet"), ("8-10", "som")]))
+        self.assertNotIn("samsvar", brudd)
+        filer, brudd, _ = self.bygg(endre("2023+2024"))                         # bare et eldre bidrag
+        self.assertEqual(filer[f"skole/{B01}.json"]["grupper"], ["b"])
+
+
+def med_sporsmaal(v):
+    """Tallet eu.kultur bygger på tre spørsmål, og vi viser ett av dem, eu.ro. I GS_SISTE:
+    U01 4,9 og U02 4,8, begge med spørsmålet skjermet. U03 4,9 med spørsmålet åpent. De andre 4,0."""
+    vis = {"u": {"hoved": ["10"]}}
+    v.indikatorer.update({"eu.kultur": (1, "snitt", True, vis, GS_PERIODER, 4.0), "eu.ro": (1, "snitt", True, vis, GS_PERIODER, 3.5)})
+    v.inngaar["eu.ro"] = ["eu.kultur", 3]
+    for nr in range(1, 11):
+        for p in GS_PERIODER:
+            v.linje(U(nr), "eu.kultur", "10", p, {1: 4.9, 2: 4.8, 3: 4.9}.get(nr, 4.0) if p == GS_SISTE else 4.0, n=20, sd=0.8)
+            v.linje(U(nr), "eu.ro", "10", p, 4.8 if nr == 3 and p == GS_SISTE else 3.5, n=20, sd=0.9)
+    for nr in (1, 2):
+        v.linje(U(nr), "eu.ro", "10", GS_SISTE, st="skjermet", nst="skjermet")
+    for p in GS_PERIODER:
+        v.linje("K0301", "eu.kultur", "10", p, 4.2, n=200, sd=0.8)
+        v.linje("K0301", "eu.ro", "10", p, 3.6, n=200, sd=0.9)
+
+
+class TestEnkeltsporsmaal(TestGrupperOgPrivate):
+    """Et skjermet enkeltspørsmål skal ikke være nesten kjent av tallet det inngår i."""
+
+    # Prøvene i klassen denne arver fra, gjelder andre regler.
+    test_samletallet_for_private_krever_fem_private_skoler_i_fylket = test_skolen_beholder_gruppen_med_skolebidrag_i_siste_periode = None
+
+    @staticmethod
+    def siste(filer, sti, nokkel="eu.kultur|10", periode=GS_SISTE):
+        return next(r[1:] for r in filer[sti]["tall"][nokkel]["s"] if r[0] == periode)
+
+    def test_regnestykket(self):
+        # 5,0 av tre spørsmål: 14,85 minus to spørsmål på høyst 5 gir minst 4,85.
+        self.assertTrue(regler.roper_et_svar(5.0, 3))
+        self.assertTrue(regler.roper_et_svar(4.9, 3))          # 4,55–5, bredde 0,45
+        self.assertFalse(regler.roper_et_svar(4.8, 3))         # 4,25–5, bredde 0,75
+        self.assertTrue(regler.roper_et_svar(1.1, 3))          # lavt i skalaen: 1–1,45
+        self.assertFalse(regler.roper_et_svar(4.9, 5))         # fem spørsmål: 4,25–5
+        self.assertFalse(regler.roper_et_svar(4.9, 5, [4.9]))  # ett av dem er kjent: 24,25 − 4,95 − 15 = 4,3
+        self.assertTrue(regler.roper_et_svar(4.9, 5, [4.7]))   # 24,25 − 4,75 − 15 = 4,5
+        self.assertFalse(regler.roper_et_svar(4.8, 4, [4.6]))  # 19 − 4,65 − 10 = 4,35. Uten avrundingen i 4,6 ville det vært 4,4
+        with self.assertRaises(regler.Regelfeil):
+            regler.roper_et_svar(4.0, 2, [4.0, 4.0])
+        # Kommunen har 4,5 av 40 svar og den åpne skolen 4,0 av 20: den andre har 5,0 ± 0,15.
+        self.assertTrue(regler.omraadet_roper_et_svar(4.5, 40, [(4.0, 20)], 3))
+        self.assertFalse(regler.omraadet_roper_et_svar(4.1, 220, [(4.0, 200)], 3))
+        self.assertFalse(regler.omraadet_roper_et_svar(4.0, 20, [(4.0, 20)], 3))
+
+    def test_tallet_lukkes_bare_der_svaret_er_nesten_kjent(self):
+        filer, brudd, rapport = self.bygg(med_sporsmaal)
+        self.assertEqual([self.siste(filer, f"skole/{U(nr)}.json") for nr in (1, 2, 3, 4)], [["x", None], [4.8, 20], [4.9, 20], [4.0, 20]])
+        post = filer[f"skole/{U(1)}.json"]["tall"]["eu.kultur|10"]
+        self.assertEqual((post["nv"], post["faa"]), (None, False))
+        self.assertEqual(self.siste(filer, f"skole/{U(1)}.json", "eu.ro|10"), ["s", None])
+        self.assertEqual(self.siste(filer, "kommune/0301.json"), [4.2, 200])           # én av ti skoler: tallet er for grovt
+        self.assertEqual(filer["meta.json"]["ind"]["eu.kultur"]["forbehold"], ["Konstruert forbehold.", bygg_data.FORBEHOLD_SPORSMAAL])
+        rad = next(r for r in filer["liste/u.json"]["skoler"] if r[0] == U(1))
+        self.assertEqual(rad[5][filer["liste/u.json"]["kolonner"].index("eu.kultur|10")], "x")
+        self.assertEqual(set(brudd) - TestSjekkData.KONSTRUERT, set(), brudd)
+        self.assertIn("1 celler for skoler, 0 for kommuner og 0 for fylker", rapport)
+
+    @staticmethod
+    def to_skoler(v):
+        """Bare U01 (4,9, lukket) og U02 (4,0, åpen) har svar i siste periode, og kommunen har 4,5 av 40."""
+        med_sporsmaal(v)
+        for nr in range(3, 11):
+            for ind in ("eu.kultur", "eu.ro"):
+                v.fjern(U(nr), ind, "10", GS_SISTE)
+        v.linje(U(2), "eu.kultur", "10", GS_SISTE, 4.0, n=20, sd=0.8)
+        v.linje(U(2), "eu.ro", "10", GS_SISTE, 3.5, n=20, sd=0.8)
+        v.linje("K0301", "eu.kultur", "10", GS_SISTE, 4.5, n=40, sd=0.8)
+
+    def test_to_lukkede_skoler_stenger_ikke_kommunens_tall(self):
+        def endre(v):
+            self.to_skoler(v)
+            for nr, verdi, n in ((1, 4.9, 60), (2, 4.0, 10), (3, 4.9, 10)):
+                v.linje(U(nr), "eu.kultur", "10", GS_SISTE, verdi, n=n, sd=0.8)
+            v.linje(U(3), "eu.ro", "10", GS_SISTE, st="skjermet", nst="skjermet")
+            v.linje("K0301", "eu.kultur", "10", GS_SISTE, 4.8, n=80, sd=0.8)
+        filer, brudd, _ = self.bygg(endre)
+        self.assertEqual([self.siste(filer, f"skole/{U(nr)}.json")[0] for nr in (1, 2, 3)], ["x", 4.0, "x"])
+        self.assertEqual(self.siste(filer, "kommune/0301.json"), [4.8, 80])
+        self.assertEqual(set(brudd) - TestSjekkData.KONSTRUERT, set(), brudd)
+
+    def test_kontrollene_finner_en_kommune_som_gir_skolens_tall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            self.to_skoler(v)
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            b = bygg_data.Bygg(v.rot / "mellomlager", v.rot / "oppsett", v.rot / "raadata")
+            b.forbered()
+            form, sti = data_kontroll.Formkontroll(b), "kommune/0301.json"
+            endre = TestFormkontroll.sett("eu.kultur|10", GS_SISTE, 4.5, 40)
+            for s, obj in b.lag_filer():
+                obj = json.loads(json.dumps(obj))
+                if s == sti:
+                    endre(obj)
+                form.fil(s, obj)
+            self.assertTrue(any("ved den ene skolen" in f for f in form.feil), form.feil)
+            obj = les(ut, sti)
+            endre(obj)
+            (ut / sti).write_bytes(bygg_data.til_json(obj))
+            brudd = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager").brudd
+            self.assertTrue(any("ved den ene skolen" in tekst for _, tekst in brudd["svar"]), brudd.get("svar"))
+
+    def test_kommunen_lukkes_naar_den_gir_skolens_tall(self):
+        filer, brudd, rapport = self.bygg(self.to_skoler)
+        self.assertEqual(self.siste(filer, "kommune/0301.json"), ["x", None])
+        self.assertIn(bygg_data.FORBEHOLD_UTLEDBAR, filer["meta.json"]["ind"]["eu.kultur"]["forbehold"])
+        self.assertIn("| Et skjermet enkeltspørsmål ved en skole er nesten kjent | 1 | 0 |", rapport)
+        self.assertEqual(set(brudd) - TestSjekkData.KONSTRUERT, set(), brudd)
+
+    def test_kommunens_eget_tall_foelger_samme_regel(self):
+        def endre(v):
+            med_sporsmaal(v)
+            v.linje("K0301", "eu.kultur", "10", GS_SISTE, 5.0, n=200, sd=0.8)
+            v.linje("K0301", "eu.ro", "10", GS_SISTE, st="skjermet", nst="skjermet")
+        filer, brudd, _ = self.bygg(endre)
+        self.assertEqual(self.siste(filer, "kommune/0301.json"), ["x", None])
+        self.assertEqual(set(brudd) - TestSjekkData.KONSTRUERT, set(), brudd)
+
+    def test_kontrollene_finner_et_aapent_tall_og_en_x_uten_grunn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            med_sporsmaal(v)
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            b = bygg_data.Bygg(v.rot / "mellomlager", v.rot / "oppsett", v.rot / "raadata")
+            b.forbered()
+            filer = [(sti, obj) for sti, obj in b.lag_filer()]
+            for nr, celle, n in ((1, 4.9, 20), (2, "x", None)):
+                sti = f"skole/{U(nr)}.json"
+                endre = TestFormkontroll.sett("eu.kultur|10", GS_SISTE, celle, n)
+                form = data_kontroll.Formkontroll(b)
+                for s, obj in filer:
+                    if s == sti:
+                        obj = json.loads(json.dumps(obj))
+                        endre(obj)
+                        form.fil(s, obj)
+                self.assertTrue(any("nesten kjent" in f for f in form.feil), form.feil)
+                gammel = (ut / sti).read_bytes()
+                obj = json.loads(gammel)
+                endre(obj)
+                (ut / sti).write_bytes(bygg_data.til_json(obj))
+                brudd = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager").brudd
+                self.assertIn("svar", brudd)
+                (ut / sti).write_bytes(gammel)
+
+    def test_stopper_naar_oppsettet_ikke_passer(self):
+        for inngaar in (["eu.finnes_ikke", 3], ["eu.kultur", 1], ["eu.kultur", "3"]):
+            with tempfile.TemporaryDirectory() as tmp:
+                v = grunnverden(tmp)
+                med_sporsmaal(v)
+                v.inngaar["eu.ro"] = inngaar
+                v.skriv()
+                kode, _, feil = v.bygg()
+                self.assertEqual(kode, 1)
+                self.assertIn("«inngaarI» i oppsettet", feil)
+
+
+class TestSammenhenger(TestGrupperOgPrivate):
+    """Tall som ville røpet et annet tall på samme side, eller som leseren ville tatt for et skjermet tall."""
+
+    test_samletallet_for_private_krever_fem_private_skoler_i_fylket = test_skolen_beholder_gruppen_med_skolebidrag_i_siste_periode = None
+    siste = staticmethod(TestEnkeltsporsmaal.siste)
+
+    def rett(self, endre):
+        filer, brudd, rapport = self.bygg(endre)
+        self.assertEqual(set(brudd) - TestSjekkData.KONSTRUERT, set(), brudd)
+        return filer, rapport
+
+    def krever_x(self, endre, sti, nokkel, celle, n, regel, melding, periode=GS_SISTE):
+        """Begge kontrollene skal si fra når cellen, som er «x», står åpent."""
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            endre(v)
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            self.assertEqual(self.siste({sti: les(ut, sti)}, sti, nokkel, periode), ["x", None])
+            b = bygg_data.Bygg(v.rot / "mellomlager", v.rot / "oppsett", v.rot / "raadata")
+            b.forbered()
+            form, sett = data_kontroll.Formkontroll(b), TestFormkontroll.sett(nokkel, periode, celle, n)
+            for s, obj in b.lag_filer():
+                obj = json.loads(json.dumps(obj))
+                if s == sti:
+                    sett(obj)
+                form.fil(s, obj)
+            self.assertTrue(any(f.startswith(sti) and melding in f for f in form.feil), form.feil[:4])
+            obj = les(ut, sti)
+            sett(obj)
+            (ut / sti).write_bytes(bygg_data.til_json(obj))
+            brudd = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager").brudd
+            self.assertIn(regel, brudd)
+
+    @staticmethod
+    def proever(v):
+        """Fritatt og ikke deltatt i lesing, og fritatt i regning, på 8. trinn. U01: ikke deltatt i lesing er skjermet.
+        U02: alle er åpne. Kommunen har åpne tall."""
+        vis = {"u": {"flere": ["8"]}}
+        for ind, rolle, til in (("np.lesing.ikke_deltatt", "ikke_deltatt", "np.lesing"), ("np.regning.fritatt", "fritatt", "np.lesing")):
+            v.indikatorer[ind] = (1, None, False, vis, GS_PERIODER, 3.0)
+            v.roller[ind], v.til[ind] = rolle, til
+        for nr in (1, 2, 3):
+            for ind in ("np.lesing.fritatt", "np.lesing.ikke_deltatt", "np.regning.fritatt"):
+                v.linje(U(nr), ind, "8", GS_SISTE, 10.0)
+        v.linje(U(1), "np.lesing.ikke_deltatt", "8", GS_SISTE, st="skjermet", nst="skjermet")
+        for ind in ("np.lesing.fritatt", "np.lesing.ikke_deltatt", "np.regning.fritatt"):
+            v.linje("K0301", ind, "8", GS_SISTE, 5.0)
+
+    def test_fritatt_og_ikke_deltatt_vises_bare_naar_ingen_er_skjermet(self):
+        filer, rapport = self.rett(self.proever)
+        noekler = ("np.lesing.fritatt|8", "np.lesing.ikke_deltatt|8", "np.regning.fritatt|8")
+        self.assertEqual([self.siste(filer, f"skole/{U(1)}.json", x)[0] for x in noekler], ["x", "s", "x"])
+        self.assertEqual([self.siste(filer, f"skole/{U(2)}.json", x)[0] for x in noekler], [10.0] * 3)
+        # U01 er den eneste skolen med lukkede tall: kommunens tall ville gitt dem.
+        self.assertEqual([self.siste(filer, "kommune/0301.json", x)[0] for x in noekler], ["x"] * 3)
+        self.assertIn(bygg_data.FORBEHOLD_IKKE_DELTOK, filer["meta.json"]["ind"]["np.lesing.fritatt"]["forbehold"])
+
+    def test_kontrollene_finner_en_aapen_andel_ved_siden_av_en_skjermet(self):
+        for nokkel in ("np.lesing.fritatt|8", "np.regning.fritatt|8"):
+            self.krever_x(self.proever, f"skole/{U(1)}.json", nokkel, 10.0, None, "sammen", "hører sammen med den")
+
+    def test_kontrollene_finner_at_den_andre_delen_staar_aapent(self):
+        self.krever_x(lambda v: None, f"skole/{V01}.json", "vsluttet.yrk|alle", 3.0, 100, "delt", "hører sammen med den", "2023-24")
+
+    @staticmethod
+    def skala(v):
+        """eu.skala på 10. trinn. I Oslo er U01 og en enhet uten side skjermet, og de andre skolene har ikke tall."""
+        v.indikatorer["eu.skala"] = (1, "snitt", False, {"u": {"hoved": ["10"]}}, GS_PERIODER, 4.0)
+        for o in (U(1), UTELATT):
+            v.linje(o, "eu.skala", "10", GS_SISTE, st="skjermet", nst="skjermet")
+        v.linje("K0301", "eu.skala", "10", GS_SISTE, 3.0, n=150, sd=0.8)
+
+    def test_kommunens_tall_vises_ikke_ved_siden_av_en_enslig_skjermet_skole(self):
+        filer, rapport = self.rett(self.skala)
+        self.assertEqual(self.siste(filer, "kommune/0301.json", "eu.skala|10"), ["x", None])
+        self.assertIn("| Siden viser bare én skole med tallet, og den er skjermet | 1 | 0 |", rapport)
+        self.krever_x(self.skala, "kommune/0301.json", "eu.skala|10", 3.0, 150, "utledning", "bare én skole med tallet")
+
+        def to_med_tall(v):
+            self.skala(v)
+            v.linje(U(2), "eu.skala", "10", GS_SISTE, 3.0, n=50, sd=0.8)
+        filer, _ = self.rett(to_med_tall)
+        self.assertEqual(self.siste(filer, "kommune/0301.json", "eu.skala|10"), [3.0, 150])
+
+    def test_kommunens_snitt_vises_ikke_naar_det_gir_skolens_nesten(self):
+        def liten(elever):
+            def endre(v):
+                self.skala(v)
+                v.linje(U(2), "eu.skala", "10", GS_SISTE, 3.0, n=50, sd=0.8)
+                v.linje(UTELATT, "elever", "10", GS_SISTE, elever)
+            return endre
+        filer, rapport = self.rett(liten(3))
+        self.assertEqual(self.siste(filer, "kommune/0301.json", "eu.skala|10"), ["x", None])
+        self.assertIn("| Snittet til en skjermet skole er nesten kjent | 1 | 0 |", rapport)
+        self.assertIn(bygg_data.FORBEHOLD_UTLEDBAR, filer["meta.json"]["ind"]["eu.skala"]["forbehold"])
+        self.krever_x(liten(3), "kommune/0301.json", "eu.skala|10", 3.0, 150, "utledning", "nesten kjent")
+        filer, _ = self.rett(liten(60))
+        self.assertEqual(self.siste(filer, "kommune/0301.json", "eu.skala|10"), [3.0, 150])
+
+    def test_fagene_vises_ikke_ved_svaert_faa_elever(self):
+        def endre(elever):
+            def f(v):
+                v.elevtall(S01, {"8": elever})
+                v.tillegg(S01, "valgfag.friluftsliv", "8-10", GS_SISTE, 1)
+            return f
+        filer, rapport = self.rett(endre(4))
+        self.assertEqual(filer[f"skole/{S01}.json"]["tilbud"]["fag"], {"periode": GS_SISTE, "valgfag": "x", "spraak": None})
+        self.assertIn("Ved 1 skoler vises ikke fagene", rapport)
+        filer, _ = self.rett(endre(5))
+        self.assertEqual(filer[f"skole/{S01}.json"]["tilbud"]["fag"]["valgfag"], {"har": ["Friluftsliv"], "ingen": []})
+
+    def test_ingen_nivaaord_naar_under_halvparten_svarte(self):
+        def endre(svarprosent):
+            def f(v):
+                v.linje(U(1), "eu.deltakelse", "10", GS_SISTE, svarprosent)
+            return f
+        for svarprosent, ventet in ((49.9, None), (50.0, "over")):
+            filer, _ = self.rett(endre(svarprosent))
+            tall = filer[f"skole/{U(1)}.json"]["tall"]
+            self.assertEqual([tall[x]["nv"] for x in ("eu.trivsel|10", "eu.mobbing|10")], [ventet] * 2)
+            self.assertEqual(tall["np.lesing|8"]["nv"], "over")            # gjelder ikke andre tall
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            endre(49.9)(v)
+            v.skriv()
+            _, ut, _ = v.bygg()
+            sti = f"skole/{U(1)}.json"
+            obj = les(ut, sti)
+            obj["tall"]["eu.trivsel|10"]["nv"] = "over"
+            (ut / sti).write_bytes(bygg_data.til_json(obj))
+            b = bygg_data.Bygg(v.rot / "mellomlager", v.rot / "oppsett", v.rot / "raadata")
+            b.forbered()
+            form = data_kontroll.Formkontroll(b)
+            for s, _ in b.lag_filer():
+                if s == sti:
+                    form.fil(s, obj)
+            self.assertTrue(any("49.9 prosent svarte" in f for f in form.feil), form.feil)
+            brudd = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager").brudd
+            self.assertTrue(any("49.9 prosent svarte" in tekst for _, tekst in brudd["nivaa"]), brudd["nivaa"])
+
+    def test_eierens_skoler_staar_i_meta(self):
+        filer, _ = self.rett(lambda v: None)
+        self.assertEqual(filer["meta.json"]["eier"]["skoler"], [P01])
+
+    def test_kildelinjen_nevner_kilden_en_gang(self):
+        def endre(v):
+            v.kildetekst.update({"sfo.pris.heltid": "Kilden, «Pris».", "sfo.barn": "Kilden, «Barn»."})
+        filer, _ = self.rett(endre)
+        self.assertEqual(filer["meta.json"]["tilbud"]["sfo"]["kilde"], "Kilden, «Pris» og «Barn».")
+
+
+class TestTekster(unittest.TestCase):
+    """Bygget bruker tekstene i oppsett/tekster.json, og stopper på en tekst som ikke er vurdert."""
+
+    def bygg(self, endre=None, verden=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            if verden:
+                verden(v)
+            v.endre_tekster = endre
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            brudd = last_sjekk_data().sjekk(ut, v.rot / "oppsett", streng=True, mellomlager=v.rot / "mellomlager").brudd if kode == 0 else {}
+            return kode, {sti: json.loads(d) for sti, d in alle_filer(ut).items()} if kode == 0 else None, feil, brudd
+
+    @staticmethod
+    def rad(t, felt, ind, gammel=None):
+        return next(r for r in t["tabell"] if r["felt"] == felt and ind in r["gjelder"] and gammel in (None, r["gammel"]))
+
+    def test_de_nye_tekstene_brukes_og_de_stroekne_blir_borte(self):
+        def endre(t):
+            self.rad(t, "forbehold", "gsp", "Konstruert forbehold.")["ny"] = None
+            t["indikatorer"]["gsp"]["forbehold"].remove("Konstruert forbehold.")
+            self.rad(t, "nBetyr", "gsp")["ny"] = t["indikatorer"]["gsp"]["nBetyr"] = "Antall elever på 10. trinn."
+            self.rad(t, "kilde", "gsp")["ny"] = t["indikatorer"]["gsp"]["kilde"] = "Statistikkbanken, «Grunnskolepoeng»."
+            t["tabell"].append({"felt": "navn", "gjelder": ["gsp"], "gammel": "Fullt navn på gsp", "ny": "Grunnskolepoeng"})
+            t["indikatorer"]["gsp"]["navn"] = "Grunnskolepoeng"
+            self.rad(t, "aarForbehold", "gsp")["ny"] = "Eksamen ble avlyst."
+            t["indikatorer"]["gsp"]["aarForbehold"] = {GS_PERIODER[0]: ["Eksamen ble avlyst."]}
+        kode, filer, feil, brudd = self.bygg(endre)
+        self.assertEqual(kode, 0, feil)
+        post = filer["meta.json"]["ind"]["gsp"]
+        self.assertEqual((post["navn"], post["nBetyr"], post["kilde"], post["aarForbehold"]),
+                         ("Grunnskolepoeng", "Antall elever på 10. trinn.", "Statistikkbanken, «Grunnskolepoeng».", {GS_PERIODER[0]: ["Eksamen ble avlyst."]}))
+        self.assertEqual(post["forbehold"], [f"Tallet for {U(1)} er rettet i kilden.", bygg_data.FORBEHOLD_UTLEDBAR])
+        self.assertNotIn("tekst", brudd)
+
+    def test_stopper_paa_tekster_som_ikke_er_vurdert(self):
+        def katalog(v):
+            v.forbehold.setdefault("gsp", []).append("Ny tekst fra kilden.")
+
+        def uten_rad(felt, ind):
+            return lambda t: t["tabell"].remove(self.rad(t, felt, ind))
+
+        def ferdig(t):
+            t["indikatorer"]["eu.trivsel"]["forbehold"].append("Skrevet uten grunnlag.")
+
+        def glemt(t):
+            self.rad(t, "forbehold", "eu.trivsel")["ny"] = "En ny tekst."
+
+        def vurdert(tekst):
+            return lambda t: t["vurdert"].remove(tekst)
+        for endre, verden, melding in (
+                (uten_rad("forklaring", "eu.trivsel"), None, "forklaring ved eu.trivsel: «Forklaring til eu.trivsel.»"),
+                (uten_rad("kilde", "np.lesing"), None, "kilde ved np.lesing"), (uten_rad("nBetyr", "mestring"), None, "nBetyr ved mestring"),
+                (uten_rad("aarForbehold", "gsp"), None, "aarForbehold ved gsp"), (uten_rad("kilde", "tilbud.sfo"), None, "kilde ved tilbud.sfo"),
+                (uten_rad("forbehold", "vfullfort"), None, "forbehold ved vfullfort"), (uten_rad("forbehold", "bidrag"), None, "forbehold ved bidrag"),
+                (ferdig, None, "uten at noen tekst i kilden gir den"), (glemt, None, "står ikke blant de ferdige"),
+                (lambda t: self.rad(t, "nBetyr", "gsp").__setitem__("ny", "Noe annet."), None, "nBetyr ved gsp: den ferdige teksten er ikke den"),
+                (vurdert("Meldt inn av skolen."), None, "«Meldt inn av skolen.»"), (vurdert(bygg_data.FORBEHOLD_DEL), None, "byggets egne forbehold"),
+                (vurdert("Begynte for flere år siden."), None, "«Begynte for flere år siden.»"),
+                (lambda t: t["indikatorer"].pop("gsp"), None, "gsp har ingen ferdige tekster"),
+                (lambda t: t.pop("felles"), None, "oppsett/tekster.json har ikke riktig form"),
+                (lambda t: t["tabell"].append(dict(self.rad(t, "nBetyr", "gsp"))), None, "to rader for nBetyr ved gsp")):
+            kode, _, feil, _ = self.bygg(endre, verden)
+            self.assertEqual(kode, 1, melding)
+            self.assertIn(melding, feil)
+
+        def ny_i_katalogen(t):
+            t["tabell"].remove(self.rad(t, "forbehold", "gsp", "Ny tekst fra kilden."))
+            t["indikatorer"]["gsp"]["forbehold"].remove("Ny tekst fra kilden.")
+        kode, _, feil, _ = self.bygg(ny_i_katalogen, katalog)
+        self.assertEqual(kode, 1)
+        self.assertIn("forbehold ved gsp: «Ny tekst fra kilden.»", feil)
+
+    def test_stopper_paa_mer_enn_tre_forbehold(self):
+        def verden(v):
+            v.forbehold["eu.trivsel"] = ["To.", "Tre."]
+        kode, _, feil, _ = self.bygg(None, verden)
+        self.assertEqual(kode, 1)
+        self.assertIn("eu.trivsel får 4 forbehold, og skal ha høyst 3", feil)
+
+    def test_ny_dato_for_henting_krever_ikke_ny_vurdering(self):
+        t = {"indikatorer": {}, "vurdert": [], "felles": {}, "visningsnavn": [], "tabell": [
+            {"felt": "kilde", "gjelder": ["a"], "gammel": "Fravær. Hentet 25.12.2026. Versjonsmerke: 2026-12-18_115300.", "ny": "Fravær."},
+            {"felt": "forbehold", "gjelder": ["a"], "gammel": "Rettet 25.12.2026.", "ny": "Rettet."}]}
+        tekster = data_tekster.Tekster(t)
+        self.assertEqual(tekster.slaa_opp("kilde", "a", "Fravær. Hentet 01.02.2027. Versjonsmerke: 2027-01-30_080000."), "Fravær.")
+        self.assertEqual(tekster.feil, [])
+        self.assertIsNone(tekster.slaa_opp("forbehold", "a", "Rettet 01.02.2027."))         # bare kildetekster er unntatt
+        self.assertEqual(len(tekster.feil), 1)
+
+    def test_visningsnavn(self):
+        def med(orgnr, registernavn, visningsnavn):
+            def verden(v):
+                v.visningsnavn = [{"orgnr": orgnr, "registernavn": registernavn, "visningsnavn": visningsnavn, "slag": "dobbelt"}]
+            return verden
+        kode, filer, feil, brudd = self.bygg(None, med(U(1), "Ungdomsskole 01", "Aker ungdomsskole"))
+        self.assertEqual(kode, 0, feil)
+        d = filer[f"skole/{U(1)}.json"]
+        self.assertEqual((d["navn"], d["registernavn"]), ("Aker ungdomsskole", "Ungdomsskole 01"))
+        self.assertIsNone(filer[f"skole/{U(2)}.json"]["registernavn"])
+        self.assertEqual(filer["sok.json"]["registernavn"], {U(1): "Ungdomsskole 01"})
+        self.assertEqual([r[:2] for r in filer["sok.json"]["skoler"]][:2], [[P01, "Akademiet Ungdomsskole Trondheim"], [U(1), "Aker ungdomsskole"]])
+        for fil in ("kommune/0301.json", "fylke/03.json"):
+            self.assertIn("Aker ungdomsskole", [s["navn"] for s in filer[fil]["skoler"]])
+        self.assertIn("Aker ungdomsskole", [r[1] for r in filer["liste/u.json"]["skoler"]])
+        self.assertEqual(set(brudd) - TestSjekkData.KONSTRUERT, set(), brudd)
+        # Eierens mønster holdes mot registernavnet.
+        navn = next(s["navn"] for s in grunnverden(tempfile.gettempdir()).skoler if s["orgnr"] == P01)
+        kode, filer, feil, brudd = self.bygg(None, med(P01, navn, "Realfagsskolen i Oslo"))
+        self.assertEqual(kode, 0, feil)
+        self.assertTrue(filer[f"skole/{P01}.json"]["egen"])
+        self.assertEqual(filer["liste/u.json"]["egne"], [P01])
+        self.assertNotIn("egen", brudd)
+        for verden, melding in ((med(U(1), "Et gammelt navn", "Aker ungdomsskole"), "men registeret har «Ungdomsskole 01»"),
+                                (med("999999998", "Borte skole", "Borte skole"), "men registeret har ikke skolen"),
+                                (med(U(1), "Ungdomsskole 01", "ungdomsskole 02"), "likt navnet på en annen skole i kommunen")):
+            kode, _, feil, _ = self.bygg(None, verden)
+            self.assertEqual(kode, 1)
+            self.assertIn(melding, feil)
+
+
+class TestGjennomforing(MedBygg):
+    """Tallene fra Statistisk sentralbyrå: for fylker og landet, aldri for skoler og kommuner."""
+
+    def test_fylker_med_ett_og_to_omraader(self):
+        oslo = les(self.ut, "fylke/03.json")["gjennomforing"]
+        self.assertEqual((oslo["tekster"], [o["navn"] for o in oslo["omraader"]]), (["Tallene gjelder hele fylket."], ["Oslo"]))
+        self.assertEqual(oslo["omraader"][0]["tall"]["vfullfort|vg1.YRK"], {"s": [["2018", 67.0, 400], ["2019", 67.0, 400]]})
+        trondelag = les(self.ut, "fylke/50.json")["gjennomforing"]
+        self.assertEqual([(o["navn"], o["tall"]["vfullfort|alle"]["s"][-1]) for o in trondelag["omraader"]],
+                         [("Sør-Trøndelag", ["2019", 78.0, 1000]), ("Nord-Trøndelag", ["2019", 76.0, 1000])])
+        self.assertEqual(len(trondelag["tekster"]), 2)
+        self.assertIsNone(les(self.ut, "fylke/21.json")["gjennomforing"])
+
+    def test_landet_og_meta(self):
+        self.assertEqual(les(self.ut, "land.json")["gjennomforing"]["omraader"][0]["tall"]["vfullfort|alle"]["s"][-1], ["2019", 80.0, 1000])
+        g = self.meta["gjennomforing"]
+        self.assertEqual((g["siste"], g["periodenavn"]["2019"], g["land"]["vfullfort|alle"], g["lisens"]["navn"]),
+                         ("2019", "Begynte høsten 2019", [80.0, 1000], "CC BY 4.0"))
+        self.assertEqual(self.meta["kilder"][-1]["utgiver"], "Statistisk sentralbyrå")
+
+    def test_ingen_tall_fra_ssb_for_skoler_og_kommuner(self):
+        for sti, data in alle_filer(self.ut).items():
+            if sti.split("/")[0] in ("skole", "kommune", "liste") or sti == "sok.json":
+                self.assertNotIn(b"vfullfort", data, sti)
+                self.assertNotIn(b"gjennomforing", data, sti)
+
+    def test_stopper_naar_koblingen_ikke_dekker_kildens_koder(self):
+        def ny_kode(v):
+            v.ssb[("F30", "vfullfort", "alle", "2019", "alle")] = dict(v.ssb[("F03", "vfullfort", "alle", "2019", "alle")], enhet="F30")
+
+        def uten_fylke(v):
+            v.ssb_visning["fylker"].pop()
+
+        def uten_tall(v):
+            del v.ssb[("F16", "vfullfort", "alle", "2018", "alle")]
+        for endre, melding in ((ny_kode, "koder uten kobling, eller mangler: ['F30']"), (uten_fylke, "koblingen har fylkene ['03']"),
+                               (uten_tall, "F16 mangler tall for vfullfort|alle 2018")):
+            with tempfile.TemporaryDirectory() as tmp:
+                v = grunnverden(tmp)
+                endre(v)
+                v.skriv()
+                kode, _, feil = v.bygg()
+                self.assertEqual(kode, 1)
+                self.assertIn(melding, feil)
 
 
 class TestOmraader(MedBygg):
@@ -1356,13 +2227,112 @@ class TestSkjerming(MedBygg):
         self.assertEqual(self.kommune("0301", "eu.trivsel|10")["2024-25"], ("x", None))
         self.assertEqual(self.fylke("03", "eu.trivsel|10")["2024-25"], ("x", None))
 
-    def test_fylkestallet_vises_ikke_naar_noeyaktig_en_kommune_er_lukket(self):
+    def test_fylkestallet_vises_selv_om_noeyaktig_en_kommune_er_lukket(self):
+        # Avrundingen gjør at kommunens tall ikke kan regnes ut av fylkets. Bare skjermede skoler teller.
         self.assertEqual(self.kommune("5006", "eu.trivsel|10")["2024-25"], ("s", None))
         self.assertEqual(self.kommune("5001", "eu.trivsel|10")["2024-25"], (4.3, 900))
-        f = self.fylke("50", "eu.trivsel|10")
-        self.assertEqual(f["2024-25"], ("x", None))            # fylket minus Trondheim ville gitt Steinkjer
-        self.assertEqual(f["2025-26"], (4.4, 1100))            # begge kommunene er skjermet: ingen kan regnes ut
-        self.assertEqual(f["2023-24"], (4.4, 1100))
+        self.assertEqual(self.fylke("50", "eu.trivsel|10")["2024-25"], (4.4, 1100))
+
+    def test_andelen_vises_ikke_naar_den_er_0_eller_100_og_en_skole_er_skjermet(self):
+        self.assertEqual(rader(self.skole(U(9))["tall"]["eu.mobbing|10"]["s"])["2025-26"], ("s", None))
+        for hent, nr in ((self.kommune, "0301"), (self.fylke, "03")):
+            self.assertEqual(hent(nr, "eu.mobbing|10")["2025-26"], ("x", None))          # to skjermede, og kilden har 0,0
+            self.assertEqual(hent(nr, "eu.mobbing|10")["2024-25"], (6.0, 5000))
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            v.linje("K0301", "eu.mobbing", "10", "2025-26", 100.0, n=5000)
+            v.linje("F03", "eu.mobbing", "10", "2025-26", 0.1, n=5000)
+            v.linje("K5001", "eu.mobbing", "10", "2025-26", 0.0, n=500)                   # ingen skjermet i Trondheim
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            hent = lambda fil: rader(les(ut, fil)["tall"]["eu.mobbing|10"]["s"])["2025-26"]
+            self.assertEqual([hent(f) for f in ("kommune/0301.json", "fylke/03.json", "kommune/5001.json")],
+                             [("x", None), (0.1, 5000), (0.0, 500)])
+
+    def test_andelen_vises_ikke_naar_resten_er_null(self):
+        # U01–U08 har 5 av 100 hver, i alt 40. Kommunen har 40 av 1 000: U09 og U10 har da 0.
+        for andel, ventet in ((4.0, ("x", None)), (4.1, (4.1, 1000))):
+            with tempfile.TemporaryDirectory() as tmp:
+                v = grunnverden(tmp)
+                v.linje("K0301", "eu.mobbing", "10", "2025-26", andel, n=1000)
+                v.skriv()
+                kode, ut, feil = v.bygg()
+                self.assertEqual(kode, 0, feil)
+                self.assertEqual(rader(les(ut, "kommune/0301.json")["tall"]["eu.mobbing|10"]["s"])["2025-26"], ventet)
+                r = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager")
+                self.assertNotIn("utledning", r.brudd)
+
+    def test_en_median_kan_ikke_regnes_tilbake_naar_flere_skoler_har_tall(self):
+        self.assertEqual(self.kommune("0301", "fravaer.dager|10")["2025-26"], (9.0, 1000))    # én skjermet, ni åpne
+        self.assertEqual(self.kommune("5001", "fravaer.dager|10")["2025-26"], ("x", None))    # én skjermet, ingen åpne
+
+    def test_samlet_tall_paa_null_vises_ikke_naar_en_del_er_skjermet(self):
+        d = self.skole(V01)["tall"]
+        self.assertEqual([rader(d[f"vsluttet{x}|alle"]["s"])["2024-25"] for x in ("", ".sfb", ".yrk")],
+                         [("x", None), ("s", None), ("s", None)])
+        self.assertEqual([rader(d[f"vsluttet{x}|alle"]["s"])["2023-24"] for x in ("", ".sfb", ".yrk")],
+                         [(2.0, 200), ("x", None), ("x", None)])      # 4 elever på studieforberedende: yrkesfag ville gitt det
+        self.assertIn(bygg_data.FORBEHOLD_UTLEDBAR_OG_DEL, self.meta["ind"]["vsluttet"]["forbehold"])
+        # Skolen teller som skjermet for fylket, siden leseren ikke ser tallet dens.
+        self.assertEqual(self.fylke("03", "vsluttet|alle")["2024-25"], ("x", None))
+
+    def test_ett_av_tre_lukket_lukker_ett_til(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            # I 2023-24 er bare tallet for yrkesfag skjermet ved én skole i fylket, og i 2022-23 bare det samlede.
+            v.linje(K01, "vsluttet.yrk", "alle", "2023-24", st="skjermet", nst="skjermet")
+            v.linje(K01, "vsluttet", "alle", "2022-23", st="skjermet", nst="skjermet")
+            v.linje("F03", "vsluttet.sfb", "alle", "2022-23", 1.5, n=900)
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            tall = les(ut, "fylke/03.json")["tall"]
+            hent = lambda p: [rader(tall[f"vsluttet{x}|alle"]["s"])[p][0] for x in ("", ".sfb", ".yrk")]
+            self.assertEqual(hent("2023-24"), ["x", 1.5, "x"])                             # det samlede lukkes
+            self.assertEqual(hent("2022-23"), ["x", "x", 3.5])                             # den minste delen lukkes
+            self.assertEqual(hent("2021-22"), [2.5, 1.5, 3.5])
+            r = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager")
+            self.assertEqual({k: v for k, v in r.brudd.items() if k in ("delt", "utledning", "ytter")}, {})
+
+    def test_ett_lukket_utfall_av_overgangen_lukker_ett_til(self):
+        # Repetisjon, omvalg og ute summerer til «ikke videre». Bare omvalg er skjermet ved nøyaktig én skole i fylket.
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            verdier = {"ikke_progresjon": 10.0, "repetisjon": 3.0, "omvalg": 2.0, "ute": 5.0}
+            for navn, verdi in verdier.items():
+                ind = f"vovergang.{navn}"
+                v.indikatorer[ind] = (1, None, False, {"vgs": {"flere": ["vg1"]}}, ["2025"], verdi)
+                for enhet in ("F03", V01, K01):
+                    v.linje(enhet, ind, "vg1", "2025", verdi, n=5000 if enhet == "F03" else 100)
+            for o, navn in ((V01, "repetisjon"), (V01, "omvalg"), (V01, "ute"), (K01, "repetisjon"), (K01, "ute")):
+                v.linje(o, f"vovergang.{navn}", "vg1", "2025", st="skjermet", nst="skjermet")
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            tall = les(ut, "fylke/03.json")["tall"]
+            self.assertEqual({navn: tall[f"vovergang.{navn}|vg1"]["s"][0][1] for navn in verdier},
+                             {"ikke_progresjon": 10.0, "repetisjon": "x", "omvalg": "x", "ute": 5.0})
+            sjekk = lambda: last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager").brudd
+            self.assertEqual({k: b for k, b in sjekk().items() if k in ("delt", "utledning")}, {})
+            fil = ut / "fylke" / "03.json"
+            d = json.loads(fil.read_bytes())
+            d["tall"]["vovergang.repetisjon|vg1"]["s"][0][1:] = [3.0, 5000]
+            fil.write_bytes(bygg_data.til_json(d))
+            self.assertIn("delt", sjekk())
+
+    def test_svarprosent_paa_100_vises_ikke_naar_en_skole_ikke_viser_sin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            v.linje(U(10), "eu.mobbing", "10", "2023-24", st="skjermet", nst="skjermet")    # to skoler skjuler svarprosenten
+            v.linje("K0301", "eu.deltakelse", "10", "2023-24", 100.0)
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            hent = lambda fil: rader(les(ut, fil)["tall"]["eu.deltakelse|10"]["s"])["2023-24"]
+            self.assertEqual((hent("kommune/0301.json"), hent("fylke/03.json")), (("x", None), (84.0, None)))
+            r = last_sjekk_data().sjekk(ut, v.rot / "oppsett", mellomlager=v.rot / "mellomlager")
+            self.assertNotIn("svarprosent", r.brudd)
 
     def test_landstallet_vises_alltid(self):
         land = rader(les(self.ut, "land.json")["tall"]["eu.trivsel|10"]["s"])
@@ -1410,8 +2380,6 @@ class TestSkjerming(MedBygg):
     def test_forbeholdet_staar_ved_indikatorene_det_gjelder(self):
         ind = self.meta["ind"]
         self.assertIn(bygg_data.FORBEHOLD_UTLEDBAR, ind["eu.trivsel"]["forbehold"])
-        self.assertIn(bygg_data.FORBEHOLD_VIA_KOMMUNE, ind["eu.trivsel"]["forbehold"])
-        self.assertNotIn(bygg_data.FORBEHOLD_VIA_KOMMUNE, ind["gsp"]["forbehold"])
         self.assertIn(bygg_data.FORBEHOLD_FAA_PERSONER, ind["laerere.andel"]["forbehold"])
         self.assertNotIn(bygg_data.FORBEHOLD_FAA_PAA_TRINNET, ind["laerere.andel"]["forbehold"])
         self.assertIn(bygg_data.FORBEHOLD_FAA_PAA_TRINNET, ind["np.lesing.fritatt"]["forbehold"])
@@ -1423,22 +2391,22 @@ class TestSkjerming(MedBygg):
         self.assertNotIn(bygg_data.FORBEHOLD_SVARPROSENT, ind["eu.trivsel"]["forbehold"])
 
     def test_hver_celle_som_er_x_har_et_forbehold_som_forklarer_den(self):
-        egne = {bygg_data.FORBEHOLD_UTLEDBAR, bygg_data.FORBEHOLD_VIA_KOMMUNE, bygg_data.FORBEHOLD_SVARPROSENT,
+        egne = {bygg_data.FORBEHOLD_UTLEDBAR, bygg_data.FORBEHOLD_DEL, bygg_data.FORBEHOLD_UTLEDBAR_OG_DEL, bygg_data.FORBEHOLD_SVARPROSENT,
                 bygg_data.FORBEHOLD_FAA_PERSONER, bygg_data.FORBEHOLD_FAA_PAA_TRINNET,
                 bygg_data.FORBEHOLD_MOBBING.format(fra="2023-24")}
         med_x = {nid.split("|")[0] for sti, data in alle_filer(self.ut).items() if sti.split("/")[0] in ("skole", "kommune", "fylke")
                  for nid, post in json.loads(data)["tall"].items() if any(r[1] == "x" for r in post["s"])}
         med_forbehold = {ind for ind, post in self.meta["ind"].items() if egne & set(post["forbehold"])}
         self.assertEqual(med_x, med_forbehold)
-        self.assertEqual(med_x, {"eu.trivsel", "eu.mobbing", "eu.deltakelse", "np.lesing.fritatt", "gsp", "laerere.andel"})
+        self.assertEqual(med_x, {"eu.trivsel", "eu.mobbing", "eu.deltakelse", "np.lesing.fritatt", "gsp", "laerere.andel",
+                                 "fravaer.dager", "vsluttet", "vsluttet.sfb", "vsluttet.yrk"})
 
     def test_rapporten_teller_cellene_som_ikke_vises(self):
         rapport = (self.verden.rot / "ut.md").read_text(encoding="utf-8")
         self.assertIn("## Tall som ikke vises fordi de ville røpet et skjermet tall", rapport)
         self.assertIn("| eu.trivsel | 3 | 3 |", rapport)       # 2020-21, 2024-25 og 2026-27, for kommunen og fylket
-        # Trøndelag 2024-25 for trivsel.
-        self.assertIn("nøyaktig én kommune i fylket har en celle som er skjermet, eller skjult av denne grunnen, for nøkkelen og "
-                      "perioden: 1 celler (eu.trivsel 1)", rapport)
+        self.assertIn("| Andelen er 0 eller 100 | 1 | 1 |", rapport)       # mobbing 2025-26, kommunen og fylket
+        self.assertIn("## Mestringsnivå, programområder, fag og SFO", rapport)
         self.assertIn("| laerere.andel | 1 | 1 | 0 |", rapport)
         self.assertIn("## Dekning i siste periode", rapport)
         self.assertIn("| eu.trivsel/10 | 2026-27 | 9 | 2025-26 | 10 |", rapport)
@@ -1463,7 +2431,9 @@ class TestMeta(MedBygg):
 
     def test_kildene_har_dato_fra_manifestene_og_nyeste_dato_staar_oeverst(self):
         self.assertEqual([(k["id"], k["hentet"]) for k in self.meta["kilder"]],
-                         [("nsr", "2026-12-24"), ("eu", "2026-12-25"), ("sb", "2026-12-22"), ("kommuner", "2026-12-23")])
+                         [("nsr", "2026-12-24"), ("eu", "2026-12-25"), ("sb", "2026-12-22"), ("sb_tillegg", "2026-12-22"),
+                          ("kommuner", "2026-12-23"), ("ssb", "2026-12-20")])
+        self.assertTrue(all(k["lisens"]["navn"] and k["lisens"]["lenke"].startswith("https://") for k in self.meta["kilder"]))
         self.assertEqual(self.meta["hentet"], "2026-12-25")
         self.assertEqual(self.meta["kilder"][0]["versjon"], "2026-12-24T00:00:00+00:00")
 
@@ -1485,6 +2455,24 @@ class TestMeta(MedBygg):
                                                                 bygg_data.FORBEHOLD_UTLEDBAR])
         rapport = (self.verden.rot / "ut.md").read_text(encoding="utf-8")
         self.assertIn(f"- `gsp`: Forskjellen gjelder enheten med organisasjonsnummer {UTLAND}", rapport)
+
+    def test_landstallet_for_siste_periode_staar_i_meta(self):
+        land = les(self.ut, "land.json")["tall"]
+        for ind, post in self.meta["ind"].items():
+            self.assertEqual(post["land"], {v: land[f"{ind}|{v}"]["s"][-1][1] for v in post["siste"]}, ind)
+        self.assertEqual(self.meta["ind"]["np.lesing"]["land"], {"5": 50, "8": 50, "9": 50})
+
+    def test_oppsettets_forbehold_staar_i_stedet_for_katalogens(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            v = grunnverden(tmp)
+            v.oppsettforbehold["laerertetthet"] = ["Vårt eget forbehold."]
+            v.skriv()
+            kode, ut, feil = v.bygg()
+            self.assertEqual(kode, 0, feil)
+            self.assertEqual(les(ut, "meta.json")["ind"]["laerertetthet"]["forbehold"], ["Vårt eget forbehold."])
+
+    def test_listene_har_eierens_skoler(self):
+        self.assertEqual([les(self.ut, f"liste/{g}.json")["egne"] for g in ("b", "u", "vgs")], [[], [P01], []])
 
     def test_meta_har_noeyaktig_indikatorene_i_oppsettet(self):
         self.assertEqual(list(self.meta["ind"]), list(INDIKATORER))
@@ -1588,6 +2576,38 @@ class TestStoppOgLikeByte(unittest.TestCase):
         # 10. trinn hører til ungdomstrinnet og kan ikke stå under barnetrinnet i oppsettet.
         self.verden.indikatorer["gsp"] = (1, None, True, {"b": {"hoved": ["10"]}}, VGS_PERIODER, 42.0)
         self.stopper("hører til gruppen u")
+
+    def test_stopper_naar_en_av_to_deler_kan_regnes_ut(self):
+        # Skolens samlede tall og yrkesfag er åpne, og studieforberedende er skjermet.
+        self.verden.linje(V01, "vsluttet.sfb", "alle", VGS_SISTE, st="skjermet", nst="skjermet")
+        self.stopper("nøyaktig ett av tallene for alle, studieforberedende og yrkesfag er lukket")
+        self.setUp()
+        # Begge delene er åpne, og det samlede er skjermet.
+        self.verden.linje(V01, "vsluttet", "alle", VGS_SISTE, st="skjermet", nst="skjermet")
+        self.stopper("nøyaktig ett av tallene for alle, studieforberedende og yrkesfag er lukket")
+
+    def test_stopper_naar_tilbudet_ikke_passer_med_oppsettet(self):
+        self.verden.ekstraind["valgfag.sjakk"] = ["8-10"]                      # et nytt fag i kilden
+        self.stopper("fag i katalogen som ikke står i oppsett/tilbud.json: valgfag.sjakk")
+        self.setUp()
+        self.verden.tilbud["mestring"]["nivaaer"]["8"] = 4                     # ett nivå glemt: en delvis fordeling ville sett hel ut
+        self.stopper("katalogen har flere nivåer enn oppsett/tilbud.json")
+        self.setUp()
+        self.verden.tillegg(U(1), "valgfag.friluftsliv", "8-10", GS_SISTE, st="skjermet", nst="skjermet")
+        self.stopper("forutsetter at kilden ikke skjermer dem")
+        self.setUp()
+        del self.verden.tilbud["sfo"]["barn"]
+        self.stopper("oppsett/tilbud.json har ikke riktig form")
+
+    def test_stopper_naar_medianene_i_oppsettet_ikke_er_medianene_i_katalogen(self):
+        self.verden.skriv()
+        sti = self.verden.rot / "oppsett" / "indikatorer.json"
+        oppsett = json.loads(sti.read_text(encoding="utf-8"))
+        next(p for p in oppsett["indikatorer"] if p["ind"] == "fravaer.dager").pop("maal")
+        sti.write_text(json.dumps(oppsett), encoding="utf-8")
+        kode, ut, feil = self.verden.bygg()
+        self.assertEqual(kode, 1)
+        self.assertIn("Medianer, og bare de, skal ha «median»", feil)
 
     def test_stopper_naar_landet_mangler_skolebidrag_for_en_trinngruppe(self):
         for p in BIDRAGPERIODER:
@@ -1836,9 +2856,74 @@ class TestFormkontroll(unittest.TestCase):
     def test_kommunetall_som_roeper_en_skjermet_skole(self):
         self.krever("kommune/0301.json", self.sett("eu.trivsel|10", GS_SISTE, 4.1, 5000), "nøyaktig én skole i området")
 
-    def test_fylkestall_som_roeper_en_skjermet_skole_eller_en_lukket_kommune(self):
+    def test_fylkestall_som_roeper_en_skjermet_skole(self):
         self.krever("fylke/03.json", self.sett("eu.trivsel|10", GS_SISTE, 4.1, 5000), "nøyaktig én skole i området")
-        self.krever("fylke/50.json", self.sett("eu.trivsel|10", "2024-25", 4.4, 1100), "nøyaktig én kommune i fylket")
+        self.krever("fylke/50.json", self.sett("eu.trivsel|10", "2024-25", "x"), "«x» uten grunn: 0 enheter")
+
+    def test_andel_paa_null_over_en_skjermet_skole_eller_del(self):
+        for fil in ("kommune/0301.json", "fylke/03.json"):
+            self.krever(fil, self.sett("eu.mobbing|10", "2025-26", 0.0, 5000), "områdets andel er 0 eller 100")
+        self.krever(f"skole/{V01}.json", self.sett("vsluttet|alle", "2024-25", 0.0, 200), "en av de to delene er skjermet")
+        self.krever(f"skole/{V01}.json", self.sett("vsluttet|alle", "2022-23", "x"), "og ellers skal de vises")
+
+    def test_delvis_mestringsnivaa_og_mestringsnivaa_for_en_kommune(self):
+        def delvis(d):
+            d["mestring"]["np.lesing|8"]["s"][0][1:] = [["s", 20.0, 40.0, 20.0, 20.0], 100]
+        self.krever(f"skole/{U(1)}.json", delvis, "ikke alle nivåene er åpne")
+
+        def antall(d):
+            d["mestring"]["np.lesing|8"]["s"][0][2] = 100
+        self.krever(f"skole/{U(1)}.json", antall, "n skal være null når fordelingen ikke vises")
+
+        def kommune(d):
+            d["mestring"] = {}
+        self.krever("kommune/0301.json", kommune, "nøklene er")
+
+        def annet(d):
+            d["mestring"]["np.lesing|8"]["s"][1][1][0] = 11.0
+        self.krever(f"skole/{U(1)}.json", annet, "ikke lik kilden")
+
+    def test_fag_med_antall_smaa_omraader_og_sfo_feil(self):
+        def fag(d):
+            d["tilbud"]["fag"]["valgfag"]["har"] = [["Friluftsliv", 3]]
+        self.krever(f"skole/{U(1)}.json", fag, "Bare navn, aldri antall")
+
+        def omr(d):
+            d["tilbud"]["programomraader"]["omraader"][1].append(4)
+        self.krever(f"skole/{V01}.json", omr, "uten antall")
+
+        def faa(d):
+            d["tilbud"]["fag"]["valgfag"] = "x"
+        self.krever(f"skole/{U(1)}.json", faa, "Fagene er «x» når, og bare når")
+
+        def sfo(d):
+            d["tilbud"]["sfo"]["timer"]["heltid"] = 2375
+        self.krever(f"skole/{B01}.json", sfo, "kilden gir 'u'")
+
+        def barn(d):
+            d["tilbud"]["sfo"]["barn"] = 1
+        self.krever(f"skole/{U(1)}.json", barn, "skulle vært 'x'")
+
+    def test_gjennomforing_navn_og_tekster(self):
+        def sett(endring):
+            def endre(d):
+                endring(d["gjennomforing"]["omraader"][0]["tall"]["vfullfort|alle"]["s"][-1])
+            return endre
+        self.krever("fylke/03.json", sett(lambda r: r.__setitem__(1, 83.0)), "SSB har")
+        self.krever("fylke/21.json", lambda d: d.__setitem__("gjennomforing", {"tekster": [], "omraader": []}), "skal være null")
+        self.krever("land.json", lambda d: d["gjennomforing"]["omraader"].clear(), "skal være ['Hele landet']")
+        self.krever(f"skole/{U(1)}.json", lambda d: d.__setitem__("registernavn", "Et annet navn"), "skulle vært")
+        self.krever("sok.json", lambda d: d["registernavn"].__setitem__(U(1), "X skole"), "skal ha registernavnet")
+
+    def test_egne_i_listen_og_landstallet_i_meta(self):
+        def egne(d):
+            d["egne"] = []
+        self.krever("liste/u.json", egne, "mønsteret i oppsett/eier.json")
+        meta = self.b.metafil("0" * 12)
+        meta["ind"]["gsp"]["land"]["10"] = 43.0
+        form = data_kontroll.Formkontroll(self.b)
+        form.fil("meta.json", meta)
+        self.assertTrue(any("landets tall i siste periode" in f for f in form.feil), form.feil)
 
     def test_svarprosent_ved_siden_av_bare_skjermede_tall(self):
         self.krever(f"skole/{U(8)}.json", self.sett("eu.deltakelse|10", GS_SISTE, 80.0), "svarprosenten står åpent")
@@ -1852,7 +2937,7 @@ class TestFormkontroll(unittest.TestCase):
     def test_x_for_et_omraade_uten_grunn(self):
         # I 2022-23 er to enheter i Oslo skjermet, og i 2025-26 ingen: kildens tall skal stå.
         self.krever("kommune/0301.json", self.sett("eu.trivsel|10", "2022-23", "x"), "«x» uten grunn: 2 enheter")
-        self.krever("fylke/50.json", self.sett("eu.trivsel|10", "2025-26", "x"), "«x» uten grunn: 0 enheter")
+        self.krever("kommune/0301.json", self.sett("fravaer.dager|10", "2025-26", "x"), "«x» uten grunn: 1 enheter")
 
     def test_svarprosent_naar_noeyaktig_en_skole_har_skjult_sin(self):
         self.krever("kommune/0301.json", self.sett("eu.deltakelse|10", "2023-24", 84.0), "nøyaktig én skole i området har den som «x»")
@@ -1863,6 +2948,8 @@ class TestFormkontroll(unittest.TestCase):
         self.krever(f"skole/{U(1)}.json", self.sett("laerere.andel|alle", GS_SISTE, 25.0, 4), "regnet av 4 personer")
         self.krever(f"skole/{U(2)}.json", self.sett("laerere.andel|alle", GS_SISTE, "x"), "nevneren er 5")
         self.krever(f"skole/{U(5)}.json", self.sett("np.lesing.fritatt|8", "2021-22", 25.0), "nevneren er 4")
+        self.krever(f"skole/{S01}.json", self.sett("np.lesing.fritatt|8", "2023-24", 0.0), "nevneren er 0")
+        self.krever(f"skole/{U(7)}.json", self.sett("eu.deltakelse|10", "2022-23", "x"), "uten at regelen gir grunn")
         self.krever(f"skole/{U(6)}.json", self.sett("eu.deltakelse|10", "2021-22", 75.0), "regnet av 4 elever")
         self.krever("kommune/0301.json", self.sett("laerere.andel|alle", "2021-22", 25.0, 4), "regnet av 4 personer")
 
@@ -2027,6 +3114,7 @@ class TestSjekkData(unittest.TestCase):
         for sti, nokkel, periode, celle, n in (
                 (f"skole/{U(1)}.json", "laerere.andel|alle", GS_SISTE, 25.0, 4), (f"skole/{U(2)}.json", "laerere.andel|alle", GS_SISTE, "x", None),
                 (f"skole/{U(5)}.json", "np.lesing.fritatt|8", "2021-22", 25.0, None),
+                (f"skole/{S01}.json", "np.lesing.fritatt|8", "2023-24", 0.0, None),
                 (f"skole/{U(6)}.json", "eu.deltakelse|10", "2021-22", 75.0, None),
                 ("kommune/0301.json", "laerere.andel|alle", "2021-22", 25.0, 4)):
             self.assertIn("nevner", self.brudd_etter(sti, TestFormkontroll.sett(nokkel, periode, celle, n)), (sti, nokkel))
@@ -2058,15 +3146,135 @@ class TestSjekkData(unittest.TestCase):
 
         def noen_faa(d):
             d["elever"]["trinn"], d["elever"]["alle"] = {"1": 100, "8": 5}, 105
-        self.assertTrue(any("5 av 105 elever" in t for _, t in self.brudd_etter(f"skole/{U(3)}.json", noen_faa)["samsvar"]))
+        self.assertTrue(any("5 av 105 elever" in t for _, t in self.brudd_etter(f"skole/{U(6)}.json", noen_faa)["samsvar"]))
+        # U03 har et publisert skolebidrag for trinnene og beholder gruppen.
+        self.assertFalse(any("5 av 105 elever" in t for _, t in self.brudd_etter(f"skole/{U(3)}.json", noen_faa)["samsvar"]))
 
     def test_kommunetall_som_roeper_en_skjermet_skole(self):
         brudd = self.brudd_etter("kommune/0301.json", TestFormkontroll.sett("eu.trivsel|10", GS_SISTE, 4.1, 5000))
         self.assertIn("nøyaktig én skole i området", brudd["utledning"][0][1])
 
-    def test_fylkestall_som_roeper_en_lukket_kommune(self):
-        brudd = self.brudd_etter("fylke/50.json", TestFormkontroll.sett("eu.trivsel|10", "2024-25", 4.4, 1100))
-        self.assertIn("nøyaktig én kommune i fylket", brudd["utledning"][0][1])
+    def test_andel_paa_null_over_et_skjermet_tall(self):
+        for fil in ("kommune/0301.json", "fylke/03.json"):
+            brudd = self.brudd_etter(fil, TestFormkontroll.sett("eu.mobbing|10", "2025-26", 0.0, 5000))
+            self.assertIn("2 enheter i området har skjermet tall", brudd["ytter"][0][1])
+        brudd = self.brudd_etter(f"skole/{V01}.json", TestFormkontroll.sett("vsluttet|alle", "2024-25", 0.0, 200))
+        self.assertIn("studieforberedende eller yrkesfag er skjermet", brudd["ytter"][0][1])
+
+    def test_andel_paa_null_finnes_ogsaa_uten_mellomlageret(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel, data in alle_filer(self.ut).items():
+                obj = json.loads(data)
+                if rel == "kommune/0301.json":
+                    TestFormkontroll.sett("eu.mobbing|10", "2025-26", 0.0, 5000)(obj)
+                maal = Path(tmp) / rel
+                maal.parent.mkdir(parents=True, exist_ok=True)
+                maal.write_bytes(bygg_data.til_json(obj))
+            self.assertIn("ytter", self.sjekk(tmp, self.verden.rot / "oppsett", mellomlager=Path(tmp) / "finnes_ikke").brudd)
+
+    def test_noeyaktig_ett_av_tre_lukket(self):
+        brudd = self.brudd_etter("fylke/03.json", TestFormkontroll.sett("vsluttet|alle", VGS_SISTE, 2.5, 5000))
+        self.assertIn("utledning", brudd)
+        brudd = self.brudd_etter(f"skole/{V01}.json", TestFormkontroll.sett("vsluttet.sfb|alle", "2021-22", "s"))
+        self.assertIn("nøyaktig ett av tallene", brudd["delt"][0][1])
+
+    def test_mestringsnivaa(self):
+        def rad(nr, *verdier):
+            def endre(d):
+                d["mestring"]["np.lesing|8"]["s"][nr][1:] = verdier
+            return endre
+        skole = f"skole/{U(1)}.json"
+        for endre, ventet in ((rad(0, ["s", 20.0, 40.0, 20.0, 20.0], None), "En delvis fordeling røper"),
+                              (rad(0, [20.0, 40.0, 20.0, 20.0], 100), "ikke en hel fordeling på 5 nivåer"),
+                              (rad(0, [0.0, 20.0, 40.0, 20.0, 20.0], 100), "men kilden har ['skjermet', 20.0"),
+                              (rad(1, [11.0, 19.0, 40.0, 20.0, 10.0], 100), "men kilden har [10.0"),
+                              (rad(1, "s", None), "men kilden har ['tall'"), (rad(1, [10.0, 20.0, 40.0, 20.0, 10.0], 4), "minst 5")):
+            brudd = self.brudd_etter(skole, endre)
+            self.assertTrue(any(ventet in t for _, t in brudd["mestring"]), (ventet, dict(brudd)))
+        self.assertIn("n-null", self.brudd_etter(skole, rad(0, "s", 100)))
+        brudd = self.brudd_etter("fylke/50.json", rad(1, [12.0, 18.0, 40.0, 20.0, 10.0], 900))
+        self.assertIn("nøyaktig én skole i fylket har skjermet fordeling", brudd["mestring"][0][1])
+
+        def kommune(d):
+            d["mestring"] = {"np.lesing|8": {"s": []}}
+        self.assertIn("form", self.brudd_etter("kommune/0301.json", kommune))
+
+    def test_fag_skal_staa_uten_antall(self):
+        def med_antall(d):
+            d["tilbud"]["fag"]["valgfag"]["har"] = {"Friluftsliv": 3}
+        brudd = self.brudd_etter(f"skole/{U(1)}.json", med_antall)
+        self.assertTrue(any("Fag skal stå uten antall" in t for _, t in brudd["fag"]))
+
+        def mangler(d):
+            d["tilbud"]["fag"]["valgfag"]["ingen"].append("Spansk")
+        self.assertIn("fag", self.brudd_etter(f"skole/{U(1)}.json", mangler))
+
+        def har_ikke(d):
+            d["tilbud"]["fag"]["valgfag"] = {"har": [], "ingen": ["Friluftsliv", "Trafikk"]}
+        self.assertTrue(any("kilden gir ['Friluftsliv']" in t for _, t in self.brudd_etter(f"skole/{U(1)}.json", har_ikke)["fag"]))
+
+    def test_programomraade_med_antall_og_i_en_liste(self):
+        def lite(d):
+            d["tilbud"]["programomraader"]["omraader"][1].append(4)
+        self.assertIn("form", self.brudd_etter(f"skole/{V01}.json", lite))
+
+        def faa(d):
+            d["tilbud"]["fag"]["valgfag"] = "x"
+        self.assertIn("fag", self.brudd_etter(f"skole/{U(1)}.json", faa))
+
+        def kolonne(d):
+            d["kolonner"].append("sfo.pris.heltid|4")
+        brudd = self.brudd_etter("liste/b.json", kolonne)
+        self.assertIn("tilbud", brudd)
+        self.assertIn("nokkel", brudd)
+
+    def test_sfo_feil_og_antall_barn(self):
+        def sett(del_, felt, verdi):
+            def endre(d):
+                if felt:
+                    d["tilbud"]["sfo"][del_][felt] = verdi
+                else:
+                    d["tilbud"]["sfo"][del_] = verdi
+            return endre
+        for endre, ventet in ((sett("timer", "heltid", 2375), "åpenbart feil og skal være «u»"), (sett("timer", "heltid", 5), "åpenbart feil"),
+                              (sett("pris", "deltid4", 44), "kilden gir 'u'"), (sett("pris", "heltid4", 0), "over 0"),
+                              (sett("barn", None, 4), "bare fra 5 barn"), (sett("timer", "deltid", 12), "kilden gir None")):
+            brudd = self.brudd_etter(f"skole/{B01}.json", endre)
+            self.assertTrue(any(ventet in t for _, t in brudd["sfo"]), (ventet, brudd["sfo"]))
+
+        def median(d):
+            d["tilbud"]["sfo"]["pris"]["heltid4"] = [1700, 11]
+        self.assertTrue(any("skolefilene gir [1600, 11]" in t for _, t in self.brudd_etter("land.json", median)["sfo"]))
+
+    def test_gjennomforing_og_tekster(self):
+        def siste(d):
+            d["gjennomforing"]["omraader"][0]["tall"]["vfullfort|alle"]["s"][-1][1] = 83.0
+        self.assertIn("gjennomforing", self.brudd_etter("fylke/50.json", siste))
+        self.assertIn("gjennomforing", self.brudd_etter("land.json", siste))
+        self.assertIn("gjennomforing", self.brudd_etter("fylke/03.json", lambda d: d.__setitem__("gjennomforing", None)))
+        self.assertIn("gjennomforing", self.brudd_etter("fylke/50.json", lambda d: d["gjennomforing"]["tekster"].pop()))
+        self.assertIn("form", self.brudd_etter(f"skole/{U(1)}.json", lambda d: d.__setitem__("gjennomforing", None)))
+        for endre in (lambda d: d["ind"]["gsp"].__setitem__("kilde", "Noe annet."), lambda d: d["ind"]["gsp"]["forbehold"].__setitem__(0, "Ikke vurdert."),
+                      lambda d: d["ind"]["gsp"]["forbehold"].__setitem__(-1, "Ikke vurdert. Tallet vises ikke."),
+                      lambda d: d["ind"]["gsp"]["forbehold"].append("Ikke vurdert."), lambda d: d["fellesForbehold"].clear(),
+                      lambda d: d["tilbud"]["sfo"]["forbehold"].append("Ikke vurdert.")):
+            self.assertIn("tekst", self.brudd_etter("meta.json", endre))
+        self.assertIn("samsvar", self.brudd_etter("sok.json", lambda d: d["registernavn"].__setitem__(U(1), "X skole")))
+
+    def test_egne_i_listene_og_landstallene_i_meta(self):
+        def egne(d):
+            d["egne"] = [U(1)]
+        self.assertIn("egen", self.brudd_etter("liste/u.json", egne))
+
+        def land(d):
+            d["ind"]["gsp"]["land"]["10"] = 43.0
+        self.assertTrue(any("land.json har 42.0" in t for _, t in self.brudd_etter("meta.json", land)["samsvar"]))
+
+    def test_samletall_for_faa_private_skoler_i_et_fylke(self):
+        def privat(d):
+            d["bidrag"] = [{"trinn": "8-10", "utvalg": "priv", "status": "som", "periode": "2024+2025", "v": 0.3, "lav": -0.2, "hoy": 0.8,
+                            "n": 900, "historikk": []}]
+        self.assertTrue(any("bare 0 private skoler" in t for _, t in self.brudd_etter("fylke/03.json", privat)["bidrag"]))
 
     def test_svarprosent_ved_siden_av_bare_skjermede_tall(self):
         brudd = self.brudd_etter(f"skole/{U(8)}.json", TestFormkontroll.sett("eu.deltakelse|10", GS_SISTE, 80.0))
@@ -2111,8 +3319,8 @@ class TestSjekkData(unittest.TestCase):
         self.assertTrue(any("Ola Hansen" in tekst for _, tekst in brudd["9-person"]))
 
 
-DATA = ROT / "nettside" / "data"
-RAPPORT = ROT / "mellomlager" / "rapport" / "bygg.md"
+DATA = Path(os.environ.get("NORSKESKOLER_DATA") or ROT / "nettside" / "data")
+RAPPORT = Path(os.environ.get("NORSKESKOLER_RAPPORT") or ROT / "mellomlager" / "rapport" / "bygg.md")
 
 
 @unittest.skipUnless((DATA / "meta.json").exists(), "nettside/data/ finnes ikke: kjør «python3 -I bygg/bygg_data.py» først")
@@ -2193,8 +3401,8 @@ class TestFilene(unittest.TestCase):
         self.assertEqual(self.celle("land.json", "eu.mobbing|7", "2026-27"), (10.4, 56404))
 
     def test_kommunetall_som_ville_roepet_en_skjermet_skole_vises_ikke(self):
-        # Årdal, mobbing 7. trinn 2026-27: kilden har 6,9 prosent av 58 for kommunen, Tangen skule er den
-        # eneste skjermede skolen. Inderøy, trivsel 10. trinn 2022-23: kilden har 3,8 (74 svar) for kommunen,
+        # Årdal, mobbing 7. trinn 2026-27: kommunens tall er åpent i kilden, og Tangen skule er den
+        # eneste skjermede skolen. Inderøy, trivsel 10. trinn 2022-23: det samme gjelder kommunens tall,
         # og Inderøy ungdomsskole er skjermet.
         self.assertEqual(self.celle("skole/975276252.json", "eu.mobbing|7", "2026-27"), ("s", None))
         self.assertEqual(self.celle("kommune/4643.json", "eu.mobbing|7", "2026-27"), ("x", None))
@@ -2209,20 +3417,213 @@ class TestFilene(unittest.TestCase):
         for fil in ("kommune/0301.json", "fylke/03.json"):
             self.assertEqual(self.celle(fil, "eu.trivsel|7", "2026-27"), (4.2, 6362), fil)
 
+    def test_kommunetall_som_leses_som_skolens_vises_ikke(self):
+        # Vadsø ungdomsskole er den eneste med ungdomstrinn på kommunesiden. Kommunens tall er åpent i kilden. Eid
+        # ungdomsskule i Stad: det samme, og den andre skjermede skolen har så få elever at skolens tall er
+        # nesten kjent.
+        for navn, knr, nokkel, p in (("Vadsø ungdomsskole", "5607", "eu.trivsel|10", "2025-26"),
+                                     ("Eid ungdomsskule", "4649", "eu.arbeidsro|9", "2023-24")):
+            o = next(s["orgnr"] for s in les(DATA, f"kommune/{knr}.json")["skoler"] if s["navn"] == navn)
+            self.assertEqual(self.celle(f"skole/{o}.json", nokkel, p), ("s", None))
+            self.assertEqual(self.celle(f"kommune/{knr}.json", nokkel, p), ("x", None))
+
+    def test_fritatt_og_ikke_deltatt_vises_bare_sammen(self):
+        # Ørland ungdomsskole, lesing på 9. trinn 2026-27: andelen fritatt er åpen i kilden, og andelen som ikke deltok, er skjermet.
+        o = next(s["orgnr"] for s in les(DATA, "kommune/5057.json")["skoler"] if s["navn"].startswith("Ørland ungdomsskole"))
+        self.assertEqual([self.celle(f"skole/{o}.json", f"np.lesing.{x}|9", "2026-27") for x in ("fritatt", "ikke_deltatt")],
+                         [("x", None), ("s", None)])
+        aapne = 0
+        for sti in ("skole", "kommune", "fylke"):
+            for fil in (DATA / sti).glob("*.json"):
+                tall = json.loads(fil.read_bytes())["tall"]
+                for trinn in ("5", "8", "9"):
+                    rad = {}
+                    for nid, post in tall.items():
+                        if nid.endswith((f".fritatt|{trinn}", f".ikke_deltatt|{trinn}")):
+                            for p, c, _ in post["s"]:
+                                rad.setdefault(p, set()).add("t" if regler.er_tall(c) else c)
+                    for p, c in rad.items():
+                        self.assertFalse("t" in c and c & {"s"}, (fil.name, trinn, p))
+                        aapne += "t" in c
+        self.assertGreater(aapne, 1000)
+
     def test_eldre_mobbetall_for_oslo_fylke_foelger_kommunen(self):
         for fil in ("kommune/0301.json", "fylke/03.json"):
             self.assertEqual(self.celle(fil, "eu.mobbing|7", "2022-23"), ("x", None), fil)
             self.assertEqual(self.celle(fil, "eu.mobbing|7", "2026-27"), (10.7, 6362), fil)
 
+    # Kontrolltallene under gjelder uttrekket 26.12.2026 (mellomlager_tillegg/) og er lest for hånd i råfilene eller i
+    # mellomlageret, ikke hentet fra det bygget gir.
+
+    def test_mobbeandel_paa_null_over_skjermede_skoler_vises_ikke(self):
+        # Bykle, 5. trinn 2026-27: kommunens tall er åpent i kilden, og begge skolene er skjermet. Stranda, 8. trinn: det samme.
+        self.assertEqual(self.celle("kommune/4222.json", "eu.mobbing|5", "2026-27"), ("x", None))
+        self.assertEqual(self.celle("kommune/1525.json", "eu.mobbing|8", "2026-27"), ("x", None))
+        # 974558033, Vg2 2026-27: hele trinnet er åpent i kilden, mens studieforberedende og yrkesfag er skjermet.
+        self.assertEqual([self.celle("skole/974558033.json", f"eu.mobbing|vg2{x}", "2026-27") for x in ("", ".SFB", ".YRK")],
+                         [("x", None), ("s", None), ("s", None)])
+
+    def test_fylkestall_med_en_lukket_kommune_vises(self):
+        # Akershus, mobbing på 10. trinn 2026-27: bare én kommune er skjermet, og fylkets tall står åpent i kilden.
+        self.assertEqual(self.celle("fylke/32.json", "eu.mobbing|10", "2026-27"), (8.9, 8062))
+
+    def test_median_for_en_kommune_uten_andre_skoler_med_tall(self):
+        # Inderøy, fravær 10. trinn 2022-23: ingen åpne skoler, så medianen for kommunen er skolens.
+        self.assertEqual(self.celle("kommune/5053.json", "fravaer.dager|10", "2022-23"), ("x", None))
+
+    def test_vanvikan_beholder_ungdomstrinnet(self):
+        d = les(DATA, "skole/974579901.json")
+        self.assertEqual((d["grupper"], d["elever"]["alle"], d["elever"]["trinn"].get("10")), (["b", "u"], 87, 2))
+        p = next(p for p in d["bidrag"] if p["trinn"] == "8-10")
+        self.assertEqual((p["status"], p["v"], p["n"], p["periode"]), ("som", 0.4, 35, "2024+2025"))
+
+    def test_nevneren_er_det_stoerste_av_elevtall_og_svar(self):
+        # 874570052, 7. trinn 2025-26: 4 elever i elevtallet og 16 svar.
+        self.assertEqual(self.celle("skole/874570052.json", "elever|7", "2025-26"), (4, None))
+        self.assertTrue(regler.er_tall(self.celle("skole/874570052.json", "eu.deltakelse|7", "2025-26")[0]))
+        # Botnhamn skole hadde ingen elever på 9. trinn i 2026-27, og hovedtallet for prøven er skjermet.
+        self.assertEqual(self.celle("skole/975285375.json", "np.lesing|9", "2026-27"), ("s", None))
+        self.assertEqual(self.celle("skole/975285375.json", "np.lesing.fritatt|9", "2026-27"), ("x", None))
+
+    def test_ingen_nivaaord_for_sluttet_og_overganger(self):
+        ind = les(DATA, "meta.json")["ind"]
+        for i, post in ind.items():
+            if i.startswith(("vsluttet", "vovergang.")):
+                self.assertEqual((post["nivaa"], post["merke"]), (None, ["ujustert"]), i)
+        self.assertNotIn("vovergang.til_bedrift", ind)
+        for orgnr in ("887664102", "974558033"):
+            for nid, post in les(DATA, f"skole/{orgnr}.json")["tall"].items():
+                if nid.startswith(("vsluttet", "vovergang.")):
+                    self.assertIsNone(post["nv"], (orgnr, nid))
+
+    def test_kontrolltall_delt_paa_yrkesfag_og_studieforberedende(self):
+        # Landet: 47,2 prosent av elevene på Vg2 yrkesfag gikk til opplæring i bedrift i 2025. Sluttet 2025-26: 1,7 prosent på
+        # studieforberedende (117 881 elever) og 5,3 på yrkesfag (77 686).
+        self.assertEqual(self.celle("land.json", "vovergang.yrk.til_bedrift|vg2", "2025")[0], 47.2)
+        self.assertEqual(self.celle("land.json", "vsluttet.sfb|alle", "2025-26"), (1.7, 117881))
+        self.assertEqual(self.celle("land.json", "vsluttet.yrk|alle", "2025-26"), (5.3, 77686))
+        # Tomb: begge delene av vitnemålsfraværet er skjermet, uten antall.
+        tomb = next(rad[0] for rad in les(DATA, "sok.json")["skoler"] if rad[1].startswith("Tomb"))
+        for x in ("sfb", "yrk"):
+            self.assertEqual(self.celle(f"skole/{tomb}.json", f"vfravaer.{x}.vitnemaal.dager_median|alle", "2025-26"), ("s", None))
+
+    def test_kontrolltall_mestringsnivaa(self):
+        # 816691842, regning 8. trinn 2022-23: kilden har tre nivåer åpne og to skjermet. Ingen av dem vises.
+        post = les(DATA, "skole/816691842.json")["mestring"]["np.regning|8"]
+        self.assertEqual(rader(post["s"])["2022-23"], ("s", None))
+        antall = 0
+        for fil in (DATA / "skole").glob("*.json"):
+            for nid, post in json.loads(fil.read_bytes())["mestring"].items():
+                for p, c, n in post["s"]:
+                    self.assertTrue(c in ("s", "g", "x", None) and n is None or len(c) == (3 if nid.endswith("|5") else 5) and n >= 5, (fil.name, nid))
+                    antall += type(c) is list
+        self.assertGreater(antall, 20000)
+        self.assertFalse(any("mestring" in json.loads(f.read_bytes()) for f in (DATA / "kommune").glob("*.json")))
+
+    def test_kontrolltall_enkeltsporsmaal(self):
+        # Ris skole, 10. trinn 2026-27, lest i mellomlager_sporsmal/: arbeidsro 3,7 (188 svar) mot landets 3,5.
+        d = les(DATA, "skole/974590824.json")["tall"]
+        self.assertEqual([d[f"eu.{i}|10"]["s"][-1] for i in ("arbeidsro", "laerer_bryr_seg", "laerer_hjelp", "elevforslag")],
+                         [["2026-27", 3.7, 188], ["2026-27", 3.9, 189], ["2026-27", 3.9, 189], ["2026-27", 3.0, 187]])
+        self.assertEqual([self.celle("land.json", f"eu.arbeidsro|{v}", "2026-27") for v in ("7", "10", "vg1")],
+                         [(3.3, 56417), (3.5, 55004), (3.9, 62730)])
+        ind = les(DATA, "meta.json")["ind"]
+        self.assertEqual([ind[f"eu.{i}"]["rang"] for i in ("arbeidsro", "laerer_bryr_seg", "laerer_hjelp", "elevforslag")],
+                         ["hoved", "flere", "flere", "flere"])
+        self.assertIn("eu.arbeidsro|10", les(DATA, "liste/u.json")["kolonner"])
+        # Læringskultur er 4,9 for skolen i kilden, og arbeidsro er skjermet: da måtte arbeidsro vært minst 4,55.
+        self.assertEqual((self.celle("skole/874624772.json", "eu.laeringskultur|vg2", "2025-26"),
+                          self.celle("skole/874624772.json", "eu.arbeidsro|vg2", "2025-26")), (("x", None), ("s", None)))
+
+    def test_ingen_skjermede_enkeltsporsmaal_er_nesten_kjent(self):
+        # Eget regnestykke på de ferdige filene, uten byggets funksjoner. Alt i hundredeler, så tallene er hele.
+        deler = {"eu.laeringskultur": (3, ["eu.arbeidsro"]), "eu.stotte_laerer": (5, ["eu.laerer_bryr_seg", "eu.laerer_hjelp"]),
+                 "eu.elevdemokrati": (4, ["eu.elevforslag"])}
+        proevd = 0
+        for mappe in ("skole", "kommune", "fylke"):
+            for sti in sorted((DATA / mappe).glob("*.json")):
+                tall = json.loads(sti.read_text(encoding="utf-8"))["tall"]
+                for ind, (antall, spm) in deler.items():
+                    for nid in [n for n in tall if n.split("|")[0] == ind]:
+                        svar = [{r[0]: r[1] for r in tall[f"{i}|{nid.split('|')[1]}"]["s"]} if f"{i}|{nid.split('|')[1]}" in tall else {}
+                                for i in spm]
+                        for p, c, _ in tall[nid]["s"]:
+                            celler = [s.get(p) for s in svar]
+                            if isinstance(c, float) and "s" in celler:
+                                kjent = [round(x * 100) for x in celler if isinstance(x, float)]
+                                ukjent = antall - 1 - len(kjent)
+                                sum_, slakk = round(c * 100) * antall - sum(kjent), 5 * (antall + len(kjent))
+                                bredde = min(500, sum_ - 100 * ukjent + slakk) - max(100, sum_ - 500 * ukjent - slakk)
+                                self.assertGreater(bredde, 60, (sti.name, nid, p))
+                                proevd += 1
+        self.assertGreater(proevd, 5000)
+
+    def test_kontrolltall_gjennomforing(self):
+        # SSBs statistikkside, tabell 1 og 3, elevene som begynte høsten 2019.
+        land = les(DATA, "land.json")["gjennomforing"]["omraader"][0]["tall"]
+        self.assertEqual([land[f"vfullfort|{v}"]["s"][-1] for v in ("alle", "vg1.SFB", "vg1.YRK")],
+                         [["2019", 81.8, 65293], ["2019", 90.8, 35625], ["2019", 71.1, 29668]])
+        siste = {nr: [(o["navn"], o["tall"]["vfullfort|alle"]["s"][-1][1]) for o in les(DATA, f"fylke/{nr}.json")["gjennomforing"]["omraader"]
+                      if o["tall"]["vfullfort|alle"]["s"][-1][0] == "2019"] for nr in ("34", "42", "46", "50", "33")}
+        self.assertEqual(siste["34"], [("Hedmark", 81.5), ("Oppland", 80.8)])
+        self.assertEqual(siste["42"], [("Aust-Agder", 79.5), ("Vest-Agder", 82.5)])
+        self.assertEqual(siste["46"], [("Hordaland", 81.0), ("Sogn og Fjordane", 84.2)])
+        self.assertEqual([[n for n, _ in siste[nr]] for nr in ("50", "33")], [["Trøndelag"], ["Buskerud"]])
+        self.assertIsNone(les(DATA, "fylke/21.json")["gjennomforing"])
+
+    def test_visningsnavnene(self):
+        sok = les(DATA, "sok.json")
+        self.assertEqual(len(sok["registernavn"]), 67)
+        navn = {r[0]: r[1] for r in sok["skoler"]}
+        self.assertEqual((navn["973616870"], sok["registernavn"]["973616870"]),
+                         ("Holmen videregående skole", "Holmen videregående skole skole"))
+        d = les(DATA, "skole/913711793.json")
+        self.assertEqual((d["navn"], d["registernavn"], d["egen"]),
+                         ("Akademiet Norsk restaurantskole (stiftelse)", "Akademiet Norsk restaurantskole Sti", True))
+
+    def test_tekstene_i_meta(self):
+        meta = les(DATA, "meta.json")
+        for ind, post in meta["ind"].items():
+            self.assertLessEqual(len(post["forbehold"]), 3, ind)
+        for ind in ("vkar.nat1007", "vkar.mat1020", "vkar.mat1022", "vkar.mat1024"):
+            post = meta["ind"][f"{ind}.eksamen_muntlig"]
+            self.assertTrue(all("muntlig-praktisk eksamen" in post[f] for f in ("navn", "kort", "forklaring", "nBetyr")), ind)
+        self.assertEqual(sorted(meta["fellesForbehold"]), ["fylker", "vgs"])
+
+    def test_kontrolltall_programomraader_og_sfo(self):
+        # Oslo katedralskole har elever på Språk, samfunnsfag og økonomi Vg2 og på Realfag Vg2. Antallet vises ikke.
+        katta = next(rad[0] for rad in les(DATA, "sok.json")["skoler"] if rad[1] == "Oslo katedralskole")
+        omr = {x[0]: x for x in les(DATA, f"skole/{katta}.json")["tilbud"]["programomraader"]["omraader"]}
+        self.assertEqual(omr["strea2"], ["strea2", "Realfag", "vg2", "st"])
+        self.assertIn("stssa2", omr)
+        # Fagene vises bare for skoler med minst 5 elever på 8.–10. trinn.
+        faa = 0
+        for fil in (DATA / "skole").glob("*.json"):
+            d = json.loads(fil.read_bytes())
+            fag, trinn = d["tilbud"]["fag"], d["elever"]["trinn"]
+            if fag and trinn:
+                liten = sum(trinn.get(x, 0) for x in ("8", "9", "10")) < 5
+                faa += liten
+                self.assertEqual({"x"} if liten else set(), {x for x in map(str, fag.values()) if x == "x"}, fil.name)
+        self.assertGreater(faa, 10)
+        # 974565285 står med 2 375 timer i uken i kilden, og 975286312 med 44 kroner for deltidsplass.
+        self.assertEqual(les(DATA, "skole/974565285.json")["tilbud"]["sfo"]["timer"]["heltid"], "u")
+        self.assertEqual(les(DATA, "skole/975286312.json")["tilbud"]["sfo"]["pris"]["deltid4"], "u")
+
+    def test_samletall_for_private_skoler_i_fylkene(self):
+        # Finnmark har to private skoler med side og grunnskole.
+        self.assertEqual({p["utvalg"] for p in les(DATA, "fylke/56.json")["bidrag"]}, {"off"})
+        self.assertIn("priv", {p["utvalg"] for p in les(DATA, "fylke/03.json")["bidrag"]})
+
     def test_svarprosenten_for_en_kommune_med_en_skole_som_ikke_viser_sin(self):
-        # Sande, 7. trinn 2026-27: kilden har 100,0 prosent for kommunen. Bare Kvamsøy viser ikke svarprosenten.
+        # Sande, 7. trinn 2026-27: kommunens tall er åpent i kilden. Bare Kvamsøy viser ikke svarprosenten.
         skjult = [s["orgnr"] for s in les(DATA, "kommune/1514.json")["skoler"]
                   if self.celle(f"skole/{s['orgnr']}.json", "eu.deltakelse|7", "2026-27")[0] == "x"]
         self.assertEqual(skjult, ["975277372"])
         self.assertEqual(self.celle("kommune/1514.json", "eu.deltakelse|7", "2026-27"), ("x", None))
 
     def test_andeler_med_under_5_i_nevneren_vises_ikke(self):
-        # Kilden har andelen fritatt 0,0 på 5. trinn for Discovery International School, som hadde 2 elever på trinnet i
+        # Kilden viser andelen fritatt på 5. trinn for Discovery International School, som hadde 2 elever på trinnet i
         # 2022-23.
         self.assertEqual(self.celle("skole/822126782.json", "elever|5", "2022-23"), (2, None))
         self.assertEqual(self.celle("skole/822126782.json", "np.lesing.fritatt|5", "2022-23"), ("x", None))
@@ -2254,7 +3655,7 @@ class TestFilene(unittest.TestCase):
 
     def test_svarprosenten_vises_ikke_ved_siden_av_bare_skjermede_tall(self):
         # Hjuksebø montessoriskole, 7. trinn: trivsel og mobbing er skjermet i 2021-22 og 2026-27.
-        # Kilden har svarprosenten 100,0 og 85,7 de to årene.
+        # Kilden viser svarprosenten begge årene.
         for periode in ("2021-22", "2026-27"):
             self.assertEqual(self.celle("skole/811801402.json", "eu.trivsel|7", periode), ("s", None))
             self.assertEqual(self.celle("skole/811801402.json", "eu.deltakelse|7", periode), ("x", None))
@@ -2288,15 +3689,15 @@ class TestFilene(unittest.TestCase):
                          "Skoler med barnetrinn og 100–299 elever, i kommuner Statistisk sentralbyrå regner som "
                          "sammenlignbare med Herøy i Møre og Romsdal (KOSTRA-gruppe 1)")
         self.assertEqual(les(DATA, "skole/974590824.json")["like"]["u"]["regel"],
-                         "Skoler med ungdomstrinn og 300 elever eller flere, i Oslo, som er eneste kommune i "
-                         "KOSTRA-gruppe 13 hos Statistisk sentralbyrå")
+                         "Skoler med ungdomstrinn og 300 elever eller flere, i Oslo")
 
     def test_enhetene_i_ta_med_har_side_og_enhetene_i_utelat_har_ikke(self):
         ta_med = les(ROT / "oppsett", "ta_med.json")["enheter"]
         utelat = les(ROT / "oppsett", "utelat.json")["enheter"]
         for orgnr in ("921181183", "979200293", "875271342", "974565293", "975278042"):
             self.assertIn(orgnr, ta_med)
-        for orgnr in ("930724785", "914169445", "888466762", "934337913", "922863679", "975300978", "912457192", "986536817"):
+        for orgnr in ("930724785", "914169445", "888466762", "934337913", "922863679", "975300978", "912457192", "986536817",
+                      "974598892", "974598469"):
             self.assertIn(orgnr, utelat)
         i_sok = {rad[0] for rad in les(DATA, "sok.json")["skoler"]}
         for orgnr in ta_med:

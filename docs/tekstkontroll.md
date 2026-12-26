@@ -334,7 +334,7 @@ Tall, datoer, eiertekst, kildeliste, perioder og forbehold hentes fra META når 
 | Prøveversjon | Første utgave er en prøveversjon, og tallene kan inneholde feil | B1, META `proveversjon` | belagt |
 | Prøveversjon | Tallene oppdateres ikke av seg selv. Fast, automatisk henting er ikke avtalt | B2 | belagt |
 | Prøveversjon | Sidene ber søkemotorer om ikke å vise dem | B1 (`noindex, nofollow` på alle sider) | belagt |
-| Kilder | Alle tallene om skolene kommer fra Utdanningsdirektoratet. Skoleregisteret er eneste kilde for hvilke skoler som finnes, navn, sted og eier. Elevundersøkelsen fra eksporttjenesten. Resten i ett uttrekk fra statistikkbanken | B2, META `kilder`, kildeteksten ved hvert tall i META | belagt |
+| Kilder | Alle tallene om skolene kommer fra Utdanningsdirektoratet. Skoleregisteret er eneste kilde for hvilke skoler som finnes, navn, sted og eier. Elevundersøkelsen fra eksporttjenesten. Resten i to enkeltuttrekk fra statistikkbanken, 25.12. og 26.12.2026 | B2, META `kilder`, kildeteksten ved hvert tall i META | belagt |
 | Kilder | Kommuner og fylker følger Kartverkets inndeling | META `kilder`, `hent/hent_kommuner.py` | belagt |
 | Kilder | Udir legger dataene ut under NLOD og ber om kildelinjen «Inneholder data under NLOD, tilgjengeliggjort på data.udir.no» | VILKÅR (ordrett fra Udirs vilkår) | belagt |
 | Kilder | Skoleregisteret og statistikkbanken står på data.norge.no med lisensen NLOD 2.0 | VILKÅR | belagt |
@@ -343,8 +343,8 @@ Tall, datoer, eiertekst, kildeliste, perioder og forbehold hentes fra META når 
 | Kilder | Lisensene krever at vi sier fra når tallene er bearbeidet | VILKÅR (NLOD 2.0 og CC BY 4.0) | belagt |
 | Kilder | Utdanningsdirektoratet, Statistisk sentralbyrå og Kartverket har ikke vært med på å lage nettstedet, og anbefaler det ikke | B2 («Udirs navn og logo brukes ikke til å anbefale nettstedet»). At de ikke har vært med, følger av hvordan arbeidet er gjort, og står ikke i noen kilde | **ny påstand**, se punkt 4.1 |
 | Det vi har regnet ut | Tall for kommuner, fylker og landet er kildens egne. Ingen egne snitt over flere år. Ingen rangering | B5 | belagt |
-| Det vi har regnet ut | Reglene for ordene mot landet, med grensene 1,96 standardfeil, 0,2 og 2 prosentpoeng, og minst 20 elever eller svar | B5, DK | belagt |
-| Det vi har regnet ut | Landets andel brukes for at en skole der ingen har sluttet, ikke skal få et ord bare fordi den har få elever | B5 (ordrett begrunnelse) | belagt |
+| Det vi har regnet ut | Reglene for ordene mot landet, med grensene 1,96 standardfeil, 0,3 og 2 prosentpoeng, eksakt binomisk prøving for mobbing, og minst 20 elever eller svar | B5, DK | belagt |
+| Det vi har regnet ut | Sluttet og overgang får ikke ord, fordi tallene også henger sammen med hvilke utdanningsprogram skolen har, og hvem som går der | B5 | belagt |
 | Det vi har regnet ut | Grunnskolepoeng, karakterer, fravær og lærertetthet får ikke ord, fordi usikkerheten ikke er kjent | B5 | belagt |
 | Det vi har regnet ut | Streken går fra 10. til 90. prosentil med medianen. Bare skoler med side og tall, og minst 20 bak tallet der antallet finnes. Ingen fordeling under 10 skoler | B5, DK | belagt |
 | Det vi har regnet ut | Skoler av samme type og størrelse: gruppene, størrelsesbåndene, KOSTRA-gruppe eller programtilbud, og hvordan regelen utvides | B4, DK | belagt |
@@ -496,7 +496,7 @@ META `bidrag.forbehold` har åtte forbehold i samme stil. Nummer tre er antakels
 
 ### 7.4 Kommentarfunksjonen
 
-Panelet heter «Kommentarer til utkastet», og oppsettet har versjonen «utkast-1». Filene skal stå uendret i prøveversjonen (B1), så dette er ikke rettet. «Om tallene» viser til knappen «Kommentarer» øverst på siden.
+Rettet 26.12.2026: Panelet heter nå «Kommentarer og feilmeldinger», og oppsettet har versjonen «prove-1». «Om tallene» viser til knappen «Kommentarer» øverst på siden.
 
 ## 8. Det som ikke lot seg belegge
 
@@ -529,8 +529,86 @@ Tre kontrollører gikk gjennom de ferdige sidene. Tekstene under er nye eller om
 | Celler som ikke vises | «Vi viser ikke mobbetall for skoler og kommuner før 2023-24, fordi Utdanningsdirektoratet skjermet dem på en annen måte», og regelen om tall som ville røpet noe skjermet | B5, `bygg/bygg_data.py` | belagt |
 | Skjermede tall | «Et skjermet tall sier ikke noe om skolen.» | Forbeholdet for mobbing i META | belagt |
 | Listene | «Tallene henger også sammen med hvem som går på skolen, og er ikke justert for det.» | B6 | belagt |
-| Listene, Elevundersøkelsen | «Kilden oppgir tallet med én desimal. Vi regner ikke en forskjell på under 0,2 som en forskjell fra landet.» | B5 | belagt |
+| Listene, Elevundersøkelsen | «Kilden oppgir tallet med én desimal. Vi regner ikke en forskjell på under 0,3 som en forskjell fra landet.» | B5 | belagt |
 | «Om tallene», skolebidrag | Vilkåret om 20 elever er direktoratets eget og offentlige, og er ikke skjerming | OMSTAT-B | belagt |
 | Skolesiden, kommune, fylke, sammenligning | «Skolebidraget henger også sammen med elevgrunnlag og landsdel.» | Bare B6 | **står fortsatt uten kilde.** Eieren må endre B6 før den kan strykes |
 
 Forslag til nye forbehold (punkt 6 og 7) er ikke tatt inn. De må endres der bygget henter dem.
+
+## 10. De ferdige tekstene i `oppsett/tekster.json` (26.12.2026)
+
+Tekstene ved tallene er skrevet på nytt for foreldre, og en uavhengig kontroll har lest dem. Forslagene i punkt 6 og 7 er tatt inn der ikke annet står. Kildene under er lest av den som skrev eller kontrollerte teksten, og er ikke åpnet på nytt i byggearbeidet.
+
+| Tekst | Bygger på | Dom |
+|---|---|---|
+| Eksamen i NAT1007, MAT1020, MAT1022 og MAT1024 er «muntlig-praktisk eksamen» | Utdanningsdirektoratets fagkoderegister, `data.udir.no/kl06/v201906/fagkoder/` | belagt |
+| Matematikk 1P og 1T: «Faget er et fellesfag på studieforberedende.» | Fagkoderegisteret («Matematikk 1P/1T studieforberedende utdanningsprogram») | belagt. Erstatter antakelsen i punkt 6 rad i |
+| Matematikk 2P: «Faget er et fellesfag i videregående. Vi regner det til studieforberedende, men det står ikke uttrykkelig hos Utdanningsdirektoratet.» | Fagkoderegisteret sier fellesfag, men ikke hvilket program | belagt, og resten er merket som vår antakelse |
+| Svaralternativene i de fire enkeltspørsmålene («Helt uenig» til «Helt enig» og de andre) | Wendelborg og Utmo: «Elevundersøkelsen 2021», NTNU Samfunnsforskning 2022, tabell 7.1, 11.1 og 14.1 | belagt for 2021-22. For senere år bygger det på at kode, ordlyd og skala er de samme |
+| «Spørsmålet er ett av tre bak tallet for læringskultur» og lignende | Kildens egen kobling, lik på hver rad i alle år | belagt |
+| «Fra 2023-24 har nesten alle elevene som har standpunktkarakter i faget, også eksamenskarakter» (norsk hovedmål) | Tallene: 8 989 av 32 777 i 2022-23, og nesten alle i årene etter | belagt |
+| «Alle eksamenstallene for faget er skjermet dette året» | Mellomlageret | belagt |
+| Elever ute av videregående: «også utvekslingselever på skoler som fylkeskommunen ikke har avtale med» | Utdanningsdirektoratets side om overganger | belagt |
+| Gjennomføring: hvem som er fulgt, hvor lenge, vanlig tid, støylegging og grensene for fylkene | Statistisk sentralbyrås statistikkside og «Om statistikken» for tabell 14867 | belagt |
+| «Vi har regnet andelen ut» (fullførte videregående) | Regnet av SSBs antall. 17 av 18 landstall er like SSBs egen artikkel, og det siste er omtalt ved tallet | belagt |
+| «Noen kommuner har byttet fylke rundt 2019 og 2020: …» | Kommuneregisteret og kommunehistorikken | belagt |
+| Fylkets og landets tall i videregående omfatter også voksenopplæring, nettskoler, eksamenskontor og privatister | Enhetene i statistikkbankens uttrekk | belagt. Står på «Om tallene» og i `fellesForbehold` i `meta.json` |
+
+Fortsatt ikke belagt: hva kilden legger i «omvalg». At nivået på usikkerheten i nasjonale prøver er 95 prosent, er ikke bekreftet hos Utdanningsdirektoratet og står derfor ikke i tekstene.
+
+## 11. Nye tekster på kommunesiden, fylkessiden, listene, sammenligningen, forsiden og «Om tallene» (26.12.2026)
+
+Ingen nye nettsider er åpnet for dette punktet. Påstandene er holdt mot beslutningene, datakontrakten, datafilene og kildene i punkt 1 og 10.
+Tekster som hentes ferdige fra `meta.json` og fylkesfilene, er vurdert i `oppsett/tekster.json` og ikke ført opp her.
+
+| Hvor | Ny tekst (forkortet) | Bygger på | Dom |
+|---|---|---|---|
+| Alle sider, forsiden, «Om tallene» | «Tallene er hentet fra offentlige kilder 25. og 26.12.2026» | META `kilder[].hentet`, B2 | belagt |
+| Lister, kommune, fylke | «Eies av Akademiet, som også eier norskeskoler.no» på raden | B1, `oppsett/eier.json`, feltene `egne` og `egen` | belagt |
+| Lister | Akademiets skoler «står der etter de samme reglene som alle andre» | B1, `side-lister.js`: samme utvalg, grense og sortering for alle | belagt |
+| Lister | «Skolens bidrag, mestringsnivå, fag, programområder og SFO har ingen lister» | B6, B7, DK punkt 8 | belagt |
+| Fylke, «Om tallene» | «Tallene for hvor mange som fullførte videregående, er fra Statistisk sentralbyrå … Kilden har ikke tall for den enkelte skolen.» | B7, forbeholdet i META `gjennomforing` («i denne tabellen») | belagt for tabell 14867 |
+| Fylke, sammenligning, «Om tallene» | «Strek (–) … betyr at kilden ikke har tall for slike elever ved skolen. Det gjelder blant annet skoler uten yrkesfag.» | Datafilene: tallet er tomt, B7 | belagt. Vi sier ikke at skolen mangler yrkesfag |
+| Kommune, fylke, sammenligning | «Vises ikke» betyr at kilden har et tall som vi har valgt å ikke vise | DK punkt 1 | belagt |
+| Fylke | «Ved de nasjonale prøvene står også hvor stor del av elevene som er på hvert mestringsnivå» | Fylkesfilene, B7 | belagt |
+| Forsiden | «Tallene for kommuner, fylker og landet er fra Utdanningsdirektoratet og Statistisk sentralbyrå. Vi regner dem aldri ut som snitt av skolene.» | B2, B5 | belagt. Andelen som fullførte, er regnet av SSBs antall, og det står ved tallet |
+| «Om tallene», kilder | Hva de to uttrekkene fra statistikkbanken inneholder, og hvilke fire enkeltspørsmål som vises | B2 | belagt |
+| «Om tallene», kilder | Tallene fra Statistisk sentralbyrå har lisensen CC BY 4.0, og kilden er tabell 14867 | B2, VILKÅR, META | belagt |
+| «Om tallene», nivåord | «Kilden oppgir tallene med bare én desimal, så en forskjell på 0,2 kan i virkeligheten være litt over 0,1.» | B5 | belagt |
+| «Om tallene», nivåord | Hvordan mobbetallene prøves, og at antallet som svarte på undersøkelsen brukes | B5, DK, `nBetyr` for mobbing i META | belagt |
+| «Om tallene», grupper | Under 10 elever på trinnene og under 10 prosent av elevene: skolen regnes ikke med i gruppen. «Begge» krever minst 10 prosent på hver del | B4 | belagt |
+| «Om tallene», åpenbart gale tall | Grensene for timer og pris i SFO, og at regelen om pris bare brukes for offentlige skoler | B7, `bygg/les_sb_tillegg.py` | belagt. Det siste følger av koden og av ordlyden «de andre offentlige skolene» i B7 |
+| «Om tallene», SFO | Den midterste verdien er vår beregning, og vises ikke for prisen på 1.–3. trinn | B7, DK punkt 7 | belagt |
+| «Om tallene», få personer | Hvilke andeler regelen om færre enn 5 personer gjelder | B5 | belagt |
+| «Om tallene», mobbetall | Oslo følger regelen for kommuner, fordi fylket bare har én kommune | B5 | belagt |
+| «Om tallene», gjennomføring | Hvem som er fulgt, årskullene, fylkene, og at tallene er endret litt av hensyn til personvern | B7, META `gjennomforing`, punkt 10 | belagt |
+| «Om tallene», gjennomføring | «For hele landet er tallene like dem Statistisk sentralbyrå selv har skrevet om, med ett unntak … 82,0 prosent, og vi får 82,1» | Punkt 10 (17 av 18 landstall), META | belagt |
+| «Om tallene», skjerming | Er noe av fordelingen på mestringsnivå skjermet, vises ingenting av den. Er begge deler skjermet, står «Skjermet» ved begge | B7, DK | belagt |
+| «Om tallene», det som ikke finnes | Fagene vises uten antall. «Kilden skjermer ikke små tall her, og det kan være svært få elever bak dem.» | B7 | belagt |
+| «Om tallene», det som ikke finnes | «Tallene vi har hentet fra statistikkbanken, gjelder skolen, fylket og landet» i videregående. Heller ikke Elevundersøkelsen for videregående vises for kommunen | Datafilene: ingen av de 357 kommunefilene har tall for videregående | belagt for tallene vi har hentet |
+| «Om tallene», skoler med side | Grunnskoler drevet av fylkeskommunen, skoler uten godkjenning, alternative opplæringssteder, kravet om tall for 2026-27, og navn som er rettet | B3 | belagt |
+| «Om tallene», brudd | Sluttet fra 2018-19, norsk eksamen 2022-23 og medier og kommunikasjon fra 2016 | Forbeholdene for enkeltår i META | belagt |
+| Kommentarpanelet | «Ikke skriv om enkeltelever eller andre personer.» | En oppfordring, ikke en påstand | ikke aktuelt |
+
+## 12. Tekster endret i sluttrunden (26.12.2026)
+
+Ingen nye kilder er lest. Tekstene under er enten egne regler, omskrivinger av påstander som er belagt lenger opp, eller råd om å spørre skolen.
+
+| Sted | Ny tekst | Grunnlag | Dom |
+|---|---|---|---|
+| Skolens bidrag, grunnlaget | Samme opplysninger som før, i ny rekkefølge. «Hele området ligger over landsgjennomsnittet, som er 0. Derfor står det «Over forventet».» | B6, og grensene i datafilene. Setningen følger av status i filen | belagt |
+| Skolens bidrag, forbeholdet | «Det kan ikke brukes til å si at den ene skolen er bedre enn den andre, eller at en skole er blitt bedre eller dårligere.» | Omskriving av Utdanningsdirektoratets setning om at intervallene gjelder mot landsgjennomsnittet, «ikke opp mot andre skoler eller på tvers av år» | belagt |
+| Skolens bidrag, grunnlaget | «Tallene er rundet av, så regnestykket kan avvike med 0,1.» | Tre tall med én desimal: summen av avrundingene er høyst 0,15, så forskjellen i det som vises, er høyst 0,1 | belagt |
+| Kort oversikt, Trivsel og læringsmiljø | «Tallene er ikke justert for hvem som går på skolen.» | B7 | belagt |
+| Lister | «Små skoler havner oftere øverst og nederst, fordi få elever gir større utslag.» | Følger av at usikkerheten i et snitt øker når antallet er lite | belagt |
+| Mobbing, streken | «Skoler med skjermet tall er ikke med, så streken viser ikke alle skolene.» | DK, «Fordeling» | belagt |
+| SFO | «Skolen har oppgitt like mange timer for heltid og deltid. Spør skolen hva som gjelder.» og «Prisen for 1.–3. trinn er svært lav. Skolen kan ha regnet den på en annen måte enn andre skoler. Spør skolen hva du må betale.» | Tallene i datafilene. Vi sier ikke hvorfor. Retten til gratis timer i SFO er **ikke** kontrollert mot kilde, og er derfor ikke nevnt | belagt |
+| Fag | «Vi viser ikke fagene når svært få elever går på trinnene.» | B7 | egen regel |
+| Programområder | «Vi viser ikke hvor mange elever det er på hvert område. Elevtallet på hvert utdanningsprogram står under «Elever og lærere».» | B7 | egen regel |
+| Forbehold for kommuner og fylker | «Tall for kommuner og fylker vises ikke når de kunne røpet et skjermet tall for en skole.» | B5 | egen regel |
+| Fritatt og ikke deltatt | «Andelen vises ikke når den kunne røpet en skjermet andel for samme trinn. Den vises heller ikke når den gjelder færre enn 5 elever på trinnet.» | B5. Femgrensen er vår egen regel for andeler, ikke grensen for skjerming, og står i en egen setning | egen regel |
+| Studieforberedende og yrkesfag | «Kan ikke andelen for den ene av studieforberedende og yrkesfag vises, vises heller ikke den andre. Ellers kunne den regnes ut.» | B5 | egen regel |
+| Matematikk 2P | Setningen om at faget regnes til studieforberedende, er strøket på siden. Antakelsen er vår: fagkoderegisteret sier fellesfag, men ikke hvilket program | Punkt 10 | strøket |
+| Lærertetthet, gruppestørrelse 1 | «Kilden har to slike tall, og vi har ikke funnet noen forklaring på forskjellen. Bruk helst tallet for ordinær undervisning.» | Punkt 2.3 | belagt |
+| Lærere, 0 | «Når kilden ikke oppgir noen slike lærere ved en skole som har lærere, viser vi 0.» | Punkt 6 c | belagt |
+| Gjennomføring, 2018 | Forskjellen mellom 82,0 og 82,1 prosent står nå bare på «Om tallene» | Punkt 10 | flyttet |

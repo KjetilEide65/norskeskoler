@@ -83,7 +83,7 @@ button { cursor: pointer; }
 .seksjon--tett { padding-block: 48px; }
 .seksjon--flate { background: var(--flate); border-block: 1px solid var(--linje-2); }
 .seksjon--mork { background: var(--blekk); color: #fff; }
-@media (max-width: 720px) { .seksjon { padding-block: 48px; } .seksjon--tett { padding-block: 36px; } body { font-size: 16px; } .ramme { padding: 0 18px; } }
+@media (max-width: 720px) { .seksjon { padding-block: 48px; } .seksjon--tett { padding-block: 36px; } body { font-size: 16px; } .ramme { padding-left: 18px; padding-right: 18px; } }
 
 .overlinje { font-size: .78rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--blekk-3); }
 .ingress { font-size: 1.18rem; line-height: 1.55; color: var(--blekk-2); max-width: 46em; }
@@ -103,8 +103,9 @@ button { cursor: pointer; }
 .prove__inn { max-width: var(--bredde); margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
 .prove__merke { background: var(--utkast); color: #1B1300; font-weight: 700; letter-spacing: .08em; font-size: .7rem; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; flex: none; }
 .prove__tekst { flex: 1 1 240px; min-width: 0; color: #E8EDF4; }
-.prove__km { background: var(--utkast); color: #1B1300; border: 0; font-weight: 650; padding: 6px 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 7px; flex: none; margin-left: auto; }
+.prove__km { background: var(--utkast); color: #1B1300; border: 0; font-weight: 650; min-height: 44px; padding: 6px 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 7px; flex: none; margin-left: auto; }
 .prove__km:hover { background: #FFD772; }
+.prove__km .km-antall[hidden] { display: none; }
 .prove__km .km-antall { background: #1B1300; color: var(--utkast); border-radius: 99px; min-width: 20px; height: 20px; padding: 0 6px; font-size: .72rem; display: inline-grid; place-items: center; }
 .prove__km .km-usendt { background: #7A1F1F; color: #fff; border-radius: 99px; padding: 2px 8px; font-size: .72rem; font-weight: 650; white-space: nowrap; }
 .prove :focus-visible { outline-color: var(--utkast); }
@@ -283,7 +284,7 @@ a:hover .pil::after, a.pil:hover::after { transform: translateX(3px); }
 .delkort { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--r-l); padding: 6px 26px 10px; box-shadow: var(--skygge-1); margin-top: 16px; }
 .delkort__gruppe { font-size: .82rem; letter-spacing: .07em; text-transform: uppercase; color: var(--blekk-2); font-weight: 650; padding-top: 18px; }
 .delkort > .forklaring { margin: 14px 0 6px; }
-@media (max-width: 620px) { .delkort { padding: 4px 16px 8px; } .skoleinnhold > section { padding: 32px 0; } }
+@media (max-width: 620px) { .delkort { padding: 4px 16px 8px; } .skoleinnhold > section { padding: 26px 0; } .del { margin-top: 30px; } }
 
 /* Ett tall: navn, verdi, periode og antall, nivåord, sammenligning og fordeling */
 .tallkort { padding: 22px 0; border-top: 1px solid var(--linje-2); }
@@ -293,12 +294,18 @@ a:hover .pil::after, a.pil:hover::after { transform: translateX(3px); }
 .tallkort__variant { font-weight: 400; color: var(--blekk-3); font-size: .86rem; margin-left: 6px; white-space: nowrap; }
 .tallkort__kropp { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); gap: 14px 40px; margin-top: 8px; align-items: start; }
 @media (max-width: 800px) { .tallkort__kropp { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 620px) { .tallkort { padding: 17px 0; } }
 .tallkort__verdi { font-family: var(--serif); font-weight: 600; font-size: 2.3rem; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
 .tallkort__verdi--tekst { font-family: var(--sans); font-size: 1rem; line-height: 1.45; letter-spacing: 0; font-weight: 600; color: var(--blekk-2); padding: 6px 0 2px; }
 .tallkort__om { font-size: .86rem; color: var(--blekk-2); margin-top: 4px; }
 .tallkort__om + .tallkort__om { margin-top: 1px; }
 .tallkort__faa { display: inline-block; margin-top: 8px; font-size: .84rem; background: #FFF6DD; color: #5A4300; border: 1px solid #EBD9A0; border-radius: var(--r-s); padding: 3px 9px; }
+.tallkort__svar { font-size: .92rem; color: var(--blekk-2); padding: 14px 0; border-bottom: 1px solid var(--linje-2); }
+.tallkort__svar details.mer { margin-top: 0; }
+.tallkort__svar b { color: var(--blekk); font-weight: 600; }
+.tallkort__svar + .tallkort, .delkort > .tallkort__svar + .tomliste { border-top: 0; }
 .tallkort__smaa { margin: 10px 0 0; padding: 0; list-style: none; font-size: .84rem; color: var(--blekk-2); display: grid; gap: 2px; }
+.tallkort__smaa .tallkort__grunn { font-size: .8rem; color: var(--blekk-3); }
 .tallkort__smaa b { font-weight: 600; color: var(--blekk); }
 .tallkort__sml { display: grid; gap: 14px; min-width: 0; }
 .tallkort--tom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; align-items: baseline; padding: 14px 0; }
@@ -318,13 +325,89 @@ details.flere[open] > summary { margin-bottom: 6px; }
 .flere__tabell + .flere__tabell { margin-top: 26px; }
 .flere__tabell h5 { margin-bottom: 8px; }
 
-/* Oversikten øverst på skolesiden: ett tall per rad, med lenke til kortet lenger ned */
-.oversikt__grupper { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; margin-top: 16px; align-items: start; }
+/* Hovedtall uten tall for skolen: grunnen én gang, og én linje per tall som kan åpnes */
+.tomliste { padding: 14px 0; border-top: 1px solid var(--linje-2); font-size: .92rem; color: var(--blekk-2); }
+.tomliste:first-child, .delkort__gruppe + .tomliste { border-top: 0; }
+.tomliste details.mer { margin-top: 2px; }
+.tomliste p + details.mer { margin-top: 6px; }
+.tomliste summary .dempet { font-weight: 400; font-size: .86rem; margin-left: 4px; }
+
+/* Oversikten øverst på skolesiden: skolen og landet, ett tall per rad, med lenke til tallet lenger ned */
+.oversikt__grupper { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 20px; margin-top: 16px; align-items: start; }
 .oversikt__grupper > div { min-width: 0; }
+.oversikt__grupper > div:only-child { max-width: 860px; }
 .oversikt h3 { font-size: 1rem; margin-bottom: 8px; }
+.oversikt .mottabell tr[data-nokkel] { cursor: pointer; }
+.oversikt .mottabell tr[data-nokkel]:hover > * { background: var(--merke-lysere); }
 .oversikt .tabell th[scope="row"] a { font-weight: 600; color: var(--merke); text-decoration: underline; text-underline-offset: 3px; }
-.oversikt .tabell td:last-child { font-size: .86rem; }
-.oversikt .tabell .celle--tall { white-space: nowrap; }
+/* Skolen og landet side om side (oversikten, og tall som hører under et annet tall) */
+.mottabell { table-layout: fixed; }
+.mottabell thead th { width: 23%; }
+.mottabell thead th:first-child { width: auto; }
+.mottabell thead th:nth-child(2) { width: 17%; }
+.mottabell--uten .mottabell__ord { display: none; }
+.mottabell td.mottabell__ord { font-size: .86rem; }
+.mottabell td + td .celle__v { font-weight: 500; }
+.under { margin-top: 16px; max-width: 760px; }
+.under__tittel, .mestring__tittel { font-size: .88rem; font-weight: 650; margin-bottom: 6px; }
+.mestring__tittel .dempet { font-weight: 400; }
+@media (max-width: 620px) {
+  .mottabell, .mottabell > thead, .mottabell > tbody { display: block; }
+  .mottabell > thead > tr, .mottabell > tbody > tr:not(.gruppeskille) { display: grid; grid-template-columns: minmax(0, 1fr) 72px 84px; column-gap: 4px; border-bottom: 1px solid var(--linje-2); padding: 7px 10px; }
+  .mottabell > thead > tr { background: var(--papir); border-bottom-color: var(--linje); }
+  .mottabell > thead th { background: none; }
+  .tabell.mottabell > thead > tr > *, .tabell.mottabell > tbody > tr:not(.gruppeskille) > * { display: block; width: auto; border: 0; padding: 0; min-width: 0; }
+  .mottabell > thead th.mottabell__ord { display: none; }
+  .mottabell > tbody:last-child > tr:last-child { border-bottom: 0; }
+  .mottabell > tbody > tr:not(.gruppeskille) > td.mottabell__ord { grid-column: 1 / -1; color: var(--blekk-2); font-size: .84rem; line-height: 1.35; }
+  .mottabell > tbody > tr:not(.gruppeskille) > td.mottabell__ord:empty { display: none; }
+  .mottabell > tbody > tr.gruppeskille, .mottabell > tbody > tr.gruppeskille > th { display: block; }
+  .mottabell .celle__n { font-size: .77rem; letter-spacing: -.01em; }
+  .under .mottabell tbody th { font-size: .86rem; }
+  /* Hele raden er trykkflaten på små skjermer. */
+  .oversikt .mottabell tr[data-nokkel] { position: relative; min-height: 46px; }
+  .oversikt .mottabell tr[data-nokkel] th a::after { content: ""; position: absolute; inset: 0; }
+}
+
+/* Mestringsnivå: skolens stripe med landets rett under, og tallene i tabellen. Fem trinn av samme blåfarge, prøvd for fargesvake. */
+.mestring { margin-top: 16px; max-width: 760px; }
+.mestring__rad { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; align-items: center; font-size: .84rem; margin-top: 4px; }
+.mestring__stripe { display: flex; gap: 2px; height: 16px; }
+.nivaa { display: block; min-width: 2px; }
+.mestring__stripe .nivaa { flex-basis: 0; }
+.mestring__stripe .nivaa:first-child { border-radius: 4px 0 0 4px; } .mestring__stripe .nivaa:last-child { border-radius: 0 4px 4px 0; }
+.nivaa--1 { background: #93B2DC; } .nivaa--2 { background: #6A92CC; } .nivaa--3 { background: #4270B5; } .nivaa--4 { background: #1B4B8F; } .nivaa--5 { background: #0C2446; }
+.nivaa--nokkel { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.mestring .tabellrulle { margin-top: 8px; }
+.tabell.mestring__tabell th, .tabell.mestring__tabell td { padding: 5px 10px; }
+.tabell.mestring__tabell thead th { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+.mestring__rad > span:first-child { overflow-wrap: anywhere; }
+.mer__bred > .mestring__tittel + p + .tabellrulle { margin-top: 8px; max-width: 760px; }
+@media (max-width: 620px) { .mestring__ord { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .tabell.mestring__tabell th, .tabell.mestring__tabell td { padding: 4px 5px; } .mestring__tabell { font-size: .84rem; } .tabell.mestring__tabell th:first-child { padding-left: 10px; } .tabell.mestring__tabell th:last-child, .tabell.mestring__tabell td:last-child { padding-right: 10px; } }
+
+@media (max-width: 380px) { .tabell--sfo th, .tabell--sfo td { padding-inline: 6px !important; } .tabell.mestring__tabell th, .tabell.mestring__tabell td { padding: 4px 3px; } .mestring__tabell .nivaa--nokkel { margin-right: 3px; } .tidsserie + dl + .mer__bred .mestring__tabell { font-size: .8rem; } }
+
+/* Fag, SFO og programområder ved skolen */
+.delkort--tilbud { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px 48px; padding-block: 20px; align-items: start; }
+.delkort--tilbud > div { min-width: 0; }
+.delkort--tilbud h4 { margin-bottom: 8px; } .delkort--tilbud h4 span { font-weight: 400; color: var(--blekk-2); font-size: .88rem; margin-left: 4px; }
+.delkort--tilbud p { font-size: .95rem; } .delkort--tilbud .cellenote { font-size: .82rem; } .delkort--tilbud .cellenote + p { margin-top: 10px; }
+.tilbudsliste { margin: 0; }
+.tilbudsliste > div { padding: 8px 0; border-top: 1px solid var(--linje-2); }
+.tilbudsliste > div:first-child { border-top: 0; padding-top: 0; }
+.tilbudsliste dt { font-weight: 650; font-size: .92rem; }
+.tilbudsliste dd { margin: 2px 0 0; font-size: .95rem; } .tilbudsliste small { display: block; font-size: .86rem; color: var(--blekk-2); margin-top: 2px; }
+.program { border-top: 1px solid var(--linje-2); padding: 4px 0; }
+.program > summary { cursor: pointer; font-weight: 600; font-size: .95rem; padding: 6px 0; }
+.program ul { margin: 0 0 8px; padding-left: 1.2em; font-size: .92rem; }
+.programliste { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 0 40px; align-items: start; }
+.tabell.tabell--sfo thead th { white-space: normal; } .tabell--sfo tbody th { white-space: nowrap; } .tabell--sfo tbody b { font-size: 1.02rem; }
+.strekboks { display: grid; gap: 14px; }
+.samletall .tabell td { vertical-align: top; } .samletall .tabell tbody th { vertical-align: top; } .samletall table.tabell { table-layout: fixed; } .samletall .tabell thead tr th { white-space: normal; } .samletall .tabell thead th:first-child { width: 27%; }
+.bidraguten .infoboks { margin-top: 14px; }
+#del-tilbud > details h4 { margin-top: 14px; }
+.tabell tr.underrad > th { padding-left: 26px; }
+
 .skolehode__valg { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .tallkort__lav { font-size: .86rem; color: var(--blekk-2); margin-top: 6px; }
 .tallkort__hvorfor { flex: 1 1 100%; }
@@ -338,11 +421,20 @@ details.flere[open] > summary { margin-bottom: 6px; }
 .smlrad dd { margin: 3px 0 0; }
 .smlrad__periode { font-size: .82rem; letter-spacing: .04em; text-transform: uppercase; color: var(--blekk-3); font-weight: 650; margin-bottom: 6px; }
 .cellenote { font-size: .82rem; color: var(--blekk-3); margin-top: 6px; }
+/* På smale skjermer står skolens tall rett over, så kortet viser bare kommunen, fylket og landet, i kolonner. */
 @media (max-width: 520px) { .smlrad dl { grid-template-columns: minmax(0, 1fr); } .smlrad__celle { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; } .smlrad dd { margin: 0; text-align: right; } }
 .celle__v { font-weight: 650; font-size: 1.02rem; }
 .celle__n { font-size: .82rem; color: var(--blekk-3); white-space: nowrap; }
 .smlrad .celle--tall { display: inline-flex; flex-direction: column; }
 @media (max-width: 520px) { .smlrad .celle--tall { flex-direction: row; gap: 8px; align-items: baseline; } }
+@media (max-width: 520px) {
+  .tallkort__sml .smlrad__celle--egen, .tallkort__sml .smlrad__periode { display: none; }
+  .tallkort__sml .smlrad dl { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .tallkort__sml .smlrad__celle:not(.smlrad__celle--egen) { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 2px; padding: 7px 9px; }
+  .tallkort__sml .smlrad dt { font-size: .8rem; hyphens: auto; }
+  .tallkort__sml .smlrad dd { text-align: left; }
+  .tallkort__sml .smlrad .celle--tall { flex-direction: column; gap: 0; align-items: flex-start; line-height: 1.3; }
+}
 .celle:not(.celle--tall) { font-size: .86rem; color: var(--blekk-2); }
 
 /* ---------- Tabeller ---------- */
@@ -400,7 +492,8 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
   .stabel-tabell > tbody > tr > td.stabel-aar[data-kol] { display: block; text-align: left; border-top: 0; padding: 0 0 7px; font-size: .86rem; color: var(--blekk-2); }
   .stabel-tabell > tbody > tr > td.stabel-aar::before { content: none; }
   .stabel-tabell > tbody > tr > td[data-kol] > .celle--tall { flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-start; align-items: baseline; gap: 0 8px; }
-  .tallkort details.mer { margin-top: 2px; }
+  .tallkort details.mer { margin-top: 4px; }
+  .tallkort { padding: 16px 0 8px; }
   .stabel-tabell tr.gruppeskille > * { display: block; padding: 0; }
   .stabel-tabell tbody tr.gruppeskille { background: var(--papir); padding: 9px 14px; }
   .stabel-tabell tbody tr.detaljrad { background: var(--papir); padding: 0; }
@@ -447,6 +540,10 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
   details.mer > summary, details.flere > summary { padding: 11px 0; }
   .brodsmuler a { display: inline-block; padding: 6px 0; }
   .skoleliste a { display: inline-block; padding: 6px 0; }
+  /* Lenkene i tabeller og lister er lave. Trykkflaten er større enn teksten, uten at raden blir høyere. */
+  .tabell th[scope="row"] > a, .skoleliste a { position: relative; }
+  .tabell th[scope="row"] > a::after, .skoleliste a::after { content: ""; position: absolute; inset: -8px -4px; }
+  .program summary { min-height: 44px; align-content: center; }
 }
 
 /* Løpende tekst og sider med innholdsliste */
@@ -476,6 +573,8 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
 .skoleliste li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--linje-2); font-size: .95rem; }
 .skoleliste a { font-weight: 600; color: var(--blekk); text-decoration: none; }
 .skoleliste a:hover { color: var(--merke); text-decoration: underline; }
+.sfo-sjekk { margin-top: 8px; font-size: .88rem; background: #FFF6DD; color: #5A4300; border: 1px solid #EBD9A0; border-radius: var(--r-s); padding: 6px 10px; max-width: 46em; }
+.skoleliste small.radmerke { color: var(--blekk-2); }
 .skoleliste small { display: block; color: var(--blekk-3); font-size: .82rem; font-weight: 400; }
 .skoleliste span { color: var(--blekk-2); font-size: .86rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
@@ -530,14 +629,15 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
 
 /* ---------- Skolens bidrag ---------- */
 .bidragkort { background: var(--flate); border: 1px solid var(--linje); border-radius: var(--r-l); padding: 26px 28px; box-shadow: var(--skygge-1); margin-top: 20px; }
-.bidragkort > h3 { font-size: .86rem; letter-spacing: .07em; text-transform: uppercase; color: var(--blekk-2); font-weight: 650; }
+.bidragkort h3 { font-size: .86rem; letter-spacing: .07em; text-transform: uppercase; color: var(--blekk-2); font-weight: 650; }
 .bidragkort__utfall { margin-top: 12px; }
 .bidragkort__udir { font-family: var(--serif); font-size: 1.3rem; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; margin-top: 12px; }
 .bidragkort__tekst { margin-top: 12px; max-width: 46em; }
+.grunnlag p + p { margin-top: 8px; }
 .grunnlag { margin-top: 12px; max-width: 48em; padding: 14px 16px; background: var(--papir); border-left: 4px solid var(--merke); border-radius: 0 var(--r-m) var(--r-m) 0; font-size: .97rem; }
 .bidragkort .bidragfigur { margin-top: 18px; }
 .bidragkort h4 { margin-top: 26px; margin-bottom: 10px; }
-.bidragkort details.mer { margin-top: 18px; }
+.bidragkort details.mer { margin-top: 12px; }
 .bfordeling ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
 .bfordeling li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .bfordeling__navn { font-weight: 600; font-size: .92rem; }
@@ -549,20 +649,29 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
 .seg--under { background: var(--trinn-under); box-shadow: inset 0 0 0 1px var(--trinn-som); }
 .seg--uten { background: repeating-linear-gradient(135deg, var(--flate) 0 3px, #B9B3A4 3px 4.5px); box-shadow: inset 0 0 0 1px #B9B3A4; }
 .seg--nokkel { width: 18px; height: 8px; display: inline-block; flex: none; }
-.samletall { margin-top: 18px; }
+.samletall { margin-top: 12px; }
 .samletall > p { margin-bottom: 10px; }
+.bidragrutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 20px; margin-top: 20px; align-items: start; }
+.bidragrutenett > .bidragkort { margin-top: 0; min-width: 0; }
+.bidragkort > div { min-width: 0; }
+@media (min-width: 960px) { .bidragkort--alene { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 48px; align-items: start; } }
+.bidragkort__ingen { margin-top: 14px; }
+.bidraglesing { margin-top: 18px; font-weight: 600; max-width: 46em; }
+.bidraguten { margin-top: 16px; max-width: 760px; background: var(--flate); border: 1px solid var(--linje); border-radius: var(--r-m); padding: 14px 18px; font-size: .97rem; }
+.bidraguten p + p { margin-top: 6px; }
+.bidraguten details h3 { font-size: 1rem; margin: 12px 0 6px; }
 @media (max-width: 620px) { .bidragkort { padding: 20px 18px; } .bidragkort__udir { font-size: 1.14rem; } }
 
 .punkter { margin: 10px 0 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 48em; }
 .infoboks h3 { font-size: 1rem; }
 .infoboks .punkter { margin-top: 8px; gap: 5px; }
+.infoboks > .punkter:first-child { margin-top: 0; }
 .mer__bred { grid-column: 1 / -1; min-width: 0; }
 .tabellrulle--smal { max-width: 420px; }
 .tabell tr.sumrad > * { font-weight: 650; border-top: 1px solid var(--linje); }
 .delkort--elever { padding-block: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px 40px; align-items: start; }
-.elevdel { min-width: 0; }
-.elevdel h4 { margin-bottom: 10px; }
-.elevdel h4:not(:first-child) { margin-top: 22px; }
+.delkort--elever > div { min-width: 0; }
+.delkort--elever h4 { margin-bottom: 10px; }
 .tallforklaring { margin-top: 14px; }
 .skoleliste li > div { min-width: 0; }
 
@@ -572,9 +681,11 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
 [data-km]:hover > .km-knapp, .km-knapp:hover, .km-knapp:focus-visible, .km-knapp.har, body.km-vis .km-knapp { opacity: 1; }
 .km-knapp.km-ute { top: -34px; }
 .km-knapp.km-venstre { right: auto; left: 10px; }
+/* Når ingen av hjørnene er ledige, får knappen sin egen linje nederst i delen. */
+.km-knapp.km-egen { position: relative; top: auto; right: auto; display: flex; width: fit-content; margin: 12px 18px 12px auto; }
 .km-knapp:hover { background: var(--utkast); }
 .km-knapp .km-n { background: #3A2C00; color: #FFF4CC; border-radius: 99px; min-width: 17px; height: 17px; font-size: .68rem; display: inline-grid; place-items: center; padding: 0 5px; }
-@media (hover: none) { .km-knapp { opacity: 1; } .km-knapp::after { content: ""; position: absolute; inset: -8px -6px; } /* trykkflaten er større enn knappen */ .km-knapp .km-tekst { display: none; } }
+@media (hover: none) { .km-knapp { opacity: 1; } .km-knapp::after { content: ""; position: absolute; inset: -8px -6px; min-width: 44px; } /* trykkflaten er større enn knappen */ .km-knapp .km-tekst { display: none; } }
 [data-km].km-aktiv { outline: 3px solid var(--utkast); outline-offset: 4px; border-radius: 6px; }
 .km-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(430px, 100vw); background: #FFFDF6; border-left: 1px solid #D9C88E; box-shadow: -16px 0 40px -20px rgba(0,0,0,.4); z-index: 500; display: flex; flex-direction: column; transform: translateX(105%); transition: transform .22s ease; font-size: .93rem; }
 .km-panel.apen { transform: none; }
@@ -588,7 +699,7 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
 .km-typer { display: flex; gap: 6px; flex-wrap: wrap; }
 .km-typer label { cursor: pointer; }
 .km-typer input { position: absolute; opacity: 0; }
-.km-typer span { display: inline-block; padding: 6px 12px; border: 1px solid var(--linje); border-radius: 99px; font-weight: 550; font-size: .86rem; background: #fff; }
+.km-typer span { display: inline-block; padding: 10px 14px; border: 1px solid var(--linje); border-radius: 99px; font-weight: 550; font-size: .86rem; background: #fff; }
 .km-typer input:checked + span { background: var(--blekk); color: #fff; border-color: var(--blekk); }
 .km-typer input:focus-visible + span { outline: 3px solid var(--merke); outline-offset: 2px; }
 .felt .km-typer label { text-transform: none; letter-spacing: 0; font-size: inherit; margin: 0; display: inline-block; color: var(--blekk); }
@@ -596,8 +707,9 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
 .km-liste li { background: #fff; border: 1px solid var(--linje); border-radius: 10px; padding: 12px 14px; }
 .km-liste .km-hvor { font-size: .76rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--blekk-3); display: flex; justify-content: space-between; gap: 8px; }
 .km-liste p { margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.km-liste .km-handl { margin-top: 8px; display: flex; gap: 12px; font-size: .82rem; }
-.km-liste .km-handl button { background: none; border: 0; padding: 0; color: var(--merke); text-decoration: underline; min-height: 28px; }
+.km-panel .knapp--liten { min-height: 44px; }
+.km-liste .km-handl { margin-top: 2px; display: flex; gap: 12px; font-size: .82rem; }
+.km-liste .km-handl button { background: none; border: 0; padding: 0; color: var(--merke); text-decoration: underline; min-height: 44px; min-width: 44px; }
 .km-status { font-size: .74rem; font-weight: 650; padding: 1px 7px; border-radius: 99px; background: var(--flate-2); color: var(--blekk-2); text-transform: none; letter-spacing: 0; }
 .km-status--sendt { background: #E2F4EF; color: #0B5446; }
 .km-fot { border-top: 1px solid #E5DAB4; padding: 14px 18px; display: grid; gap: 8px; background: #FFF8E3; }
@@ -618,7 +730,7 @@ table.tabell { border-collapse: collapse; width: 100%; font-size: .94rem; }
   .km-skjema { padding: 12px; gap: 10px; }
   .km-skjema textarea { min-height: 88px; }
   .km-fot { padding: 10px 12px; }
-  .km-liste .km-handl { gap: 18px; } .km-liste .km-handl button { min-height: 40px; }
+  .km-liste .km-handl { gap: 18px; } 
 }
 
 @media print { .prove, .km-knapp, .km-panel, .undermeny-feste, .sok--liten, .tips { display: none !important; } body { background: #fff; } details.mer > .lat__inn { display: block; } }

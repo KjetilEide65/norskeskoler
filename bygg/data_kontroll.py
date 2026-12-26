@@ -31,6 +31,7 @@ STATUS = STATUS_MED_TALL + ("ikke_beregnet", "privat")
 # byggets liste. Får indikatoren nytt navn, ser kontrollen etter det samme som bygget skulle ha gjort.
 MOBBING_MONSTER, MOBBING_FRA = re.compile(r"mobb", re.IGNORECASE), "2023-24"
 SVARPROSENT = "svarprosent"
+DELROLLER = ("studieforberedende", "yrkesfag")
 TETTHET_ENHET, TETTHET_MIN, TETTHET_MAKS = "elever per lærer", 1, 40      # docs/beslutninger.md punkt 5
 # Skolenavn og eiernavn uten noe ord som viser at det er en skole eller organisasjon, stopper bygget, så
 # noen må lese navnet. Er det i orden, legges navnet til her.
@@ -43,7 +44,7 @@ _POSTNR = re.compile(r"\d{4}")
 _NETT = re.compile(r"https?://[^\s\"<>]+")
 _VERSJON = re.compile(r"[0-9a-f]{12}")
 _JSONTEKST = re.compile(rb'"([^"\\]*(?:\\.[^"\\]*)*)"')
-_ENHETSNUMMER = re.compile(r"(?<![\dA-Za-z])(?:\d{9}|U\d{8})(?!\d)")
+_ENHETSNUMMER = re.compile(r"(?<![\dA-Za-z])(?:\d{9}|U\d{8})(?![\dA-Za-z])")          # ikke versjonen i meta.json (tolv tegn 0–9 og a–f)
 _TALLNOKKEL = re.compile(r"[a-zæøå][a-zæøå0-9_.]*\|[^|\s]+")
 _RANGORD = re.compile(r"(?:plass|plassnummer|plassering|rangering|rangert|rank|ranking)", re.IGNORECASE)
 _STYRETEGN = re.compile(r"[\x00-\x1f\x7f\ufeff]")
@@ -76,16 +77,42 @@ class Formkontroll:
             if fra is not None:
                 self.vis_fra[i] = fra
         self.svar_ind = {i for i, post in bygg.ind.items() if post.get("rolle") == SVARPROSENT}
+        self.prosent_ind = {i for i in bygg.ind if bygg.katalog[i]["maaleenhet"] == "prosent"}
+        self.median_ind = {i for i, post in bygg.ind.items() if post.get("maal") == "median"}
+        # nøkkel -> [nøkkelen for studieforberedende, nøkkelen for yrkesfag] for tall som er samlet for begge.
+        self.deler = {}
+        for nk in bygg.nokler:
+            under = {bygg.ind[i]["rolle"]: f"{i}|{nk.variant}" for i, post in bygg.ind.items()
+                     if post.get("til") == nk.ind and post.get("rolle") in DELROLLER}
+            for par in ([under.get(x) for x in DELROLLER], [f"{nk.id}.SFB", f"{nk.id}.YRK"]):
+                if all(x in self.nokkel for x in par):
+                    self.deler[nk.id] = par
+        # nøkkel -> (antall spørsmål, [enkeltspørsmålene vi viser]) for tall i Elevundersøkelsen med enkeltspørsmål i oppsettet.
+        self.sporsmaal = {}
+        for i, post in bygg.ind.items():
+            for nk in bygg.nokler if post.get("inngaarI") else ():
+                if nk.ind == i:
+                    til, antall = post["inngaarI"]
+                    self.sporsmaal.setdefault(f"{til}|{nk.variant}", (antall, []))[1].append(nk.id)
         # Andeler i prosent som ikke er mobbetall, vises ikke når nevneren er under 5 personer.
         self.andel_ind = {i for i, post in bygg.ind.items() if bygg.katalog[i]["maaleenhet"] == "prosent"
                           and not any(MOBBING_MONSTER.search(x or "") for x in (i, bygg.katalog[i]["navn"], post.get("kort")))}
         # Fylker som består av én kommune, følger kommunens regel for eldre mobbetall.
         self.en_kommune = {f for f, antall in Counter(k["fylke"] for k in bygg.kommuner.values()).items() if antall == 1}
-        self.skjermede = None         # (bokstav, nr) -> {(nøkkel, periode): antall enheter}, regnet av inndataene ved behov
+        # (bokstav, nr) -> {(nøkkel, periode): [skjermede, synlige, åpne linjer, de skjermede enhetene]}, av inndataene
+        self.skjermede = None
+        self.vist = {}                # (bokstav, nr, nøkkel, periode) -> [skoler som står som skjermet, skoler med tall], av skolefilene
+        # Andelene for fritatt og ikke deltatt på samme trinn, i alle prøvene: nøkkel -> de andre nøklene.
+        ikke_deltok = [nk for nk in bygg.nokler if bygg.ind[nk.ind].get("rolle") in ("fritatt", "ikke_deltatt")]
+        self.sammen = {nk.id: [x for x in ikke_deltok if x.variant == nk.variant and x is not nk] for nk in ikke_deltok}
+        # Studieforberedende og yrkesfag: nøkkel -> (det samlede tallet, den andre delen). Ikke medianer.
+        self.andre_del = {par[i]: (samlet, par[1 - i]) for samlet, par in self.deler.items()
+                          if self.nokkel[samlet].ind not in self.median_ind for i in (0, 1)}
+        self.svarlukkede = None       # regnes når alle skolefilene er lest
+        self.svar_lukket = {}         # orgnr -> {(nøkkel, periode)} der skolefilen har «x» fordi et skjermet spørsmål er nesten kjent
         self.svar_x = {}              # orgnr -> {(nøkkel, periode)} der skolefilen har svarprosenten som «x»
         self.tetthet = {i for i in bygg.ind if bygg.katalog[i]["maaleenhet"] == TETTHET_ENHET}
         self.skolenavn = {}           # skolenavn og eiernavn -> første sted
-        self.lukket_k = {}            # kommunenr -> {(nøkkel, periode)} der kommunen har «s», eller «x» for å verne en skole
         self.siste = {}               # orgnr -> {nøkkel: raden for siste periode i skolefilen}
         self.skolefelt = {}           # orgnr -> (egen, elever grunnskole, elever videregående) i skolefilen
         self._land = {}
@@ -96,37 +123,167 @@ class Formkontroll:
         fra = self.vis_fra.get(nk.ind)
         return fra is not None and periode < fra and enhetsslag in "SKf"
 
+    def roeper_del(self, nk, enhet, periode, v):
+        """Sann når det samlede tallet er 0 eller 100 prosent og en av de to delene er skjermet i inndataene."""
+        if nk.ind not in self.prosent_ind or nk.id not in self.deler or 0 < v < 100:
+            return False
+        return any(self.linje(self.nokkel[d].par, enhet, periode)[0] == "s" for d in self.deler[nk.id])
+
+    def roeper_andre_del(self, nk, enhet, periode):
+        """Sann når det samlede tallet er åpent i kilden, og den andre delen gjelder færre enn 5 personer."""
+        if nk.id not in self.andre_del:
+            return False
+        samlet, andre = (self.nokkel[x] for x in self.andre_del[nk.id])
+        t = self.linje(andre.par, enhet, periode)
+        return self.linje(samlet.par, enhet, periode)[0] == "t" and t[0] == "t" and t[2] is not None and t[2] < regler.MINSTE_NEVNER
+
+    def roeper_ikke_deltok(self, nk, enhet, periode):
+        """Sann når en av de andre andelene for fritatt og ikke deltatt på trinnet er skjermet i inndataene."""
+        return any(self.linje(x.par, enhet, periode)[0] == "s" for x in self.sammen.get(nk.id, ()))
+
+    def svarene(self, nk, enhet, periode):
+        """(minst ett enkeltspørsmål i tallet er skjermet, de åpne enkeltspørsmålene) i inndataene."""
+        linjer = [self.linje(self.nokkel[x].par, enhet, periode) for x in self.sporsmaal[nk.id][1]]
+        return "s" in [t[0] for t in linjer], [regler.avrund(t[1], nk.des) for t in linjer if t[0] == "t"]
+
+    def roeper_svar(self, nk, enhet, periode, v):
+        """Sann når tallet og de åpne spørsmålene i det gjør et skjermet spørsmål nesten kjent."""
+        if nk.id not in self.sporsmaal:
+            return False
+        skjermet, aapne = self.svarene(nk, enhet, periode)
+        return skjermet and regler.roper_et_svar(v, self.sporsmaal[nk.id][0], aapne)
+
+    def omraadets_skoler(self, nk, bokstav, nr, periode):
+        for enhet, linjer in self.b.tall.get(nk.par, {}).items():
+            knr = self.b.enhet_kommune.get(enhet)
+            if knr is not None and nr == (knr if bokstav == "K" else self.b.kommuner[knr]["fylke"]):
+                yield enhet, linjer.get(periode, ("o",))
+
+    def lag_svarlukkede(self):
+        """{(nøkkel, område, periode): [enheter der tallet er lukket fordi et skjermet spørsmål er nesten kjent]}. For skolene
+        med side er det det som står i skolefilen, for andre enheter regnes det av inndataene."""
+        self.svarlukkede = {}
+        for nid in self.sporsmaal:
+            nk = self.nokkel[nid]
+            for enhet, linjer in self.b.tall.get(nk.par, {}).items():
+                knr = self.b.enhet_kommune.get(enhet)
+                for p, t in linjer.items() if knr is not None else ():
+                    if (nid, p) in self.svar_lukket.get(enhet, ()) or (enhet not in self.skolefelt and t[0] == "t" and self.roeper_svar(
+                            nk, enhet, p, regler.avrund(t[1], nk.des))):
+                        for omr in (("K", knr), ("F", self.b.kommuner[knr]["fylke"])):
+                            self.svarlukkede.setdefault((nid, *omr, p), []).append(enhet)
+
+    def roeper_svarskole(self, nk, bokstav, nr, periode, t):
+        """Sann når områdets tall gir det skjermede spørsmålet ved den ene skolen som har tallet lukket av den grunnen."""
+        if self.svarlukkede is None:
+            self.lag_svarlukkede()
+        lukket = self.svarlukkede.get((nk.id, bokstav, nr, periode), ())
+        if len(lukket) != 1 or t[2] is None:
+            return False
+        andre = [x for enhet, x in self.omraadets_skoler(nk, bokstav, nr, periode) if enhet != lukket[0]]
+        if any(x[0] == "s" or (x[0] == "t" and x[2] is None) for x in andre):
+            return False
+        return regler.omraadet_roper_et_svar(t[1], t[2], [(x[1], x[2]) for x in andre if x[0] == "t"], self.sporsmaal[nk.id][0],
+                                             self.svarene(nk, lukket[0], periode)[1])
+
+    def linje(self, par, enhet, periode):
+        """Linjen i inndataene, eller en tom linje når den mangler."""
+        if enhet[0] in "KF":
+            t = self.b.omraadelinjer(self.b.tall, par, enhet[0], enhet[1:], tell=False).get(periode)
+        else:
+            t = self.b.tall.get(par, {}).get(enhet, {}).get(periode)
+        return t if t is not None else ("o",)
+
     def skjermede_enheter(self, bokstav, nr):
-        """{(nøkkel, periode): hvor mange enheter i området som har skjermet tall}, regnet av inndataene."""
+        """{(nøkkel, periode): [antall skjermede enheter, de av dem som er skjermet i en periode som vises, åpne linjer,
+        de skjermede enhetene]} for området, regnet av inndataene."""
         if self.skjermede is None:
             self.skjermede = {}
             for nk in self.b.nokler:
                 fra = self.vis_fra.get(nk.ind, "")
+                aapne = []
                 for enhet, linjer in self.b.tall.get(nk.par, {}).items():
                     knr = self.b.enhet_kommune.get(enhet)
-                    if knr is not None:
-                        for p, t in linjer.items():
-                            if t[0] == "s" and p >= fra:
-                                for omraade in (("K", knr), ("F", self.b.kommuner[knr]["fylke"])):
-                                    self.skjermede.setdefault(omraade, Counter())[(nk.id, p)] += 1
+                    if knr is None:
+                        continue
+                    omraader = (("K", knr), ("F", self.b.kommuner[knr]["fylke"]))
+                    for p, t in linjer.items():
+                        if t[0] == "s" or (t[0] == "t" and (
+                                (nk.id in self.deler and self.roeper_del(nk, enhet, p, regler.avrund(t[1], nk.des)))
+                                or (nk.id in self.sammen and self.roeper_ikke_deltok(nk, enhet, p)))):
+                            for omraade in omraader:
+                                post = self.skjermede.setdefault(omraade, {}).setdefault((nk.id, p), [0, 0, [], []])
+                                post[0] += 1
+                                post[1] += p >= fra
+                                post[3].append(enhet)
+                        elif t[0] == "t":
+                            aapne.append((omraader, p, t))
+                for omraader, p, t in aapne:
+                    for omraade in omraader:
+                        post = self.skjermede.get(omraade, {}).get((nk.id, p))
+                        if post is not None:
+                            post[2].append(t)
         return self.skjermede.get((bokstav, nr), {})
 
-    def nevner(self, nk, enhet, periode):
-        """Nevneren for en andel: antallet i kilden, ellers elevtallet på trinnet samme skoleår. None når ukjent."""
-        if enhet[0] in "KF":
-            def linje(par):
-                return self.b.omraadelinjer(self.b.tall, par, enhet[0], enhet[1:], tell=False).get(periode)
-        else:
-            def linje(par):
-                return self.b.tall.get(par, {}).get(enhet, {}).get(periode)
-        t = linje(nk.par)
-        if t is not None and t[0] == "t" and t[2] is not None:
-            return t[2]
-        if self.b.katalog[nk.ind]["n_betyr"] is None and len(nk.trinn) == 1:
-            t = linje(("velever" if nk.gruppe == "vgs" else "elever", nk.trinn[0]))
-            if t is not None and t[0] == "t" and t[1] > 0:
-                return t[1]
+    def grunn_til_x(self, nk, periode, post, enhet):
+        """Hvorfor områdets tall ikke skal vises, eller None. post er fra skjermede_enheter()."""
+        if post is None:
+            return None
+        skjermede, synlige, aapne, enheter = post
+        if synlige == 1 and not (nk.ind in self.median_ind and len(aapne) >= 2):
+            return "nøyaktig én skole i området har skjermet tall"
+        t = self.linje(nk.par, enhet, periode)
+        if t[0] != "t":
+            return None
+        if self.vist.get((enhet[0], enhet[1:], nk.id, periode)) == [1, 0]:
+            return "siden viser bare én skole med tallet, og den er skjermet"
+        if nk.ind not in self.prosent_ind:
+            skala = regler.SNITTSKALAER.get(self.b.katalog[nk.ind]["maaleenhet"])
+            if skala and synlige and regler.omraadet_roper_et_snitt(
+                    regler.avrund(t[1], nk.des), t[2], [(x[1], x[2]) for x in aapne], [self.flest(nk, e, periode) for e in enheter], skala):
+                return "snittet til en skjermet skole er da nesten kjent"
+            return None
+        if not 0 < regler.avrund(t[1], nk.des) < 100:
+            return "områdets andel er 0 eller 100 og minst én skole i området har skjermet tall"
+        if synlige and regler.rest_er_ytterandel(t[1], t[2], [(x[1], x[2]) for x in aapne]):
+            return "områdets antall minus de åpne skolene viser hva de skjermede har"
         return None
+
+    def flest(self, nk, enhet, periode):
+        """Elevtallet på trinnet, eller None når det ikke er kjent eller tallet gjelder flere trinn."""
+        if len(nk.trinn) != 1:
+            return None
+        ind = "velever" if nk.gruppe == "vgs" else "elever"
+        t = self.linje((ind, nk.trinn[0]), enhet, periode)
+        if t[0] == "t":
+            return t[1]
+        return 0 if t[0] == "o" and self.linje((ind, "alle"), enhet, periode)[0] == "t" else None
+
+    def nevner(self, nk, enhet, periode):
+        """Nevneren for en andel: antallet i kilden, ellers det største av elevtallet på trinnet samme skoleår og
+        antallet som svarte eller deltok. None når ukjent."""
+        t = self.linje(nk.par, enhet, periode)
+        if t[0] == "t" and t[2] is not None:
+            return t[2]
+        if self.b.katalog[nk.ind]["n_betyr"] is not None or len(nk.trinn) != 1:
+            return None
+        kjente = []
+        ind = "velever" if nk.gruppe == "vgs" else "elever"
+        t = self.linje((ind, nk.trinn[0]), enhet, periode)
+        if t[0] == "t":
+            kjente.append(t[1])
+        elif t[0] == "o" and self.linje((ind, "alle"), enhet, periode)[0] == "t":
+            kjente.append(0)                      # enheten har elevtall for året, men ingen elever på trinnet
+        if nk.ind in self.svar_ind:
+            andre = [n2.par for n2 in self.b.nokler if n2.variant == nk.variant and n2.ind not in self.svar_ind
+                     and n2.ind.split(".")[0] == nk.ind.split(".")[0]]
+        else:
+            andre = [(self.b.ind[nk.ind].get("til"), nk.variant)]
+        for par in andre:
+            t = self.linje(par, enhet, periode) if f"{par[0]}|{par[1]}" in self.nokkel else ("o",)
+            if t[0] == "t" and t[2] is not None:
+                kjente.append(t[2])
+        return max(kjente) if kjente else None
 
     def landstall(self, nk):
         """Landets tall i siste periode, avrundet som i filene. Hentet fra inndataene."""
@@ -211,9 +368,11 @@ class Formkontroll:
             if not er_x:
                 self.f(hvor, f"{p}: mobbetall før {self.vis_fra[nk.ind]} skal være «x» for skoler, kommuner og fylker med "
                        "bare én kommune")
-        elif er_x and not (enhetsslag in "KFf" or (enhetsslag == "S" and nk.ind in self.andel_ind)):
+        elif er_x and not (enhetsslag in "KFf" or (enhetsslag == "S" and (nk.ind in self.andel_ind or nk.id in self.sporsmaal or (
+                nk.ind in self.prosent_ind and nk.id in self.deler)))):
             # Ellers brukes «x» bare for et kommune- eller fylkestall som ville røpet et skjermet skoletall,
-            # for andeler med under 5 personer i nevneren, og for svarprosenten.
+            # for andeler med under 5 personer i nevneren, for svarprosenten, og for et tall som ville røpet et
+            # skjermet tall for studieforberedende, yrkesfag eller et enkeltspørsmål.
             self.f(hvor, f"{p}: «x» står et sted regelen ikke tillater")
         if c is None or c in CELLETEGN and type(c) is str:
             self.teller["ikke_tall"] += 1
@@ -328,9 +487,9 @@ class Formkontroll:
 
     def skole(self, o, d):
         b = self.b
-        if not self.nokler("filen", d, ("orgnr", "navn", "kommune", "fylke", "eierform", "eier", "egen", "adr", "pos",
+        if not self.nokler("filen", d, ("orgnr", "navn", "registernavn", "kommune", "fylke", "eierform", "eier", "egen", "adr", "pos",
                                         "nett", "maalform", "grupper", "elever", "like", "bidrag", "bidragGrunn",
-                                        "tall", "naer")):
+                                        "tall", "mestring", "tilbud", "naer")):
             return
         if d["orgnr"] != o or not self.orgnr("orgnr", o):
             self.f("orgnr", "stemmer ikke med filnavnet, eller skolen har ikke side")
@@ -339,6 +498,10 @@ class Formkontroll:
         if d["navn"] != s["navn"]:
             self.f("navn", "stemmer ikke med registeret")
         self.tekst("navn", d["navn"], navnefelt=True)
+        self.tekst_eller_null("registernavn", d["registernavn"], navnefelt=True)
+        ventet = {p["orgnr"]: (p["visningsnavn"], p["registernavn"]) for p in b.tekster.visningsnavn}.get(o, (d["navn"], None))
+        if (d["navn"], d["registernavn"]) != ventet:
+            self.f("registernavn", f"navnet er {d['navn']!r} og registernavnet {d['registernavn']!r}, skulle vært {ventet}")
         self.kommunepost("kommune", d["kommune"])
         self.fylkepost("fylke", d["fylke"])
         if isinstance(d["kommune"], dict) and isinstance(d["fylke"], dict):
@@ -353,8 +516,9 @@ class Formkontroll:
                 self.skolenavn.setdefault(navn, f"{self.sti}")
         if type(d["egen"]) is not bool:
             self.f("egen", "skal være sann eller usann")
-        elif isinstance(d["navn"], str) and d["egen"] != bool(b.eiermonster.search(d["navn"])):
-            self.f("egen", f"er {d['egen']}, men mønsteret i oppsett/eier.json sier det motsatte om navnet {d['navn']!r}")
+        elif isinstance(d["navn"], str) and d["egen"] != bool(b.eiermonster.search(d["registernavn"] or d["navn"])):
+            self.f("egen", f"er {d['egen']}, men mønsteret i oppsett/eier.json sier det motsatte om navnet "
+                   f"{d['registernavn'] or d['navn']!r}")
         if self.nokler("adr", d["adr"], ("gate", "postnr", "sted")):
             self.tekst_eller_null("adr.gate", d["adr"]["gate"], navnefelt=True)
             self.tekst_eller_null("adr.sted", d["adr"]["sted"])
@@ -428,6 +592,11 @@ class Formkontroll:
                 self.f("tall", "skal ha en post for hvert tall skolen har linjer for"
                        + (f". Mangler {mangler[:5]}" if mangler else ""))
             self.x_og_g(o, d["tall"])
+            for nid, post in d["tall"].items():
+                for p, (c, _) in self._rader(post).items():
+                    if c == "s" or _tall(c):
+                        for omr in (("K", s["kommune"]), ("F", b.kommuner[s["kommune"]]["fylke"])):
+                            self.vist.setdefault((*omr, nid, p), [0, 0])[c != "s"] += 1
             self.siste[o] = {nid: post["s"][-1] for nid, post in d["tall"].items()
                              if isinstance(post, dict) and type(post.get("s")) is list and post["s"]}
             self.svarprosent("tall", d["tall"], "S", o)
@@ -462,8 +631,11 @@ class Formkontroll:
                     self.f(f"{hvor}.faa", "skal være sann nøyaktig når n i siste periode er kjent, teller elever eller svar "
                            "og er under 20")
                 self.fordeling(f"{hvor}.like", post["like"], nk.des)
+            self.tredelt("tall", d["tall"], "S", o)
         else:
             self.f("tall", "skal være et objekt")
+        self.mestring("mestring", d["mestring"], o, d["tall"] if isinstance(d["tall"], dict) else {})
+        self.tilbud(o, d["tilbud"])
 
         if self.liste("naer", d["naer"]):
             if len(d["naer"]) > 6 or (pos is None and d["naer"]):
@@ -485,6 +657,15 @@ class Formkontroll:
                         self.f("naer", f"{rad[0]} ligger {rad[2]} km unna, over grensen på {regler.MAKS_NAER_KM} km")
                     forrige = rad[2]
 
+    def svarprosenten(self, nk, orgnr):
+        """Svarprosenten i siste periode for trinnet, i inndataene, når tallet er fra en undersøkelse med svarprosent."""
+        for ind in self.svar_ind:
+            par = (ind, nk.variant.split(".")[0])
+            if ind.split(".")[0] == nk.ind.split(".")[0] and ind != nk.ind and f"{par[0]}|{par[1]}" in self.nokkel:
+                t = self.linje(par, orgnr, nk.siste)
+                return regler.avrund(t[1], self.nokkel[f"{par[0]}|{par[1]}"].des) if t[0] == "t" else None
+        return None
+
     def nivaa_av_filen(self, hvor, nk, nv, siste, iv):
         """Regner nivåordet etter av tallene slik de står i filen og av landets tall.
 
@@ -493,6 +674,11 @@ class Formkontroll:
         """
         c, n = siste[1], siste[2]
         land = self.landstall(nk)
+        svarte = self.svarprosenten(nk, self.sti[6:15])
+        if svarte is not None and svarte < regler.MINSTE_SVARPROSENT:
+            if nv is not None:
+                self.f(f"{hvor}.nv", f"er {nv!r}, men bare {svarte} prosent svarte på undersøkelsen. Da skal det ikke stå noe nivåord")
+            return
         if nk.nivaa is None or not _tall(c) or land is None:
             return
         self.teller["nivaaord"] += 1
@@ -533,23 +719,48 @@ class Formkontroll:
                 elif _tall(c) and c == 0 and nk.ind in ("elever", "velever") and len(nk.trinn) == 1 \
                         and not any(set(trinn) <= set(nk.trinn) for trinn in bevis.get(p, ())) \
                         and self.b.elevtall(o, p, "vgs" if nk.gruppe == "vgs" else "gs") is not None \
-                        and not any(self.mobbetall_i_kilden(o, nk, p)):
+                        and not any(self.ikke_viste_tall_i_kilden(o, nk, p)):
                     self.f(f"tall.{nid}", f"{p}: elevtallet er 0 uten at skolen har tall for trinnet, og skulle vært «g»")
-                if nk.ind not in self.andel_ind or nk.ind in self.svar_ind or self.regel_x(nk, p, "S"):
+                if self.regel_x(nk, p, "S"):
                     continue
                 er_x = type(c) is str and c == "x"
+                if nk.id in self.sporsmaal and (er_x or _tall(c)):
+                    self.teller["sporsmaalsceller"] += 1
+                    if er_x:
+                        self.svar_lukket.setdefault(o, set()).add((nid, p))
+                    t = self.linje(nk.par, o, p)
+                    if er_x != (t[0] == "t" and self.roeper_svar(nk, o, p, regler.avrund(t[1], nk.des))):
+                        self.f(f"tall.{nid}", f"{p}: er {c!r}. Tallet skal være «x» når, og bare når, det gjør et skjermet spørsmål nesten kjent")
+                    continue
+                if nk.id in self.deler and nk.ind in self.prosent_ind and (er_x or _tall(c)):
+                    t = self.linje(nk.par, o, p)
+                    roeper = t[0] == "t" and self.roeper_del(nk, o, p, regler.avrund(t[1], nk.des))
+                    if roeper and not er_x:
+                        self.f(f"tall.{nid}", f"{p}: er {c!r}, og en av de to delene er skjermet. Da har den også {c!r}, og det "
+                               "samlede tallet skulle vært «x»")
+                    if roeper:
+                        continue
+                    if er_x and nk.ind not in self.andel_ind:
+                        self.f(f"tall.{nid}", f"{p}: «x» uten grunn")
+                if nk.ind not in self.andel_ind or nk.ind in self.svar_ind:
+                    continue
                 if er_x or _tall(c):
                     n = self.nevner(nk, o, p)
                     liten = n is not None and n < regler.MINSTE_NEVNER
-                    if er_x != liten:
+                    if not liten and (self.roeper_andre_del(nk, o, p) or self.roeper_ikke_deltok(nk, o, p)):
+                        self.teller["sammen"] += 1
+                        if not er_x:
+                            self.f(f"tall.{nid}", f"{p}: er {c!r}, og skulle vært «x»: en andel som hører sammen med den, vises ikke, "
+                                   "og kunne da regnes ut")
+                    elif er_x != liten:
                         self.f(f"tall.{nid}", f"{p}: er {c!r}, og nevneren er {'ukjent' if n is None else n}. Andeler vises ikke "
                                f"når nevneren er under {regler.MINSTE_NEVNER}, og ellers skal de vises")
 
-    def mobbetall_i_kilden(self, o, nk, periode):
-        """Tall og skjermede tall i kilden som ikke vises («x») fordi de er eldre mobbetall. De er også et bevis på
-        at skolen hadde trinnet."""
+    def ikke_viste_tall_i_kilden(self, o, nk, periode):
+        """Tall og skjermede tall i kilden som ikke vises («x»): eldre mobbetall og andeler av få personer. De er også et
+        bevis på at skolen hadde trinnet."""
         for nk2 in self.b.nokler:
-            if nk2.ind in self.vis_fra and periode < self.vis_fra[nk2.ind] and set(nk2.trinn) <= set(nk.trinn):
+            if (nk2.ind in self.andel_ind or periode < self.vis_fra.get(nk2.ind, "")) and set(nk2.trinn) <= set(nk.trinn):
                 t = self.b.tall.get(nk2.par, {}).get(o, {}).get(periode)
                 yield t is not None and t[0] in "ts"
 
@@ -585,7 +796,10 @@ class Formkontroll:
                                                             and not self.regel_x(nk2, p, enhetsslag))):
                         skjermet = True
                 roper = skjermet and not aapent
-                en_skole = sum((nid, p) in self.svar_x.get(o, ()) for o in skoler) == 1
+                uten = sum((nid, p) in self.svar_x.get(o, ()) for o in skoler)
+                t = self.linje(nk.par, enhet, p)
+                ytter = t[0] == "t" and not 0 < regler.avrund(t[1], nk.des) < 100
+                en_skole = uten == 1
                 n = self.nevner(nk, enhet, p)
                 liten = n is not None and n < regler.MINSTE_NEVNER
                 if roper and not er_x:
@@ -593,9 +807,12 @@ class Formkontroll:
                            "antall svar står åpent. Sammen med elevtallet røper den antallet bak det skjermede tallet")
                 elif en_skole and not er_x:
                     self.f(f"{hvor}.{nid}", f"{p}: svarprosenten står åpent, men nøyaktig én skole i området har den som «x»")
+                elif uten and ytter and not er_x:
+                    self.f(f"{hvor}.{nid}", f"{p}: svarprosenten er {c!r}, så alle skolene i området har den, også de {uten} som "
+                           "har den som «x»")
                 elif liten and not er_x:
                     self.f(f"{hvor}.{nid}", f"{p}: svarprosenten er regnet av {n} elever og skulle vært «x»")
-                elif er_x and not (roper or en_skole or liten):
+                elif er_x and not (roper or en_skole or liten or (uten and ytter)):
                     self.f(f"{hvor}.{nid}", f"{p}: svarprosenten er «x» uten at regelen gir grunn til det")
 
     def elever(self, hvor, e, nivaa, tillegg=False):
@@ -742,16 +959,9 @@ class Formkontroll:
         if skoler is None:
             return
         enhet = enhetsslag.upper() + nr
-        # Når nøyaktig én enhet i området er skjermet for nøkkelen og perioden, er områdets tall minus de åpne
-        # skolene det skjermede tallet. Da, og bare da, skal områdets tall ikke stå åpent. Regnet av inndataene.
+        # Et områdetall skal være «x» når, og bare når, det gjør at et skjermet skoletall kan regnes ut. Regnet av
+        # inndataene. tredelt() ser etter om ett av tre samlede og delte tall står åpent når de to andre gir det.
         skjermede = self.skjermede_enheter(enhetsslag.upper(), nr)
-        lukket = Counter()
-        if enhetsslag in "Ff":
-            # Fylkets tall minus de andre kommunene skal ikke gi tilbake en kommunecelle som er lukket.
-            for knr, k in self.b.kommuner.items():
-                if k["fylke"] == nr:
-                    lukket.update(self.lukket_k.get(knr, ()))
-        mine = set()
         for nid, post in tall.items():
             nk = self.nokkel.get(nid)
             if nk is None:
@@ -759,30 +969,215 @@ class Formkontroll:
             for p, (c, _) in self._rader(post).items():
                 self.teller["omraadeceller"] += 1
                 er_x = type(c) is str and c == "x"
-                en, en_kommune = skjermede.get((nid, p)) == 1, lukket.get((nid, p)) == 1
-                if _tall(c):
-                    if en:
-                        self.f(f"{hvor}.{nid}", f"{p}: tallet står åpent, men nøyaktig én skole i området har skjermet tall. "
-                               "Det skjermede tallet kan da regnes ut")
-                    elif en_kommune:
-                        self.f(f"{hvor}.{nid}", f"{p}: tallet står åpent, men nøyaktig én kommune i fylket har lukket celle. "
-                               "Den kan da regnes ut av fylkets tall og de andre kommunene")
-                elif type(c) is str and c == "s":
-                    mine.add((nid, p))
                 if not (er_x or _tall(c)) or self.regel_x(nk, p, enhetsslag) or nk.ind in self.svar_ind:
                     continue
+                grunn = self.grunn_til_x(nk, p, skjermede.get((nid, p)), enhet)
+                if nk.id in self.deler and nk.ind in self.prosent_ind:
+                    t = self.linje(nk.par, enhet, p)
+                    if t[0] == "t" and self.roeper_del(nk, enhet, p, regler.avrund(t[1], nk.des)):
+                        grunn = grunn or "områdets samlede tall viser hva den skjermede delen har"
+                if nk.id in self.sporsmaal:
+                    self.teller["sporsmaalsceller"] += 1
+                    t = self.linje(nk.par, enhet, p)
+                    if t[0] == "t" and self.roeper_svar(nk, enhet, p, regler.avrund(t[1], nk.des)):
+                        grunn = grunn or "et skjermet spørsmål i tallet er da nesten kjent"
+                    elif t[0] == "t" and not grunn and self.roeper_svarskole(nk, enhetsslag.upper(), nr, p, t):
+                        grunn = "et skjermet spørsmål ved den ene skolen som ikke viser tallet, er da nesten kjent"
+                if _tall(c) and grunn:
+                    self.f(f"{hvor}.{nid}", f"{p}: tallet står åpent, men {grunn}. Et skjermet tall kan da regnes ut")
+                if not grunn and (self.roeper_andre_del(nk, enhet, p) or any(
+                        self._celle_i(tall, x.id, p) in ("s", "x") for x in self.sammen.get(nid, ()) if not self.kjent_liten(x, enhet, p))):
+                    grunn = "en andel som hører sammen med den, vises ikke"
+                    if _tall(c):
+                        self.f(f"{hvor}.{nid}", f"{p}: tallet står åpent, men {grunn}. Den kan da regnes ut")
                 n = self.nevner(nk, enhet, p) if nk.ind in self.andel_ind else None
                 liten = n is not None and n < regler.MINSTE_NEVNER
                 if liten and not er_x:
                     self.f(f"{hvor}.{nid}", f"{p}: andelen er regnet av {n} personer og skulle vært «x»")
-                elif er_x and not (liten or en or en_kommune):
-                    self.f(f"{hvor}.{nid}", f"{p}: «x» uten grunn: {skjermede.get((nid, p), 0)} enheter i området er skjermet, og "
-                           "områdets tall skjules bare når det er nøyaktig én")
-                if er_x and not liten:
-                    mine.add((nid, p))
-        if enhetsslag == "K":
-            self.lukket_k[nr] = mine
+                elif er_x and not (liten or grunn or self.lukket_del(tall, nid, p)):
+                    self.f(f"{hvor}.{nid}", f"{p}: «x» uten grunn: {(skjermede.get((nid, p)) or [0])[0]} enheter i området er "
+                           "skjermet, og ingen av dem kan regnes ut av områdets tall")
+        self.tredelt(hvor, tall, enhetsslag, enhet)
         self.svarprosent(hvor, tall, enhetsslag, enhet, skoler)
+
+    def kjent_liten(self, nk, enhet, periode):
+        n = self.nevner(nk, enhet, periode)
+        return n is not None and n < regler.MINSTE_NEVNER
+
+    def _celle_i(self, tall, nid, periode):
+        return self._rader(tall.get(nid) or {}).get(periode, (None, None))[0]
+
+    def sumgrupper(self):
+        """{nøkkel: nøklene som summerer til den} for utfallene av overgangene."""
+        ut = {}
+        for ind, utfall in regler.SUMGRUPPER.items():
+            for nk in self.b.nokler:
+                par = [f"{i}|{nk.variant}" for i in utfall]
+                if nk.ind == ind and all(x in self.nokkel for x in par):
+                    ut[nk.id] = par
+        return ut
+
+    def lukket_del(self, tall, nid, periode):
+        """Sann når nøkkelen hører til et samlet tall med deler der ett av de andre også er lukket."""
+        for samlet, deler in list(self.deler.items()) + list(self.sumgrupper().items()):
+            tre = [samlet] + deler
+            if nid in tre:
+                andre = [self._celle_i(tall, x, periode) for x in tre if x != nid]
+                if any(type(c) is str and c in "sx" for c in andre):
+                    return True
+        return False
+
+    def tredelt(self, hvor, tall, enhetsslag, enhet):
+        """Nøyaktig ett av tre kan ikke være lukket: det samlede tallet, studieforberedende og yrkesfag.
+
+        For skoler gjelder det kildens skjerming og alle tall, også medianer: står det samlede tallet og den ene
+        delen åpent mens den andre er skjermet, eller begge delene mens det samlede er skjermet, stopper
+        bygget. Kilden har ingen slike tilfeller. For områder og for andeler teller også «x».
+        """
+        for samlet, deler in self.deler.items():
+            if samlet not in tall:
+                continue
+            nk = self.nokkel[samlet]
+            if enhetsslag != "S" and nk.ind in self.median_ind:
+                continue
+            for p in nk.perioder:
+                if self.regel_x(nk, p, enhetsslag):
+                    continue
+                self.teller["tredelte"] += 1
+                c, sfb, yrk = (self._celle_i(tall, x, p) for x in [samlet] + deler)
+
+                l = [x == "s" or (x == "x" and (enhetsslag != "S" or nk.ind in self.andel_ind)) for x in (c, sfb, yrk)]
+                galt = (l == [True, False, False] and (_tall(sfb) or _tall(yrk))) or (sum(l[1:]) == 1 and not l[0] and _tall(c))
+                if galt:
+                    self.f(f"{hvor}.{samlet}", f"{p}: nøyaktig ett av tallene for alle, studieforberedende og yrkesfag er lukket "
+                           f"({c!r}, {sfb!r}, {yrk!r}), og kan regnes ut av de to andre")
+
+        # Er tallet for en del lukket fordi et skjermet spørsmål ellers er nesten kjent, skal det samlede tallet og den
+        # andre delen heller ikke gi det.
+        for samlet, deler in self.deler.items():
+            if samlet not in self.sporsmaal or samlet not in tall or not all(d in tall for d in deler):
+                continue
+            rader = [self._rader(tall[x]) for x in [samlet] + deler]
+            for p in rader[0]:
+                (c, n), *delene = (r.get(p, (None, None)) for r in rader)
+                lukket = [i for i, x in enumerate(delene) if x[0] == "x"]
+                if _tall(c) and n is not None and len(lukket) == 1 and _tall(delene[1 - lukket[0]][0]):
+                    nid = deler[lukket[0]]
+                    if regler.omraadet_roper_et_svar(c, n, [delene[1 - lukket[0]]], self.sporsmaal[nid][0],
+                                                     self.svarene(self.nokkel[nid], enhet, p)[1]):
+                        self.f(f"{hvor}.{samlet}", f"{p}: det samlede tallet og den ene delen gjør et skjermet spørsmål for {nid} nesten kjent")
+
+        for samlet, utfall in self.sumgrupper().items():
+            for p in self.nokkel[samlet].perioder if samlet in tall else ():
+                celler = [self._celle_i(tall, x, p) for x in [samlet] + utfall]
+                if sum(1 for c in celler if type(c) is str and c in "sx") == 1 and sum(1 for c in celler if _tall(c)) == len(celler) - 1:
+                    self.f(f"{hvor}.{samlet}", f"{p}: nøyaktig ett av tallene {[samlet] + utfall} er lukket ({celler}), og kan regnes ut "
+                           "av de andre")
+
+    # ---------------------------------------------------------- mestringsnivå og tilbud
+
+    def mestring(self, hvor, d, enhet, tall=None):
+        """Fordelingene på mestringsnivå: hele eller ingenting, aldri for kommuner. Regnet etter av inndataene."""
+        m = self.b.tilbud
+        if not isinstance(d, dict):
+            self.f(hvor, "skal være et objekt")
+            return
+        ventet = [nid for nid, (hoved, parene) in m.mestring.items()
+                  if any(self.b.ekstra.get(par, {}).get(enhet) for par in parene)
+                  and (len(enhet) != 9 or self.b.i_gruppe(enhet, self.b.nokkel[hoved].gruppe))]
+        if list(d) != [nid for nid in m.mestring if nid in d] or any(nid not in ventet for nid in d) or (
+                len(enhet) == 9 and list(d) != ventet):
+            self.f(hvor, f"skal ha fordelingene enheten har linjer for, i oppsettets rekkefølge: {ventet}, har {list(d)}")
+        for nid, post in d.items():
+            if nid not in m.mestring or not self.nokler(f"{hvor}.{nid}", post, ("s",)):
+                continue
+            parene, perioder = m.mestring[nid][1], m.mestring_perioder[nid]
+            if type(post["s"]) is not list or [r[0] if type(r) is list and len(r) == 3 else None for r in post["s"]] != perioder:
+                self.f(f"{hvor}.{nid}", f"skal ha én rad [periode, fordeling, n] for hver av periodene {perioder}")
+                continue
+            for p, c, n in post["s"]:
+                self.teller["fordelinger"] += 1
+                linjer = [self.b.ekstra.get(par, {}).get(enhet, {}).get(p) or ("o",) for par in parene]
+                tilstander = [t[0] for t in linjer]
+                if type(c) is list:
+                    if tilstander != ["t"] * len(parene) or len(c) != len(parene):
+                        self.f(f"{hvor}.{nid}", f"{p}: fordelingen vises, men ikke alle nivåene er åpne i kilden")
+                        continue
+                    if c != [regler.avrund(t[1], 1) for t in linjer] or not all(type(x) is float for x in c) or not 98 < sum(c) < 102:
+                        self.f(f"{hvor}.{nid}", f"{p}: andelene {c} er ikke lik kilden, eller summerer ikke til 100")
+                    if not _heltall(n) or n != linjer[0][2] or n < regler.MINSTE_NEVNER:
+                        self.f(f"{hvor}.{nid}", f"{p}: antallet er {n!r}, kilden har {linjer[0][2]!r}")
+                    continue
+                if n is not None:
+                    self.f(f"{hvor}.{nid}", f"{p}: n skal være null når fordelingen ikke vises")
+                if c is not None and c not in CELLETEGN:
+                    self.f(f"{hvor}.{nid}", f"{p}: ukjent verdi {c!r}")
+                elif ("s" in tilstander) != (c == "s") and not (c == "x" and enhet[0] == "F"):
+                    self.f(f"{hvor}.{nid}", f"{p}: er {c!r}, men kilden har {tilstander}")
+                elif c == "g" and (tall is None or self._celle_i(tall, nid, p) != "g"):
+                    self.f(f"{hvor}.{nid}", f"{p}: «g» uten at hovedtallet har det")
+
+    def tilbud(self, o, d):
+        """Programområder, fag og SFO for en skole, sammenlignet med inndataene."""
+        m, b = self.b.tilbud, self.b
+        if not self.nokler("tilbud", d, ("programomraader", "fag", "sfo")):
+            return
+        grupper = b.grupper[o]
+
+        def raa(ind, variant, periode):
+            return b.ekstra.get((ind, variant), {}).get(o, {}).get(periode)
+        omr = d["programomraader"]
+        if omr is not None and self.nokler("tilbud.programomraader", omr, ("periode", "omraader")):
+            if "vgs" not in grupper or omr["periode"] != m.omr_periode:
+                self.f("tilbud.programomraader", "skolen har ikke videregående, eller feil periode")
+            ventet = {}
+            for ind, (kode, navn, trinn, program) in m.omraader.items():
+                t = raa(ind, trinn, m.omr_periode)
+                if t is not None and t[0] == "t" and t[1] > 0:
+                    ventet[kode] = [kode, navn, trinn, program]
+            if type(omr["omraader"]) is not list or sorted(omr["omraader"], key=str) != sorted(ventet.values(), key=str):
+                self.f("tilbud.programomraader", "skal ha nøyaktig områdene med elever, uten antall: "
+                       f"{list(ventet.values())[:4]}, har {str(omr['omraader'])[:200]}")
+            else:
+                rekke = [(regler.VGS_TRINN.index(x[2]), b.programrekke.index(x[3]), regler.sorteringsnokkel(x[1])) for x in omr["omraader"]]
+                if rekke != sorted(rekke):
+                    self.f("tilbud.programomraader", "skal stå etter trinn, utdanningsprogram og navn")
+        fag = d["fag"]
+        if (fag is not None) != ("u" in grupper):
+            self.f("tilbud.fag", "skal finnes nøyaktig for skoler med ungdomstrinn")
+        elif fag is not None and self.nokler("tilbud.fag", fag, ("periode",) + tuple(gid for gid, _ in m.faggrupper)):
+            et = b.elevtall(o, b.gs_siste, "gs")
+            faa = et is not None and sum(et[t] for t in regler.U_TRINN) < regler.MINSTE_ELEVER_VIST
+            for gid, fagene in m.faggrupper:
+                linjer = {navn: raa(ind, m.fagvariant, m.fag_periode) for ind, navn in fagene}
+                if all(t is None for t in linjer.values()):
+                    if fag[gid] is not None:
+                        self.f(f"tilbud.fag.{gid}", "skal være null når kilden ikke har noen linje for skolen")
+                elif faa or fag[gid] == "x":
+                    if not faa or fag[gid] != "x":
+                        self.f(f"tilbud.fag.{gid}", f"er {fag[gid]!r}. Fagene er «x» når, og bare når, færre enn "
+                               f"{regler.MINSTE_ELEVER_VIST} elever går på 8.–10. trinn")
+                elif self.nokler(f"tilbud.fag.{gid}", fag[gid], ("har", "ingen")):
+                    for felt, test in (("har", lambda v: v > 0), ("ingen", lambda v: v == 0)):
+                        ventet = [navn for navn, t in linjer.items() if t is not None and t[0] == "t" and test(t[1])]
+                        if fag[gid][felt] != ventet:
+                            self.f(f"tilbud.fag.{gid}.{felt}", f"er {fag[gid][felt]!r}, kilden gir {ventet}. Bare navn, aldri antall")
+        sfo = d["sfo"]
+        if sfo is not None and self.nokler("tilbud.sfo", sfo, ("periode", "pris", "timer", "barn")):
+            for del_, parene in (("pris", m.sfo_pris), ("timer", m.sfo_timer)):
+                if not self.nokler(f"tilbud.sfo.{del_}", sfo[del_], tuple(felt for felt, _ in parene)):
+                    continue
+                for felt, par in parene:
+                    t, c = raa(*par, m.sfo_periode), sfo[del_][felt]
+                    ventet = t[1] if t is not None and t[0] == "t" else "u" if t is not None and t[0] == "u" else None
+                    if c != ventet or not (c is None or c == "u" or _heltall(c)):
+                        self.f(f"tilbud.sfo.{del_}.{felt}", f"er {c!r}, kilden gir {ventet!r}")
+            t, c = raa(*m.sfo_barn, m.sfo_periode), sfo["barn"]
+            ventet = None if t is None or t[0] != "t" else t[1] if t[1] >= regler.MINSTE_ELEVER_VIST else "x"
+            if c != ventet or not (c is None or c == "x" or _heltall(c)):
+                self.f("tilbud.sfo.barn", f"er {c!r}, skulle vært {ventet!r}")
+        elif sfo is None and any(raa(*par, m.sfo_periode) is not None for _, par in m.sfo_pris + m.sfo_timer):
+            self.f("tilbud.sfo", "er null, men kilden har linjer for skolen")
 
     def skoleliste(self, skoler, ventet, med_kommune):
         """Tabellen med skoler i en kommune eller et fylke. ventet er organisasjonsnumrene som skal stå der."""
@@ -895,8 +1290,8 @@ class Formkontroll:
 
     def fylke(self, nr, d):
         b = self.b
-        if not self.nokler("filen", d, ("nr", "navn", "andreNavn", "kommuner", "tall", "bidrag", "bidragFordeling",
-                                        "ford", "skoler")):
+        if not self.nokler("filen", d, ("nr", "navn", "andreNavn", "kommuner", "tall", "mestring", "gjennomforing", "bidrag",
+                                        "bidragFordeling", "ford", "skoler")):
             return
         f = b.fylker.get(nr)
         if f is None or d["nr"] != nr or d["navn"] != f["navn"]:
@@ -918,14 +1313,31 @@ class Formkontroll:
             if funnet != ventet:
                 self.f("kommuner", "skal ha alle kommunene i fylket, sortert på navn")
         self.omraadetall("tall", d["tall"], "f" if nr in self.en_kommune else "F", b.i_fylke.get(nr, []), nr)
+        self.mestring("mestring", d["mestring"], "F" + nr)
+        self.gjennomforing(d["gjennomforing"], nr)
         self.bidrag_omraade(d["bidrag"], ("off", "priv"))
+        # Samletallet for private skoler krever minst fem private skoler med trinnene og side i fylket.
+        for post in d["bidrag"] if isinstance(d["bidrag"], list) else []:
+            if isinstance(post, dict) and post.get("utvalg") == "priv":
+                antall = sum(1 for rad in d["skoler"] if isinstance(rad, dict) and rad.get("eierform") == "P"
+                             and post.get("trinn") in (rad.get("bidrag") or {}))
+                if antall < regler.MINSTE_PRIVATE:
+                    self.f(f"bidrag.{post.get('trinn')}.priv", f"samletallet for private skoler vises, men bare {antall} private skoler "
+                           "med trinnene har side i fylket")
         self.bidragfordeling(d["bidragFordeling"])
         self.ford(d["ford"])
         self.skoleliste(d["skoler"], b.i_fylke.get(nr, []), med_kommune=True)
 
     def land(self, d):
-        if not self.nokler("filen", d, ("tall", "utvalg", "bidrag", "bidragFordeling", "ford")):
+        if not self.nokler("filen", d, ("tall", "utvalg", "mestring", "tilbud", "gjennomforing", "bidrag", "bidragFordeling",
+                                        "ford")):
             return
+        self.mestring("mestring", d["mestring"], "I")
+        if isinstance(d["mestring"], dict) and list(d["mestring"]) != list(self.b.tilbud.mestring):
+            self.f("mestring", "landet skal ha alle fordelingene")
+        if d["tilbud"] != self.b.tilbud.tilbud_land():
+            self.f("tilbud", "stemmer ikke med inndataene")
+        self.gjennomforing(d["gjennomforing"], None)
         self.omraadetall("tall", d["tall"], "I")
         if isinstance(d["tall"], dict) and list(d["tall"]) != [nk.id for nk in self.b.nokler]:
             self.f("tall", "landet skal ha alle nøklene i oppsettet")
@@ -936,11 +1348,40 @@ class Formkontroll:
         self.bidragfordeling(d["bidragFordeling"])
         self.ford(d["ford"])
 
+    def gjennomforing(self, d, nr):
+        """Tallene fra SSB for et fylke (nr) eller landet (None), sammenlignet med linjene i mellomlageret."""
+        g = self.b.gjennomforing
+        post = g.kobling.get(nr)
+        if nr is not None and post is None:
+            if d is not None:
+                self.f("gjennomforing", "skal være null for et fylke uten tall fra SSB")
+            return
+        if not self.nokler("gjennomforing", d, ("tekster", "omraader")) or not self.liste("gjennomforing.tekster", d["tekster"]) \
+                or not self.liste("gjennomforing.omraader", d["omraader"]):
+            return
+        for t in d["tekster"]:
+            self.tekst("gjennomforing.tekster", t)
+        ventet = [("Hele landet", "I", g.perioder)] if nr is None else [(x["navn"], x["enhet"], x["kull"]) for x in post["ssb"]]
+        if [x.get("navn") for x in d["omraader"]] != [x[0] for x in ventet]:
+            self.f("gjennomforing.omraader", f"skal være {[x[0] for x in ventet]}")
+            return
+        for omr, (navn, enhet, kull) in zip(d["omraader"], ventet):
+            hvor = f"gjennomforing.{navn}"
+            if not self.nokler(hvor, omr, ("navn", "tall")) or not self.nokler(f"{hvor}.tall", omr["tall"], [
+                    f"{i}|{v}" for i in g.inder for v in g.varianter]):
+                continue
+            for nid, serie in omr["tall"].items():
+                linjer = self.b.ekstra.get(tuple(nid.split("|")), {}).get(enhet, {})
+                fasit = [[p, regler.avrund(linjer[p][1], 1), linjer[p][2]] for p in kull]
+                self.teller["ssb_celler"] += len(kull)
+                if serie != {"s": fasit} or not all(_tall(v) and 0 <= v <= 100 and _heltall(n) and n > 0 for _, v, n in fasit):
+                    self.f(f"{hvor}.{nid}", f"er {str(serie)[:200]}, SSB har {fasit}")
+
     # ---------------------------------------------------------- liste, søk og meta
 
     def listefil(self, gruppe, d):
         b = self.b
-        if not self.nokler("filen", d, ("gruppe", "kolonner", "periode", "skoler")):
+        if not self.nokler("filen", d, ("gruppe", "kolonner", "periode", "egne", "skoler")):
             return
         if d["gruppe"] != gruppe:
             self.f("gruppe", "stemmer ikke med filnavnet")
@@ -961,6 +1402,8 @@ class Formkontroll:
             self.f("kolonner", "skal være alle nøkler med liste som er hovedvariant for gruppen, i oppsettets rekkefølge")
         if d["periode"] != {nk.id: nk.siste for nk in nokler} or (isinstance(d["periode"], dict) and list(d["periode"]) != kolonner):
             self.f("periode", "skal ha siste periode for hver kolonne, i kolonnenes rekkefølge")
+        if d["egne"] != sorted(o for o, s in b.sider.items() if b.eiermonster.search(regler.registernavn(s)) and gruppe in b.grupper[o]):
+            self.f("egne", "skal være organisasjonsnumrene til skolene i gruppen som treffer mønsteret i oppsett/eier.json, sortert")
         if not self.liste("skoler", d["skoler"]):
             return
         funnet = []
@@ -989,8 +1432,10 @@ class Formkontroll:
 
     def sok(self, d):
         b = self.b
-        if not self.nokler("filen", d, ("skoler", "kommuner", "fylker")):
+        if not self.nokler("filen", d, ("skoler", "kommuner", "fylker", "registernavn")):
             return
+        if d["registernavn"] != {p["orgnr"]: p["registernavn"] for p in b.tekster.visningsnavn if p["orgnr"] in b.sider}:
+            self.f("registernavn", "skal ha registernavnet til skolene som vises med et annet navn")
         ventet = [[o, b.sider[o]["navn"], b.sider[o]["kommune"], regler.gruppetegn(b.grupper[o]), b.sider[o]["eierform"]]
                   for o in sorted(b.sider, key=lambda o: (regler.sorteringsnokkel(b.sider[o]["navn"]), o))]
         if d["skoler"] != ventet:
@@ -1004,19 +1449,26 @@ class Formkontroll:
     def meta(self, d):
         b = self.b
         if not self.nokler("filen", d, ("proveversjon", "hentet", "versjon", "eier", "kilder", "antall", "deler", "merker",
-                                        "variantnavn", "grupper", "celletekst", "fylker", "ind", "bidrag")):
+                                        "variantnavn", "grupper", "celletekst", "fylker", "ind", "bidrag", "mestring", "tilbud",
+                                        "gjennomforing", "fellesForbehold")):
             return
         if type(d["proveversjon"]) is not bool:
             self.f("proveversjon", "skal være sann eller usann")
         if not (isinstance(d["versjon"], str) and _VERSJON.fullmatch(d["versjon"])):
             self.f("versjon", f"skal være 12 heksadesimale tegn, er {d['versjon']!r}")
-        if self.nokler("eier", d["eier"], ("navn", "bunntekst", "skoletekst")):
+        if self.nokler("eier", d["eier"], ("navn", "bunntekst", "skoletekst", "skoler")):
+            if d["eier"]["skoler"] != sorted(o for o, felt in self.skolefelt.items() if felt[0]):
+                self.f("eier.skoler", "skal være organisasjonsnumrene til skolene der «egen» er sann, sortert")
             for felt in ("navn", "bunntekst", "skoletekst"):
                 self.tekst(f"eier.{felt}", d["eier"][felt])
         datoer = []
         if self.liste("kilder", d["kilder"]) and d["kilder"]:
             for k in d["kilder"]:
-                if self.nokler("kilder", k, ("id", "navn", "utgiver", "hentet", "versjon")):
+                if self.nokler("kilder", k, ("id", "navn", "utgiver", "hentet", "versjon", "lisens")):
+                    if self.nokler("kilder.lisens", k["lisens"], ("navn", "lenke")):
+                        self.tekst("kilder.lisens.navn", k["lisens"]["navn"])
+                        if not (isinstance(k["lisens"]["lenke"], str) and _NETT.fullmatch(k["lisens"]["lenke"])):
+                            self.f("kilder.lisens.lenke", "skal være en nettadresse")
                     for felt in ("id", "navn", "utgiver"):
                         self.tekst(f"kilder.{felt}", k[felt])
                     self.tekst_eller_null("kilder.versjon", k["versjon"])
@@ -1060,7 +1512,7 @@ class Formkontroll:
                 hvor = f"ind.{i}"
                 if not self.nokler(hvor, post, ("navn", "kort", "forklaring", "enhet", "des", "lavBedre", "del", "rang",
                                                 "rolle", "til", "nivaa", "liste", "merke", "vis", "kilde", "nBetyr",
-                                                "forbehold", "aarForbehold", "perioder", "siste")):
+                                                "forbehold", "aarForbehold", "perioder", "siste", "land")):
                     continue
                 for felt in ("navn", "kort", "forklaring", "enhet", "del", "rang", "kilde"):
                     self.tekst(f"{hvor}.{felt}", post[felt])
@@ -1074,8 +1526,9 @@ class Formkontroll:
                     self.f(f"{hvor}.nivaa", "ukjent nivåregel")
                 if not (isinstance(post["merke"], list) and all(m in d["merker"] for m in post["merke"])):
                     self.f(f"{hvor}.merke", "merkene skal stå i «merker»")
-                if not (isinstance(post["forbehold"], list) and all(isinstance(t, str) and t for t in post["forbehold"])):
-                    self.f(f"{hvor}.forbehold", "skal være en liste med tekster")
+                if not (isinstance(post["forbehold"], list) and all(isinstance(t, str) and t for t in post["forbehold"])) \
+                        or len(set(post["forbehold"])) != len(post["forbehold"]) or len(post["forbehold"]) > 3:
+                    self.f(f"{hvor}.forbehold", "skal være en liste med høyst tre ulike tekster")
                 if not (isinstance(post["aarForbehold"], dict) and all(
                         isinstance(p, str) and _PERIODE.fullmatch(p) and isinstance(t, list) and t
                         and all(isinstance(x, str) and x for x in t) for p, t in post["aarForbehold"].items())):
@@ -1086,6 +1539,8 @@ class Formkontroll:
                     self.f(f"{hvor}.perioder", "skal ha periodene med landstall for hver variant i oppsettet")
                 if post["siste"] != {nk.variant: nk.siste for nk in ventede}:
                     self.f(f"{hvor}.siste", "skal ha siste periode med landstall for hver variant")
+                if post["land"] != {nk.variant: self.landstall(nk) for nk in ventede} or None in post["land"].values():
+                    self.f(f"{hvor}.land", "skal ha landets tall i siste periode for hver variant")
                 varianter_brukt.update(nk.variant for nk in ventede)
                 if post["del"] not in [x.get("id") for x in d["deler"] if isinstance(x, dict)]:
                     self.f(f"{hvor}.del", "delen finnes ikke")
@@ -1093,6 +1548,36 @@ class Formkontroll:
                 mangler = sorted(varianter_brukt - set(d["variantnavn"]))
                 if mangler:
                     self.f("variantnavn", f"mangler navn på variantene {', '.join(mangler)}")
+        if self.nokler("mestring", d["mestring"], ("navn", "forklaring", "nBetyr", "merke", "nivaaer", "perioder", "siste", "land",
+                                                   "kilde", "forbehold", "aarForbehold")):
+            if list(d["mestring"]["nivaaer"]) != list(b.tilbud.mestring) or list(d["mestring"]["land"]) != list(b.tilbud.mestring) \
+                    or any(m not in d["merker"] for m in d["mestring"]["merke"]):
+                self.f("mestring", "nivaaer og land skal ha alle fordelingene, og merkene skal stå i «merker»")
+        if self.nokler("tilbud", d["tilbud"], ("programomraader", "fag", "sfo")):
+            for navn, felt in (("programomraader", ()), ("fag", ("grupper",)), ("sfo", ("pris", "timer", "barn"))):
+                post = d["tilbud"][navn]
+                if self.nokler(f"tilbud.{navn}", post, ("navn", "forklaring", "periode") + felt + ("kilde", "forbehold")
+                               + (("medianForbehold",) if navn == "sfo" else ())):
+                    for x in ("navn", "forklaring", "kilde"):
+                        self.tekst(f"tilbud.{navn}.{x}", post[x])
+        g = d["gjennomforing"]
+        if self.nokler("gjennomforing", g, ("navn", "forklaring", "ind", "variantnavn", "perioder", "periodenavn", "siste", "land", "kilde",
+                                            "lenke", "lisens", "forbehold")):
+            for x in ("navn", "forklaring", "kilde", "lenke"):
+                self.tekst(f"gjennomforing.{x}", g[x])
+            if "Statistisk sentralbyrå" not in g["kilde"] or g["lisens"]["navn"] not in g["kilde"]:
+                self.f("gjennomforing.kilde", "skal nevne Statistisk sentralbyrå og lisensen")
+            if g["siste"] != g["perioder"][-1] or list(g["periodenavn"]) != g["perioder"]:
+                self.f("gjennomforing", "siste skal være det nyeste kullet, og alle kullene skal ha navn")
+            for i, post in g["ind"].items():
+                if self.nokler(f"gjennomforing.ind.{i}", post, ("navn", "kort", "forklaring", "enhet", "des", "lavBedre", "nBetyr", "forbehold",
+                                                                "aarForbehold")):
+                    for x in ("navn", "kort", "forklaring", "nBetyr"):
+                        self.tekst(f"gjennomforing.ind.{i}.{x}", post[x])
+                    if len(post["forbehold"]) > 3:
+                        self.f(f"gjennomforing.ind.{i}.forbehold", "skal ha høyst tre tekster")
+        if not isinstance(d["fellesForbehold"], dict) or not all(isinstance(t, str) and t for t in d["fellesForbehold"].values()):
+            self.f("fellesForbehold", "skal være et objekt med tekster")
         if self.nokler("bidrag", d["bidrag"], ("perioder", "siste", "enhet", "kilde", "forbehold")):
             bd = d["bidrag"]
             if bd["perioder"] != b.bidragperioder or bd["siste"] != b.bidragsiste or list(bd["perioder"]) != list(BIDRAG_TRINN):
@@ -1200,7 +1685,7 @@ def kontroller_innhold(byte, bygg, form):
     ut.append(("Ingen enheter uten side: alle organisasjonsnumre i filene hører til skoler med side",
                f"{len(numre)} ulike numre, også de som står inne i en tekst", avvik))
 
-    kjente = {nk.id for nk in bygg.nokler}
+    kjente = {nk.id for nk in bygg.nokler} | set(bygg.tilbud.mestring) | {f"{i}|{v}" for i, v in bygg.gjennomforing.lesepar()}
     avvik = sorted(t for t in alle if _TALLNOKKEL.fullmatch(t) and t not in kjente)
     ut.append(("Bare tall fra oppsettet: ingen antall som oppgir mobbing og ingen indikatorer som ikke skal vises",
                f"{sum(1 for t in alle if t in kjente)} ulike nøkler for tall", avvik))

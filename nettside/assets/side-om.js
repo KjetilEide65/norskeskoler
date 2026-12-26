@@ -1,7 +1,8 @@
 /* Om tallene: fyller inn det som kommer fra meta.json.
    Teksten om hvem som står bak, kildene, metoden og forbeholdene står i om-tallene.html og kan leses uten tall.
    Herfra kommer: dato, eiertekst, kildetabellen, hvilke tall som får nivåord, periodene for skolebidrag,
-   antall skoler, forbeholdene for enkeltår og listen over hvert tall (forklaring, kilde og forbehold).
+   antall skoler, forbeholdene for enkeltår og listen over hvert tall (forklaring, kilde og forbehold), medregnet
+   mestringsnivå, programområder, fag, SFO og gjennomføring, som har egne felt i meta.json.
    Ingenting regnes ut her. Tall og tekster vises slik de står i meta.json. */
 (function () {
   "use strict";
@@ -13,14 +14,17 @@
   const unike = (l) => l.filter((x, i) => l.indexOf(x) === i);
   const litenForbokstav = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : "");
 
-  /* Det vi bruker hver kilde til, og lisensen. Teksten følger docs/beslutninger.md punkt 2. Nøkkelen er meta.kilder[].id. */
+  /* Navnet vi bruker på kilden her når navnet i meta.json er langt, og det vi bruker kilden til. Teksten følger docs/beslutninger.md
+     punkt 2. Nøkkelen er meta.kilder[].id. Utgiver, dato og lisens kommer fra meta.json. */
   const KILDEBRUK = {
-    nsr: ["Hvilke skoler som finnes, med navn, sted, eier og nettadresse.", "NLOD"],
-    eu: ["Tallene fra Elevundersøkelsen.", "NLOD"],
-    sb: ["Alle andre tall om skolene: elevtall, nasjonale prøver, karakterer, fravær, gjennomføring, lærere og skolebidrag.", "NLOD"],
-    kommuner: ["Kommuner og fylker, og hvilke kommuner som regnes som sammenlignbare (KOSTRA-gruppene).", "CC BY 4.0, © Kartverket. Opplysningene fra Utdanningsdirektoratet: NLOD"]
+    nsr: ["", "Hvilke skoler som finnes, med navn, sted, eier og nettadresse."],
+    eu: ["", "Tallene fra Elevundersøkelsen."],
+    sb: ["Statistikkbanken, første uttrekk", "Elevtall, nasjonale prøver, karakterer, fravær, sluttet og overganger, lærere og skolebidrag."],
+    sb_tillegg: ["Statistikkbanken, andre uttrekk", "Tall for yrkesfag og studieforberedende hver for seg, programområder, fag på ungdomstrinnet, SFO og mestringsnivå på nasjonale prøver."],
+    kommuner: ["", "Kommuner og fylker, og hvilke kommuner som regnes som sammenlignbare (KOSTRA-gruppene)."],
+    ssb: ["", "Hvor mange som fullførte videregående, for fylker og hele landet."]
   };
-  const NIVAAREGEL = { snitt: "Elevundersøkelsen, svar på en skala fra 1 til 5", intervall: "Nasjonale prøver", andel: "Andeler i prosent" };
+  const NIVAAREGEL = { snitt: "Elevundersøkelsen, svar på en skala fra 1 til 5", intervall: "Nasjonale prøver", andel: "Mobbing, i prosent" };
   const NIVAAREKKE = ["snitt", "intervall", "andel"];
   const GRUPPER = ["b", "u", "vgs", "gs"];
 
@@ -29,10 +33,11 @@
   function kildeliste(M) {
     const rad = (dt, dd) => (dd ? "<div><dt>" + esc(dt) + "</dt><dd>" + esc(dd) + "</dd></div>" : "");
     const poster = (M.kilder || []).map((k) => {
-      const b = KILDEBRUK[k.id] || ["", ""];
-      return '<li class="om-kilde"><p class="om-kilde__navn">' + esc(k.navn || "") + "</p><dl>" +
-        rad("Utgiver", k.utgiver) + rad("Brukes til", b[0]) + rad("Hentet", NS.dato(k.hentet)) + rad("Lisens", b[1]) + "</dl>" +
-        (k.versjon ? '<details class="mer"><summary>Vis tekniske opplysninger<span class="sr"> om ' + esc(k.navn || "") + "</span></summary><dl>" + rad("Kildens versjonsmerke", k.versjon) + "</dl></details>" : "") +
+      const b = KILDEBRUK[k.id] || ["", ""], navn = b[0] || k.navn || "", l = k.lisens;
+      const lisens = !l || !l.navn ? "" : "<div><dt>Lisens</dt><dd>" + (l.lenke ? '<a href="' + esc(l.lenke) + '" rel="noopener">' + esc(l.navn) + "</a>" : esc(l.navn)) + "</dd></div>";
+      return '<li class="om-kilde"><p class="om-kilde__navn">' + esc(navn) + "</p><dl>" +
+        rad("Utgiver", k.utgiver) + rad("Brukes til", b[1]) + rad("Hentet", NS.dato(k.hentet)) + lisens + "</dl>" +
+        (k.versjon ? '<details class="mer"><summary>Vis tekniske opplysninger<span class="sr"> om ' + esc(navn) + "</span></summary><dl>" + rad("Kildens versjonsmerke", k.versjon) + "</dl></details>" : "") +
         "</li>";
     }).join("");
     return poster ? '<ul class="om-kildeliste">' + poster + "</ul>" : "";
@@ -97,13 +102,17 @@
   }
   function bruddliste(M) {
     const ind = M.ind || {}, etter = {}, rekke = [];
-    Object.keys(ind).forEach((k) => aarsforbehold(ind[k]).forEach((x) => {
-      if (!etter[x[1]]) { etter[x[1]] = { aar: [], tall: [] }; rekke.push(x[1]); }
-      etter[x[1]].aar.push(x[0]); etter[x[1]].tall.push(ind[k].kort || k);
-    }));
+    const legg = (aar, tekst, tall) => {
+      if (!etter[tekst]) { etter[tekst] = { aar: [], tall: [] }; rekke.push(tekst); }
+      etter[tekst].aar.push(aar); etter[tekst].tall.push(tall);
+    };
+    Object.keys(ind).forEach((k) => aarsforbehold(ind[k]).forEach((x) => legg(x[0], x[1], ind[k].kort || k)));
+    const m = M.mestring || {}, G = M.gjennomforing || {};
+    Object.keys(m.aarForbehold || {}).forEach((p) => legg(p, [].concat(m.aarForbehold[p]).join(" "), m.navn));
+    Object.keys(G.ind || {}).forEach((k) => { const af = G.ind[k].aarForbehold || {}; Object.keys(af).forEach((p) => legg((G.periodenavn || {})[p] || p, [].concat(af[p]).join(" "), G.ind[k].kort)); });
     if (!rekke.length) return "";
     const poster = rekke.map((t) => ({ tekst: t, aar: unike(etter[t].aar).sort(), tall: unike(etter[t].tall) }))
-      .sort((x, y) => (x.aar[0] < y.aar[0] ? -1 : x.aar[0] > y.aar[0] ? 1 : 0));
+      .sort((x, y) => { const a = (/\d{4}/.exec(x.aar[0]) || [""])[0], b = (/\d{4}/.exec(y.aar[0]) || [""])[0]; return a < b ? -1 : a > b ? 1 : 0; });
     return '<details class="flere om-brudd"><summary>Vis forbeholdene for enkeltår slik de står ved tallene (' + poster.length + ")</summary>" +
       '<ul class="om-bruddliste">' + poster.map((p) =>
         '<li><p class="om-bruddliste__hode"><strong>' + esc(NS.og(p.aar)) + ":</strong> " + esc(NS.og(p.tall)) + "</p><p>" + esc(NS.setning(p.tekst)) + "</p></li>").join("") +
@@ -158,7 +167,7 @@
       : "Nei. Tallet vises uten ord for nivå mot landet.";
     return '<dl class="forklaringsboks om-tallboks">' +
       rad("Hva viser tallet?", esc(def.forklaring || "") +
-        (def.navn && def.navn !== def.kort ? ' <span class="dempet">Navn i kilden: ' + esc(def.navn) + ".</span>" : "") +
+        (def.navn && def.navn !== def.kort ? ' <span class="dempet">Fullt navn: ' + esc(def.navn) + ".</span>" : "") +
         (def.enhet ? ' <span class="dempet">Måleenhet: ' + esc(def.enhet) + ".</span>" : "")) +
       rad("Vises for", vises.length ? liste(vises) : "") +
       rad("År med tall", perioder.length ? (perioder.length === 1 ? perioder[0] : liste(perioder)) : "") +
@@ -170,6 +179,31 @@
       rad("Kilde", esc(NS.setning(def.kilde || ""))) +
       "</dl>";
   }
+  /* Mestringsnivå, programområder, fag, SFO og gjennomføring har egne felt i meta.json, uten nivåord og uten lister. */
+  function felttekst(def, hvor, aar, kildeHtml) {
+    const rad = (dt, dd) => (dd ? "<div><dt>" + esc(dt) + "</dt><dd>" + dd + "</dd></div>" : "");
+    const forbehold = unike((def.merke || []).map((k) => ((NS.M || {}).merker || {})[k]).filter(Boolean).concat(def.forbehold || [], def.medianForbehold || []));
+    return '<dl class="forklaringsboks om-tallboks">' + rad("Hva viser det?", esc(def.forklaring || "")) + rad("Vises", esc(hvor)) + rad("År", esc(aar)) +
+      rad("Antallet ved tallet", def.nBetyr ? esc(def.nBetyr) : "") + rad("Forbehold", forbehold.length ? liste(forbehold.map(esc)) : "") +
+      rad("Forbehold for enkeltår", Object.keys(def.aarForbehold || {}).length ? liste(Object.keys(def.aarForbehold).sort().map((p) => esc(p + ": " + [].concat(def.aarForbehold[p]).join(" ")))) : "") +
+      rad("Kilde", kildeHtml || esc(NS.setning(def.kilde || ""))) + "</dl>";
+  }
+  function andreFelt(M) {
+    const t = M.tilbud || {}, m = M.mestring, ut = [];
+    const boks = (id, navn, hvem, fn) => '<details class="flere om-tall" id="tall-' + id + '" data-lat="' + NS.lat(fn) + '"><summary><span class="om-tall__navn">' + esc(navn) + '</span><span class="om-tall__for">' + esc(hvem) + '</span></summary><div class="lat__inn"></div></details>';
+    if (m) { const per = Object.keys(m.perioder || {})[0]; ut.push(boks("mestring", m.navn, "Barnetrinn, Ungdomstrinn", () => felttekst(m, "På siden til skolen og fylket, ved de nasjonale prøvene. Ikke for kommunen.", per ? m.perioder[per].join(", ") : ""))); }
+    if (t.sfo) ut.push(boks("sfo", t.sfo.navn, "Barnetrinn", () => felttekst(t.sfo, "Bare på siden til skolen.", t.sfo.periode)));
+    if (t.fag) ut.push(boks("fag", t.fag.navn, "Ungdomstrinn", () => felttekst(t.fag, "Bare på siden til skolen.", t.fag.periode)));
+    if (t.programomraader) ut.push(boks("programomraader", t.programomraader.navn, "Videregående", () => felttekst(t.programomraader, "Bare på siden til skolen.", t.programomraader.periode)));
+    if (M.gjennomforing) ut.push(boks("fullfort", M.gjennomforing.navn, "Fylker og landet", () => gjennomforingboks(M.gjennomforing)));
+    return ut.length ? '<h3 id="tall-andre-felt">Fag, SFO, mestringsnivå og fullført videregående <span class="om-antall">' + ut.length + ' oversikter</span></h3><div class="om-talliste">' + ut.join("") + "</div>" : "";
+  }
+  function gjennomforingboks(G) {
+    const alle = Object.keys(G.ind || {}).map((k) => G.ind[k]);
+    const kilde = esc(G.kilde) + ' <a href="' + esc(G.lenke) + '" rel="noopener">Se tabellen</a>. <a href="' + esc(G.lisens.lenke) + '" rel="noopener">Les om lisensen</a>.';
+    return felttekst({ forklaring: G.forklaring + " " + alle.map((d) => d.kort + ": " + litenForbokstav(d.forklaring)).join(" "), nBetyr: (alle[0] || {}).nBetyr,
+      forbehold: [].concat.apply([], alle.map((d) => d.forbehold || [])).concat(G.forbehold || []) }, "Bare på fylkessidene, med landet ved siden av.", (G.perioder || []).map((p) => G.periodenavn[p]).join(", "), kilde);
+  }
   const ankerId = (nokkel) => "tall-" + String(nokkel).replace(/[^a-zA-Z0-9_-]/g, "-");
   function talliste(M) {
     const ind = M.ind || {}, nokler = Object.keys(ind), deler = (M.deler || []).slice();
@@ -179,9 +213,9 @@
       if (!mine.length) return "";
       return '<h3 id="' + esc(ankerId("del-" + d.id)) + '">' + esc(d.navn) + ' <span class="om-antall">' + mine.length + " tall</span></h3>" +
         (d.ingress ? "<p>" + esc(d.ingress) + "</p>" : "") +
-        '<div class="om-talliste">' + mine.map((k) =>
+        '<details class="flere"><summary>Vis tallene i denne delen</summary><div class="om-talliste">' + mine.map((k) =>
           '<details class="flere om-tall" id="' + esc(ankerId(k)) + '" data-lat="' + NS.lat(() => tallboks(M, k)) + '"><summary><span class="om-tall__navn">' + esc(ind[k].kort || k) + "</span>" +
-          gruppelapper(ind[k]) + '</summary><div class="lat__inn"></div></details>').join("") + "</div>";
+          gruppelapper(ind[k]) + '</summary><div class="lat__inn"></div></details>').join("") + "</div></details>";
     }).join("");
   }
 
@@ -192,12 +226,12 @@
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = ""; }
     const el = id ? document.getElementById(id) : null;
     if (!el) return;
-    if (el.tagName === "DETAILS") el.open = true;
+    for (let e = el; e; e = e.parentElement) if (e.tagName === "DETAILS") e.open = true;
     if (rull) el.scrollIntoView({ behavior: "instant", block: "start" });
   }
 
   NS.side(function (M) {
-    const dato = NS.dato(M.hentet);
+    const dato = NS.hentetdatoer(M);
     sett("eier", (el) => { if (M.eier && M.eier.bunntekst) el.textContent = M.eier.bunntekst; });
     sett("skoletekst", (el) => { if (M.eier && M.eier.skoletekst) el.textContent = M.eier.skoletekst; });
     sett("hentet", (el) => { if (dato) el.textContent = " " + dato; });
@@ -214,7 +248,11 @@
       if (d.length) el.textContent = " (" + NS.og(d) + ")";
     });
     sett("bruddtabell", (el) => { el.innerHTML = bruddliste(M); });
-    sett("tall", (el) => { el.innerHTML = talliste(M); });
+    sett("tall", (el) => { el.innerHTML = talliste(M) + andreFelt(M); });
+    sett("gjennomforingkilde", (el) => {
+      const G = M.gjennomforing;
+      if (G) el.innerHTML = esc(G.kilde) + ' <a href="' + esc(G.lenke) + '" rel="noopener">Se tabellen</a>. <a href="' + esc(G.lisens.lenke) + '" rel="noopener">Les om lisensen</a>.'; else el.hidden = true;
+    });
     Object.keys(M.celletekst || {}).forEach((k) => sett("celle-" + k, (el) => { el.textContent = M.celletekst[k]; }));
     window.addEventListener("hashchange", () => tilAnker(false));
     setTimeout(() => tilAnker(true), 0);
