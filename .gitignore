@@ -1,6 +1,9 @@
 # Rådata og mellomfiler sjekkes ikke inn. Manifestene sier hva som ble hentet, når og med hvilken sjekksum.
 raadata/
 mellomlager/
+mellomlager_tillegg/
+mellomlager_sporsmal/
+mellomlager_ssb/
 __pycache__/
 node_modules/
 test-resultater/

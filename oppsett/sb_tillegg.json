@@ -1,0 +1,2001 @@
+{
+ "beskrivelse": "Tilleggsuttrekk fra Udirs statistikkbank: fem talltyper eieren godkjente 26.12.2026.",
+ "kilde": "statistikkbank2",
+ "base": "https://statistikkportalen.udir.no/api/rapportering/",
+ "budsjett_kall": 80,
+ "raadata": "raadata/statistikkbank2/<navn>.gz (urørt svar, gzip), manifest.jsonl (rapport, parametre, tidspunkt, sha256, byte), kall.jsonl (alle forsøk), kontroll.json",
+ "uttrekket": {
+  "dato": "2026-12-26",
+  "kall": 77,
+  "dataversjon": "dataChanged 2026-12-18_115300, lik før og etter, og lik uttrekket 25.12.2026"
+ },
+ "filformat": "Som i sb_videregaende.json: UTF-16LE, tabulator, «*» = skjermet, tom = ingen data. EnhetNivaa 1 = landet, 2 = fylke, deretter 3 = skole (videregående) eller 3 = kommune og 4 = skole (grunnskole).",
+ "programomraader_forklart": "Hver fil har inntil ett programområde per trinn. Trinnkolonnen (Vg1, Vg2, Vg3) sier hvilket: se «programomraader» på posten. Det virker fordi hvert område bare har elever på ett trinn; landstall og skolesummer er kontrollert mot prove/programomraader_landet. Områder som er alene i sitt program og trinn (f.eks. IDIDR2, ELELE1, NALBR3) er ikke hentet på nytt: tallet er lik trinnkolonnen i raadata/statistikkbank/videregaende/elevtall_program_<kode>.",
+ "ikke_hentet": [
+  "Seks programområder med 1–11 elever i landet, for å holde kallbudsjettet: DTBBF2, DTDDU2, DTUIM2, NAREI2, SSISF2, TPBMF2.",
+  "Elever per trinn for valgfag, språk og SFO: bare 8.–10. trinn samlet og 1.–4. trinn samlet.",
+  "SFO, valgfag, språk og programområder: bare siste publiserte år."
+ ],
+ "sett_i_uttrekket": [
+  "SFO-betalingen er meldt inn av skolene og har åpenbare feil i kilden, f.eks. 2 375 timer i uken ved 974565285 (gir 114 timer i snittet for Fredrikstad) og månedspris 44 kroner ved 975286312. Noen private skoler har 66–250 kroner for 1.–3. trinn. Må siles før visning.",
+  "Valgfag, språk, SFO-barn og programområder er ikke skjermet av kilden, heller ikke tall på 1–5 elever.",
+  "Tom celle for et valgfag eller språk betyr at det ikke er meldt elever, ikke bekreftet at faget ikke tilbys."
+ ],
+ "filer": [
+  {
+   "navn": "meta/deploymentSummary_start",
+   "talltype": 0,
+   "fase": "meta",
+   "type": "json",
+   "hva": "Kildens versjonsmerke før uttrekket",
+   "rapport": null,
+   "endepunkt": "rest/v1/Admin/deploymentSummary"
+  },
+  {
+   "navn": "meta/filterverdier_sfo_betaling",
+   "talltype": 3,
+   "fase": "meta",
+   "type": "json",
+   "hva": "Kodelister",
+   "rapport": "GSK_GSI_SFO_FB",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/63/1/filterVerdier"
+  },
+  {
+   "navn": "meta/filterverdier_sfo_barn",
+   "talltype": 3,
+   "fase": "meta",
+   "type": "json",
+   "hva": "Kodelister",
+   "rapport": "GSK_GSI_SFO_BA",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/61/2/filterVerdier"
+  },
+  {
+   "navn": "meta/filterverdier_valgfag",
+   "talltype": 4,
+   "fase": "meta",
+   "type": "json",
+   "hva": "Kodelister",
+   "rapport": "GSK_GSI_VF",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/52/1/filterVerdier"
+  },
+  {
+   "navn": "meta/filterverdier_spraak",
+   "talltype": 4,
+   "fase": "meta",
+   "type": "json",
+   "hva": "Kodelister",
+   "rapport": "GSK_GSI_FREM_ARB",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/51/1/filterVerdier"
+  },
+  {
+   "navn": "prove/overganger_vg2_yrkesfag_innlandet",
+   "talltype": 1,
+   "fase": "prove",
+   "type": "csv",
+   "hva": "Prøve: overganger fra Vg2 yrkesfag, Innlandet",
+   "rapport": "VGO_OvergangerV_FylkSkol",
+   "rapportNavn": "Overganger",
+   "endepunkt": "rest/v1/Statistikk/VGO/OvergangerV/1/2/data.csv",
+   "radSti": "1.47.*",
+   "filter": "EnhetID(-12)_KalenderAarID(2025)_KjoennID(-10)_OvergangID(-12_-13_1_5_2_4_3_-14_9_8_11)_ProgramomraadeID(-13)_TrinnID(11)_VisAntallOverganger(1)_VisAntallPersoner(1)",
+   "skolenivaa": "3"
+  },
+  {
+   "navn": "prove/programomraader_landet",
+   "talltype": 2,
+   "fase": "prove",
+   "type": "csv",
+   "hva": "Prøve: hvilke programområder som har elever i landet",
+   "rapport": "VGO_Elev_UtdprogTrinn",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/4/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-10)_TidID(202510)_TrinnID(-10_10_11_12)",
+   "uten_enhet": true
+  },
+  {
+   "navn": "prove/np8_9_mestring_lillehammer",
+   "talltype": 5,
+   "fase": "prove",
+   "type": "csv",
+   "hva": "Prøve: mestringsnivå 8. og 9. trinn, Lillehammer",
+   "rapport": "GSK_NP_Geografisk",
+   "rapportNavn": "NasjonaleProever",
+   "endepunkt": "rest/v1/Statistikk/GSK/NasjonaleProever/1/1/data.csv",
+   "radSti": "1.47.1354.*",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_SkoleAarID(20262027)_TrinnID(7_8)_VisAntallRaderDeltatt(1)_VisDeltakelsestatusfordeling(0)_VisMaaltall(0)_VisMestringsnivaafordeling(1)"
+  },
+  {
+   "navn": "overganger_vg2_yrkesfag",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Overganger fra Vg2 yrkesfag, per skole. Kalenderår 2020–2025.",
+   "rapport": "VGO_OvergangerV_FylkSkol",
+   "rapportNavn": "Overganger",
+   "endepunkt": "rest/v1/Statistikk/VGO/OvergangerV/1/2/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KalenderAarID(2020_2021_2022_2023_2024_2025)_KjoennID(-10)_OvergangID(-12_-13_1_5_2_4_3_-14_9_8_11)_ProgramomraadeID(-13)_TrinnID(11)_VisAntallOverganger(1)_VisAntallPersoner(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "overganger_vg2_studieforberedende",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Overganger fra Vg2 studieforberedende, per skole. Kalenderår 2020–2025.",
+   "rapport": "VGO_OvergangerV_FylkSkol",
+   "rapportNavn": "Overganger",
+   "endepunkt": "rest/v1/Statistikk/VGO/OvergangerV/1/2/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KalenderAarID(2020_2021_2022_2023_2024_2025)_KjoennID(-10)_OvergangID(-12_-13_1_5_2_4_3_-14_9_8_11)_ProgramomraadeID(-12)_TrinnID(11)_VisAntallOverganger(1)_VisAntallPersoner(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "overganger_vg1_yrkesfag",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Overganger fra Vg1 yrkesfag, per skole. Kalenderår 2020–2025.",
+   "rapport": "VGO_OvergangerV_FylkSkol",
+   "rapportNavn": "Overganger",
+   "endepunkt": "rest/v1/Statistikk/VGO/OvergangerV/1/2/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KalenderAarID(2020_2021_2022_2023_2024_2025)_KjoennID(-10)_OvergangID(-12_-13_1_5_2_4_3_-14_9_8_11)_ProgramomraadeID(-13)_TrinnID(10)_VisAntallOverganger(1)_VisAntallPersoner(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "overganger_vg1_studieforberedende",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Overganger fra Vg1 studieforberedende, per skole. Kalenderår 2020–2025.",
+   "rapport": "VGO_OvergangerV_FylkSkol",
+   "rapportNavn": "Overganger",
+   "endepunkt": "rest/v1/Statistikk/VGO/OvergangerV/1/2/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KalenderAarID(2020_2021_2022_2023_2024_2025)_KjoennID(-10)_OvergangID(-12_-13_1_5_2_4_3_-14_9_8_11)_ProgramomraadeID(-12)_TrinnID(10)_VisAntallOverganger(1)_VisAntallPersoner(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "sluttet_studieforberedende",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Andel og antall som sluttet i løpet av skoleåret, studieforberedende. 2020-21 til 2025-26.",
+   "rapport": "VGO_slutta",
+   "rapportNavn": "Sluttet",
+   "endepunkt": "rest/v1/Statistikk/VGO/SluttaV/1/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-12)_TidID(202106_202206_202306_202406_202506_202606)_TrinnID(-10)_VisAntallPersoner(1)_VisAntallPersonerSlutta(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "sluttet_yrkesfag",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Andel og antall som sluttet i løpet av skoleåret, yrkesfag. 2020-21 til 2025-26.",
+   "rapport": "VGO_slutta",
+   "rapportNavn": "Sluttet",
+   "endepunkt": "rest/v1/Statistikk/VGO/SluttaV/1/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(-13)_TidID(202106_202206_202306_202406_202506_202606)_TrinnID(-10)_VisAntallPersoner(1)_VisAntallPersonerSlutta(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "fravaer_studieforberedende",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Fravær, studieforberedende. 2020-21 til 2025-26.",
+   "rapport": "VGO_fravaer",
+   "rapportNavn": "Fravaer",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatV/1/3/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_FravaertypeID(1_2)_KjoennID(-10)_ProgramomraadeID(-12)_TidID(202106_202206_202306_202406_202506_202606)_TrinnID(-10)_VisAntallPersoner(1)_VisMaaltall(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "fravaer_yrkesfag",
+   "talltype": 1,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Fravær, yrkesfag. 2020-21 til 2025-26.",
+   "rapport": "VGO_fravaer",
+   "rapportNavn": "Fravaer",
+   "endepunkt": "rest/v1/Statistikk/VGO/ResultatV/1/3/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_FravaertypeID(1_2)_KjoennID(-10)_ProgramomraadeID(-13)_TidID(202106_202206_202306_202406_202506_202606)_TrinnID(-10)_VisAntallPersoner(1)_VisMaaltall(1)",
+   "skolenivaa": "3",
+   "minst_skoler": 250
+  },
+  {
+   "navn": "sfo_betaling_2026-27",
+   "talltype": 3,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Månedlig foreldrebetaling og timer i uken for heltids- og deltidsplass i SFO, 1. oktober 2026.",
+   "rapport": "GSK_GSI_SFO_FB",
+   "rapportNavn": "SFO",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/63/1/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KommunalitetID(-10)_SpoersmaalID(4031_4032_4142_4143_4144)_TidID(202610)",
+   "alle_fylker": false
+  },
+  {
+   "navn": "sfo_barn_2026-27",
+   "talltype": 3,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Barn i SFO, i alt og med heltidsplass, 1.–4. trinn, 1. oktober 2026.",
+   "rapport": "GSK_GSI_SFO_BA",
+   "rapportNavn": "SFO",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/61/2/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KommunalitetID(-10)_SpoersmaalID(4248_4249)_TidID(202610)_TrinnID(-12)",
+   "minst_skoler": 1500,
+   "sum_skoler_lik_land": true
+  },
+  {
+   "navn": "valgfag_2026-27",
+   "talltype": 4,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever per valgfag, 8.–10. trinn samlet, 1. oktober 2026.",
+   "rapport": "GSK_GSI_VF",
+   "rapportNavn": "Valgfag",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/52/1/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_GSIKodeverkID(1267_1268_1269_1270_1271_1272_1273_1274_1276_1277_1278_1279_1280_1281_1282_1283_1284_1285)_KjoennID(-10)_KommunalitetID(-10)_TidID(202610)_TrinnID(-11)",
+   "minst_skoler": 900,
+   "sum_skoler_lik_land": true
+  },
+  {
+   "navn": "spraak_fordypning_arbeidslivsfag_2026-27",
+   "talltype": 4,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever per fremmedspråk, fordypning og arbeidslivsfag, 8.–10. trinn samlet, 1. oktober 2026.",
+   "rapport": "GSK_GSI_FREM_ARB",
+   "rapportNavn": "Spraak",
+   "endepunkt": "rest/v1/Statistikk/GSK/GSI_GSK/51/1/data.csv",
+   "radSti": "**",
+   "filter": "EnhetID(-12)_KjoennID(-10)_KommunalitetID(-10)_SpoersmaalID(4025_4061_4234_4235_4236_4237_4238_4240_4241_4242_4247)_TidID(202610)_TrinnID(-11)",
+   "minst_skoler": 900,
+   "sum_skoler_lik_land": true
+  },
+  {
+   "navn": "np5_mestringsnivaa_2022-23_2026-27",
+   "talltype": 5,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Nasjonale prøver 5. trinn fordelt på mestringsnivå 1–3.",
+   "rapport": "GSK_NP_Geo_Trinn5",
+   "rapportNavn": "NasjonaleProever",
+   "endepunkt": "rest/v1/Statistikk/GSK/NasjonaleProever/4/1/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_SkoleAarID(20222023_20232024_20242025_20252026_20262027)_VisAntallRaderDeltatt(1)_VisDeltakelsestatusfordeling(0)_VisMaaltall(0)_VisMestringsnivaafordeling(1)",
+   "minst_skoler": 1900,
+   "ventede_kolonner": [
+    "Mestringsnivå 1",
+    "Mestringsnivå 3"
+   ]
+  },
+  {
+   "navn": "np8_9_mestringsnivaa_2022-23_2026-27",
+   "talltype": 5,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Nasjonale prøver 8. og 9. trinn fordelt på mestringsnivå 1–5.",
+   "rapport": "GSK_NP_Geografisk",
+   "rapportNavn": "NasjonaleProever",
+   "endepunkt": "rest/v1/Statistikk/GSK/NasjonaleProever/1/1/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_SkoleAarID(20222023_20232024_20242025_20252026_20262027)_TrinnID(7_8)_VisAntallRaderDeltatt(1)_VisDeltakelsestatusfordeling(0)_VisMaaltall(0)_VisMestringsnivaafordeling(1)",
+   "minst_skoler": 1000,
+   "ventede_kolonner": [
+    "Mestringsnivå 1",
+    "Mestringsnivå 5"
+   ]
+  },
+  {
+   "navn": "programomraader/STUSP1_STSSA2_STSSA3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: STUSP1 - Studiespesialisering; STSSA2 - Språk, samfunnsfag og økonomi vg2; STSSA3 - Språk, samfunnsfag og økonomi vg3",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1431_1429_1430)_TidID(202510)_TrinnID(10_11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "STUSP1",
+     "navn": "STUSP1 - Studiespesialisering",
+     "program": "ST",
+     "trinn": 1,
+     "elever": 28417
+    },
+    {
+     "kode": "STSSA2",
+     "navn": "STSSA2 - Språk, samfunnsfag og økonomi vg2",
+     "program": "ST",
+     "trinn": 2,
+     "elever": 16284
+    },
+    {
+     "kode": "STSSA3",
+     "navn": "STSSA3 - Språk, samfunnsfag og økonomi vg3",
+     "program": "ST",
+     "trinn": 3,
+     "elever": 17386
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever": 28417,
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 16284,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 17386
+   }
+  },
+  {
+   "navn": "programomraader/MDMDD1_STREA2_PBPBY3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: MDMDD1 - Musikk, dans og drama vg1; STREA2 - Realfag vg2; PBPBY3 - Vg3 påbygging til generell studiekompetanse for yrkesfaglige utdanningsprogram",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1359_1423_1387)_TidID(202510)_TrinnID(10_11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "MDMDD1",
+     "navn": "MDMDD1 - Musikk, dans og drama vg1",
+     "program": "MD",
+     "trinn": 1,
+     "elever": 2203
+    },
+    {
+     "kode": "STREA2",
+     "navn": "STREA2 - Realfag vg2",
+     "program": "ST",
+     "trinn": 2,
+     "elever": 8660
+    },
+    {
+     "kode": "PBPBY3",
+     "navn": "PBPBY3 - Vg3 påbygging til generell studiekompetanse for yrkesfaglige utdanningsprogram",
+     "program": "PB",
+     "trinn": 3,
+     "elever": 8264
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever": 2203,
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 8660,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 8264
+   }
+  },
+  {
+   "navn": "programomraader/MDMUS1_HSHEA2_STREA3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: MDMUS1 - Musikk, 1. år; HSHEA2 - Helsearbeiderfag; STREA3 - Realfag vg3",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(8886_1343_1424)_TidID(202510)_TrinnID(10_11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "MDMUS1",
+     "navn": "MDMUS1 - Musikk, 1. år",
+     "program": "MD",
+     "trinn": 1,
+     "elever": 34
+    },
+    {
+     "kode": "HSHEA2",
+     "navn": "HSHEA2 - Helsearbeiderfag",
+     "program": "HS",
+     "trinn": 2,
+     "elever": 3829
+    },
+    {
+     "kode": "STREA3",
+     "navn": "STREA3 - Realfag vg3",
+     "program": "ST",
+     "trinn": 3,
+     "elever": 7942
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever": 34,
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 3829,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 7942
+   }
+  },
+  {
+   "navn": "programomraader/STSSA1_ELELE2_PBPBY4",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: STSSA1 - Studiespesialiserende, humanistfag 1. år; ELELE2 - Elenergi og ekom; PBPBY4 - Fag for studiekompetanse",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(8888_1129_1388)_TidID(202510)_TrinnID(10_11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "STSSA1",
+     "navn": "STSSA1 - Studiespesialiserende, humanistfag 1. år",
+     "program": "ST",
+     "trinn": 1,
+     "elever": 29
+    },
+    {
+     "kode": "ELELE2",
+     "navn": "ELELE2 - Elenergi og ekom",
+     "program": "EL",
+     "trinn": 2,
+     "elever": 3045
+    },
+    {
+     "kode": "PBPBY4",
+     "navn": "PBPBY4 - Fag for studiekompetanse",
+     "program": "PB",
+     "trinn": 3,
+     "elever": 2462
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever": 29,
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 3045,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 2462
+   }
+  },
+  {
+   "navn": "programomraader/STREA1_HSBUA2_MDMUS3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: STREA1 - Studiespesialiserende, realfag 1. år; HSBUA2 - Barne- og ungdomsarbeiderfag; MDMUS3 - Musikk vg3",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(8885_1339_1361)_TidID(202510)_TrinnID(10_11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "STREA1",
+     "navn": "STREA1 - Studiespesialiserende, realfag 1. år",
+     "program": "ST",
+     "trinn": 1,
+     "elever": 14
+    },
+    {
+     "kode": "HSBUA2",
+     "navn": "HSBUA2 - Barne- og ungdomsarbeiderfag",
+     "program": "HS",
+     "trinn": 2,
+     "elever": 2653
+    },
+    {
+     "kode": "MDMUS3",
+     "navn": "MDMUS3 - Musikk vg3",
+     "program": "MD",
+     "trinn": 3,
+     "elever": 1161
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg1.Alle eierformer.Alle kjønn.Antall elever": 14,
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 2653,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 1161
+   }
+  },
+  {
+   "navn": "programomraader/TPPIN2_STUSP3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPPIN2 - Industriteknologi; STUSP3 - Studiespesialisering",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1491_1433)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPPIN2",
+     "navn": "TPPIN2 - Industriteknologi",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 2371
+    },
+    {
+     "kode": "STUSP3",
+     "navn": "STUSP3 - Studiespesialisering",
+     "program": "ST",
+     "trinn": 3,
+     "elever": 517
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 2371,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 517
+   }
+  },
+  {
+   "navn": "programomraader/BATMF2_ELAUT3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BATMF2 - Tømrer; ELAUT3 - Automatiseringsfaget",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10564_1120)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BATMF2",
+     "navn": "BATMF2 - Tømrer",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 2123
+    },
+    {
+     "kode": "ELAUT3",
+     "navn": "ELAUT3 - Automatiseringsfaget",
+     "program": "EL",
+     "trinn": 3,
+     "elever": 516
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 2123,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 516
+   }
+  },
+  {
+   "navn": "programomraader/SRSRL2_MDDRA3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: SRSRL2 - Salg og reiseliv; MDDRA3 - Drama vg3",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10595_1358)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "SRSRL2",
+     "navn": "SRSRL2 - Salg og reiseliv",
+     "program": "SR",
+     "trinn": 2,
+     "elever": 2057
+    },
+    {
+     "kode": "MDDRA3",
+     "navn": "MDDRA3 - Drama vg3",
+     "program": "MD",
+     "trinn": 3,
+     "elever": 368
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 2057,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 368
+   }
+  },
+  {
+   "navn": "programomraader/TPKJT2_MDDAN3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPKJT2 - Kjøretøy; MDDAN3 - Dans vg3",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1478_1356)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPKJT2",
+     "navn": "TPKJT2 - Kjøretøy",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 1223
+    },
+    {
+     "kode": "MDDAN3",
+     "navn": "MDDAN3 - Dans vg3",
+     "program": "MD",
+     "trinn": 3,
+     "elever": 309
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 1223,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 309
+   }
+  },
+  {
+   "navn": "programomraader/MDMUS2_HSHSE3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: MDMUS2 - Musikk vg2; HSHSE3 - Helsesekretær",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1360_1346)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "MDMUS2",
+     "navn": "MDMUS2 - Musikk vg2",
+     "program": "MD",
+     "trinn": 2,
+     "elever": 1171
+    },
+    {
+     "kode": "HSHSE3",
+     "navn": "HSHSE3 - Helsesekretær",
+     "program": "HS",
+     "trinn": 3,
+     "elever": 239
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 1171,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 239
+   }
+  },
+  {
+   "navn": "programomraader/IMITK2_FDINT3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: IMITK2 - Informasjonsteknologi; FDINT3 - Interiør",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10591_10645)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "IMITK2",
+     "navn": "IMITK2 - Informasjonsteknologi",
+     "program": "IM",
+     "trinn": 2,
+     "elever": 1059
+    },
+    {
+     "kode": "FDINT3",
+     "navn": "FDINT3 - Interiør",
+     "program": "FD",
+     "trinn": 3,
+     "elever": 172
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 1059,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 172
+   }
+  },
+  {
+   "navn": "programomraader/RMKOS2_HSAPO3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: RMKOS2 - Kokk- og servitørfag; HSAPO3 - Apotekteknikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1397_1338)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "RMKOS2",
+     "navn": "RMKOS2 - Kokk- og servitørfag",
+     "program": "RM",
+     "trinn": 2,
+     "elever": 1019
+    },
+    {
+     "kode": "HSAPO3",
+     "navn": "HSAPO3 - Apotekteknikk",
+     "program": "HS",
+     "trinn": 3,
+     "elever": 158
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 1019,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 158
+   }
+  },
+  {
+   "navn": "programomraader/TPMAR2_HSHUD3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPMAR2 - Maritime fag; HSHUD3 - Hudterapi",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1484_1349)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPMAR2",
+     "navn": "TPMAR2 - Maritime fag",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 954
+    },
+    {
+     "kode": "HSHUD3",
+     "navn": "HSHUD3 - Hudterapi",
+     "program": "HS",
+     "trinn": 3,
+     "elever": 132
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 954,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 132
+   }
+  },
+  {
+   "navn": "programomraader/BAANL2_ELFLY3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BAANL2 - Anleggsteknikk; ELFLY3 - Flytekniske fag",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1022_1135)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BAANL2",
+     "navn": "BAANL2 - Anleggsteknikk",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 889
+    },
+    {
+     "kode": "ELFLY3",
+     "navn": "ELFLY3 - Flytekniske fag",
+     "program": "EL",
+     "trinn": 3,
+     "elever": 130
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 889,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 130
+   }
+  },
+  {
+   "navn": "programomraader/HSHES2_HSTAN3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: HSHES2 - Helseservicefag; HSTAN3 - Tannhelsesekretær",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1345_1351)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "HSHES2",
+     "navn": "HSHES2 - Helseservicefag",
+     "program": "HS",
+     "trinn": 2,
+     "elever": 883
+    },
+    {
+     "kode": "HSTAN3",
+     "navn": "HSTAN3 - Tannhelsesekretær",
+     "program": "HS",
+     "trinn": 3,
+     "elever": 130
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 883,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 130
+   }
+  },
+  {
+   "navn": "programomraader/ELAUT2_ELMEL3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: ELAUT2 - Automatisering; ELMEL3 - Maritim elektrikerfaget vg3 i skole",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1119_9331)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "ELAUT2",
+     "navn": "ELAUT2 - Automatisering",
+     "program": "EL",
+     "trinn": 2,
+     "elever": 779
+    },
+    {
+     "kode": "ELMEL3",
+     "navn": "ELMEL3 - Maritim elektrikerfaget vg3 i skole",
+     "program": "EL",
+     "trinn": 3,
+     "elever": 119
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 779,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 119
+   }
+  },
+  {
+   "navn": "programomraader/TPTOL2_ELDAT3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPTOL2 - Transport og logistikk; ELDAT3 - Dataelektronikerfaget",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10599_1124)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPTOL2",
+     "navn": "TPTOL2 - Transport og logistikk",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 703
+    },
+    {
+     "kode": "ELDAT3",
+     "navn": "ELDAT3 - Dataelektronikerfaget",
+     "program": "EL",
+     "trinn": 3,
+     "elever": 109
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 703,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 109
+   }
+  },
+  {
+   "navn": "programomraader/NALGA2_ELAVI3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: NALGA2 - Landbruk og gartnernæring; ELAVI3 - Avionikerfaget",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1380_1122)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "NALGA2",
+     "navn": "NALGA2 - Landbruk og gartnernæring",
+     "program": "NA",
+     "trinn": 2,
+     "elever": 617
+    },
+    {
+     "kode": "ELAVI3",
+     "navn": "ELAVI3 - Avionikerfaget",
+     "program": "EL",
+     "trinn": 3,
+     "elever": 66
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 617,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 66
+   }
+  },
+  {
+   "navn": "programomraader/BARLF2_STSSA4",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BARLF2 - Rørlegger; STSSA4 - Språk/samf/øk,fotball,4-årig",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10562_8889)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BARLF2",
+     "navn": "BARLF2 - Rørlegger",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 615
+    },
+    {
+     "kode": "STSSA4",
+     "navn": "STSSA4 - Språk/samf/øk,fotball,4-årig",
+     "program": "ST",
+     "trinn": 3,
+     "elever": 31
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 615,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 31
+   }
+  },
+  {
+   "navn": "programomraader/TPKPL2_FDEKD3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPKPL2 - Kjemiprosess- og laboratoriefag; FDEKD3 - Eksponeringsdesign",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10598_10640)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPKPL2",
+     "navn": "TPKPL2 - Kjemiprosess- og laboratoriefag",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 595
+    },
+    {
+     "kode": "FDEKD3",
+     "navn": "FDEKD3 - Eksponeringsdesign",
+     "program": "FD",
+     "trinn": 3,
+     "elever": 29
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 595,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 29
+   }
+  },
+  {
+   "navn": "programomraader/STUSP2_ELROM3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: STUSP2 - Studiespesialisering; ELROM3 - Romteknologi",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1432_1144)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "STUSP2",
+     "navn": "STUSP2 - Studiespesialisering",
+     "program": "ST",
+     "trinn": 2,
+     "elever": 553
+    },
+    {
+     "kode": "ELROM3",
+     "navn": "ELROM3 - Romteknologi",
+     "program": "EL",
+     "trinn": 3,
+     "elever": 15
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 553,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 15
+   }
+  },
+  {
+   "navn": "programomraader/SRSSH2_STREA4",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: SRSSH2 - Service, sikkerhet og administrasjon; STREA4 - Realfag,fotball,4-årig",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10596_8884)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "SRSSH2",
+     "navn": "SRSSH2 - Service, sikkerhet og administrasjon",
+     "program": "SR",
+     "trinn": 2,
+     "elever": 549
+    },
+    {
+     "kode": "STREA4",
+     "navn": "STREA4 - Realfag,fotball,4-årig",
+     "program": "ST",
+     "trinn": 3,
+     "elever": 13
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 549,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 13
+   }
+  },
+  {
+   "navn": "programomraader/FDFRI2_HSFOT3",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: FDFRI2 - Frisør; HSFOT3 - Fotterapi",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10587_1342)_TidID(202510)_TrinnID(11_12)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "FDFRI2",
+     "navn": "FDFRI2 - Frisør",
+     "program": "FD",
+     "trinn": 2,
+     "elever": 520
+    },
+    {
+     "kode": "HSFOT3",
+     "navn": "HSFOT3 - Fotterapi",
+     "program": "HS",
+     "trinn": 3,
+     "elever": 3
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 520,
+    "2025-26.Vg3.Alle eierformer.Alle kjønn.Antall elever": 3
+   }
+  },
+  {
+   "navn": "programomraader/ELDEL2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: ELDEL2 - Datateknologi og elektronikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1126)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "ELDEL2",
+     "navn": "ELDEL2 - Datateknologi og elektronikk",
+     "program": "EL",
+     "trinn": 2,
+     "elever": 473
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 473
+   }
+  },
+  {
+   "navn": "programomraader/NAAKV2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: NAAKV2 - Akvakultur",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1369)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "NAAKV2",
+     "navn": "NAAKV2 - Akvakultur",
+     "program": "NA",
+     "trinn": 2,
+     "elever": 424
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 424
+   }
+  },
+  {
+   "navn": "programomraader/NAHDF2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: NAHDF2 - Heste- og dyrefag",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10601)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "NAHDF2",
+     "navn": "NAHDF2 - Heste- og dyrefag",
+     "program": "NA",
+     "trinn": 2,
+     "elever": 415
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 415
+   }
+  },
+  {
+   "navn": "programomraader/HSAMB2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: HSAMB2 - Ambulansefag",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1336)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "HSAMB2",
+     "navn": "HSAMB2 - Ambulansefag",
+     "program": "HS",
+     "trinn": 2,
+     "elever": 404
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 404
+   }
+  },
+  {
+   "navn": "programomraader/IMMED2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: IMMED2 - Medieproduksjon",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10592)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "IMMED2",
+     "navn": "IMMED2 - Medieproduksjon",
+     "program": "IM",
+     "trinn": 2,
+     "elever": 393
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 393
+   }
+  },
+  {
+   "navn": "programomraader/MDDRA2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: MDDRA2 - Drama vg2",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1357)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "MDDRA2",
+     "navn": "MDDRA2 - Drama vg2",
+     "program": "MD",
+     "trinn": 2,
+     "elever": 379
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 379
+   }
+  },
+  {
+   "navn": "programomraader/FDIED2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: FDIED2 - Interiør og eksponeringsdesign",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10588)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "FDIED2",
+     "navn": "FDIED2 - Interiør og eksponeringsdesign",
+     "program": "FD",
+     "trinn": 2,
+     "elever": 379
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 379
+   }
+  },
+  {
+   "navn": "programomraader/BABMO2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BABMO2 - Betong og mur",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10560)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BABMO2",
+     "navn": "BABMO2 - Betong og mur",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 335
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 335
+   }
+  },
+  {
+   "navn": "programomraader/TPAMK2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPAMK2 - Arbeidsmaskiner",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1435)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPAMK2",
+     "navn": "TPAMK2 - Arbeidsmaskiner",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 332
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 332
+   }
+  },
+  {
+   "navn": "programomraader/MDDAN2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: MDDAN2 - Dans vg2",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1355)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "MDDAN2",
+     "navn": "MDDAN2 - Dans vg2",
+     "program": "MD",
+     "trinn": 2,
+     "elever": 316
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 316
+   }
+  },
+  {
+   "navn": "programomraader/NAFFA2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: NAFFA2 - Fiske og fangst",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1372)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "NAFFA2",
+     "navn": "NAFFA2 - Fiske og fangst",
+     "program": "NA",
+     "trinn": 2,
+     "elever": 249
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 249
+   }
+  },
+  {
+   "navn": "programomraader/RMBAK2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: RMBAK2 - Baker og konditor",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10593)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "RMBAK2",
+     "navn": "RMBAK2 - Baker og konditor",
+     "program": "RM",
+     "trinn": 2,
+     "elever": 227
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 227
+   }
+  },
+  {
+   "navn": "programomraader/HSHUD2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: HSHUD2 - Hudpleie",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1348)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "HSHUD2",
+     "navn": "HSHUD2 - Hudpleie",
+     "program": "HS",
+     "trinn": 2,
+     "elever": 201
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 201
+   }
+  },
+  {
+   "navn": "programomraader/TPBLK2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPBLK2 - Bilskade, lakk og karosseri",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1441)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPBLK2",
+     "navn": "TPBLK2 - Bilskade, lakk og karosseri",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 200
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 200
+   }
+  },
+  {
+   "navn": "programomraader/ELFLY2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: ELFLY2 - Flyfag",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1134)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "ELFLY2",
+     "navn": "ELFLY2 - Flyfag",
+     "program": "EL",
+     "trinn": 2,
+     "elever": 186
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 186
+   }
+  },
+  {
+   "navn": "programomraader/DTSTH2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: DTSTH2 - Søm og tekstilhåndverk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10582)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "DTSTH2",
+     "navn": "DTSTH2 - Søm og tekstilhåndverk",
+     "program": "DT",
+     "trinn": 2,
+     "elever": 184
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 184
+   }
+  },
+  {
+   "navn": "programomraader/BAANG2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BAANG2 - Anleggsgartner",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10565)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BAANG2",
+     "navn": "BAANG2 - Anleggsgartner",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 177
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 177
+   }
+  },
+  {
+   "navn": "programomraader/ELKVV2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: ELKVV2 - Kulde-, varmepumpe- og ventilasjonsteknikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10585)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "ELKVV2",
+     "navn": "ELKVV2 - Kulde-, varmepumpe- og ventilasjonsteknikk",
+     "program": "EL",
+     "trinn": 2,
+     "elever": 170
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 170
+   }
+  },
+  {
+   "navn": "programomraader/TPBRT2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: TPBRT2 - Brønnteknikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1449)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "TPBRT2",
+     "navn": "TPBRT2 - Brønnteknikk",
+     "program": "TP",
+     "trinn": 2,
+     "elever": 105
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 105
+   }
+  },
+  {
+   "navn": "programomraader/BAKEM2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BAKEM2 - Klima, energi og miljøteknikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1035)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BAKEM2",
+     "navn": "BAKEM2 - Klima, energi og miljøteknikk",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 93
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 93
+   }
+  },
+  {
+   "navn": "programomraader/NASBR2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: NASBR2 - Skogbruk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1385)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "NASBR2",
+     "navn": "NASBR2 - Skogbruk",
+     "program": "NA",
+     "trinn": 2,
+     "elever": 93
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 93
+   }
+  },
+  {
+   "navn": "programomraader/FDBLD2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: FDBLD2 - Blomsterdekoratør",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10586)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "FDBLD2",
+     "navn": "FDBLD2 - Blomsterdekoratør",
+     "program": "FD",
+     "trinn": 2,
+     "elever": 76
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 76
+   }
+  },
+  {
+   "navn": "programomraader/RMMPR2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: RMMPR2 - Matproduksjon",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10594)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "RMMPR2",
+     "navn": "RMMPR2 - Matproduksjon",
+     "program": "RM",
+     "trinn": 2,
+     "elever": 62
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 62
+   }
+  },
+  {
+   "navn": "programomraader/ELDRF2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: ELDRF2 - Dronefag",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10772)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "ELDRF2",
+     "navn": "ELDRF2 - Dronefag",
+     "program": "EL",
+     "trinn": 2,
+     "elever": 58
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 58
+   }
+  },
+  {
+   "navn": "programomraader/BAOFT2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BAOFT2 - Overflateteknikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1039)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BAOFT2",
+     "navn": "BAOFT2 - Overflateteknikk",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 57
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 57
+   }
+  },
+  {
+   "navn": "programomraader/BATRT2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: BATRT2 - Treteknikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1048)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "BATRT2",
+     "navn": "BATRT2 - Treteknikk",
+     "program": "BA",
+     "trinn": 2,
+     "elever": 50
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 50
+   }
+  },
+  {
+   "navn": "programomraader/DTDTR2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: DTDTR2 - Trearbeid",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10570)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "DTDTR2",
+     "navn": "DTDTR2 - Trearbeid",
+     "program": "DT",
+     "trinn": 2,
+     "elever": 46
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 46
+   }
+  },
+  {
+   "navn": "programomraader/DTDGH2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: DTDGH2 - Gull- og sølvsmedhåndverk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10569)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "DTDGH2",
+     "navn": "DTDGH2 - Gull- og sølvsmedhåndverk",
+     "program": "DT",
+     "trinn": 2,
+     "elever": 40
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 40
+   }
+  },
+  {
+   "navn": "programomraader/HSAKT2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: HSAKT2 - Aktivitør",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10590)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "HSAKT2",
+     "navn": "HSAKT2 - Aktivitør",
+     "program": "HS",
+     "trinn": 2,
+     "elever": 25
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 25
+   }
+  },
+  {
+   "navn": "programomraader/HSFOT2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: HSFOT2 - Fotterapi og ortopediteknikk",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(1341)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "HSFOT2",
+     "navn": "HSFOT2 - Fotterapi og ortopediteknikk",
+     "program": "HS",
+     "trinn": 2,
+     "elever": 20
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 20
+   }
+  },
+  {
+   "navn": "programomraader/DTSME2",
+   "talltype": 2,
+   "fase": "hoved",
+   "type": "csv",
+   "hva": "Elever 1. oktober 2025 per skole: DTSME2 - Smed",
+   "rapport": "VGO_Elev_FylkSkol",
+   "rapportNavn": "Elever",
+   "endepunkt": "rest/v1/Statistikk/VGO/ElevV/3/2/data.csv",
+   "radSti": "**",
+   "filter": "EierformID(-10)_EnhetID(-12)_KjoennID(-10)_ProgramomraadeID(10581)_TidID(202510)_TrinnID(11)_VisAntallSkoler(0)",
+   "skolenivaa": "3",
+   "alle_fylker": false,
+   "sum_skoler_lik_land": true,
+   "programomraader": [
+    {
+     "kode": "DTSME2",
+     "navn": "DTSME2 - Smed",
+     "program": "DT",
+     "trinn": 2,
+     "elever": 18
+    }
+   ],
+   "landsrad": {
+    "2025-26.Vg2.Alle eierformer.Alle kjønn.Antall elever": 18
+   }
+  },
+  {
+   "navn": "meta/deploymentSummary_slutt",
+   "talltype": 0,
+   "fase": "hoved",
+   "type": "json",
+   "hva": "Kildens versjonsmerke etter uttrekket",
+   "rapport": null,
+   "endepunkt": "rest/v1/Admin/deploymentSummary"
+  }
+ ]
+}
